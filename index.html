@@ -677,6 +677,222 @@ body.dashmode section,body.dashmode details.card{margin-bottom:1rem}
 .lsa-ph{text-align:center}
 .lsa-ph .lsa-thumb{margin:0 auto .25rem}
 .lsa-up{white-space:nowrap;font-size:.72rem!important;padding:.2rem .5rem!important;min-height:28px!important}
+/* ===== side menu ===== */
+.sb{position:fixed;top:0;left:0;bottom:0;z-index:70;width:92px;display:flex;flex-direction:column;background:linear-gradient(180deg,#140a33,#0f0828);border-right:1px solid rgba(242,207,115,.35);box-shadow:6px 0 24px rgba(0,0,0,.35);transform:translateX(0);transition:transform .22s ease}
+.sb-head{display:flex;align-items:center;justify-content:center;gap:.4rem;height:48px;flex:none;border:0;border-bottom:1px solid rgba(242,207,115,.35);background:none;color:#FFE08A;font:inherit;cursor:pointer;letter-spacing:.12em}
+.sb-head span{font-size:1.2rem}
+.sb-head b{font-family:var(--display);font-size:.82rem}
+.sb-list{flex:1;overflow-y:auto;scrollbar-width:none}
+.sb-list::-webkit-scrollbar{display:none}
+.sb-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;width:100%;min-height:70px;padding:.55rem .3rem;border:0;border-bottom:1px solid rgba(242,207,115,.14);background:none;color:#F3ECFF;font:inherit;font-size:.68rem;font-weight:600;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.sb-item:hover,.sb-item:focus-visible{background:rgba(242,207,115,.12);color:#FFE08A}
+.sb-item.on{background:rgba(242,207,115,.16);color:#FFE08A;box-shadow:inset 3px 0 0 #F2CF73}
+.sb-i{font-size:1.45rem;line-height:1}
+.sb-back{display:none}
+body:not(.sb-open) .sb{transform:translateX(-100%)}
+body:not(.sb-open) .sb .sb-head{position:fixed;left:100%;top:0;width:96px;border:1px solid rgba(242,207,115,.45);border-left:0;border-radius:0 0 14px 0;background:#140a33;transform:translateX(0)}
+body.dashmode.sb-open{padding-left:92px!important}
+@media (max-width:899px){
+  body.dashmode.sb-open{padding-left:.6rem!important}
+  body.sb-open .sb-back{display:block;position:fixed;inset:0;z-index:69;background:rgba(5,2,15,.55)}
+}
+/* ===== voting switch on the dashboard ===== */
+.vc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem;max-width:1100px;margin:0 auto 1rem}
+.vc-state{padding:.55rem 1.1rem;border-radius:999px;border:1px solid var(--line);background:rgba(20,10,48,.85);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;color:#C8BDE6}
+.vc-state.on{color:#7EE0B8;border-color:rgba(126,224,184,.6)}
+.vc-btn{min-width:11rem}
+.vc-btn.stop{background:linear-gradient(180deg,#ff9aa8,#e0457b)!important;color:#fff!important}
+.vc-ref{background:transparent!important;border:1px solid var(--line)!important;color:#FFE08A!important}
+/* ===== page bar (back · dashboard · full screen) ===== */
+.pbar{position:fixed;top:.6rem;left:.6rem;right:.6rem;z-index:60;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.pbar-l,.pbar-r{display:flex;gap:.4rem;pointer-events:auto}
+.pbar-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:38px;padding:.35rem .85rem;border-radius:999px;border:1px solid rgba(242,207,115,.5);background:rgba(20,10,48,.82);color:#FFE08A;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}
+.pbar-btn span{font-size:1.05rem;line-height:1}
+.pbar-btn:hover{background:rgba(242,207,115,.18)}
+.pbar.stage{opacity:.28;transition:opacity .2s}
+.pbar.stage:hover,.pbar.stage:focus-within{opacity:1}
+.pbar.stage .pbar-btn b{display:none}
+body.dashmode .pbar{left:auto}
+body.dashmode .pbar-r{position:fixed;top:.6rem;right:.6rem}
+.pv-back{display:none!important}
+@media (max-width:640px){ .pbar-btn b{display:none} .pbar-btn{padding:.35rem .7rem} }
+/* ===== clear test data ===== */
+.clr-opts{display:grid;gap:.45rem;margin:.6rem 0 1rem}
+.clr-opt{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem .8rem;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer}
+.clr-opt input{width:1.15rem;height:1.15rem;margin-top:.15rem;flex:none}
+.clr-opt span{display:flex;flex-direction:column}
+.clr-opt small{color:var(--muted)}
+.btn.danger{background:linear-gradient(180deg,#ff9aa8,#e0457b)!important;color:#fff!important}
+/* GLOBAL HARMONY GALA: shimmering, colour-changing on every page */
+.brand .ttl{background:linear-gradient(90deg,#FFF3C4,#F2CF73 18%,#FFE08A 34%,#FF9AD0 50%,#C9A6FF 64%,#7FE7FF 78%,#F2CF73 90%,#FFF3C4)!important;background-size:300% 100%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(242,207,115,.45));animation:shimmer 6s linear infinite,ttlGlow 2.4s ease-in-out infinite}
+@keyframes ttlGlow{0%,100%{opacity:1}50%{opacity:.82}}
+@media (prefers-reduced-motion:reduce){ .brand .ttl{animation:none} }
+/* registration photo */
+.rp{display:flex;gap:1rem;align-items:center;margin:.2rem 0 .4rem}
+.rp-box{flex:none;width:6.5rem;aspect-ratio:3/4;border-radius:18px;overflow:hidden;display:grid;place-items:center;border:2px dashed rgba(242,207,115,.6);background:rgba(255,255,255,.05)}
+.rp-box.ok{border-style:solid;border-color:#F2CF73;box-shadow:0 0 18px rgba(242,207,115,.35)}
+.rp-box img{width:100%;height:100%;object-fit:cover}
+.rp-empty{font-size:2rem;opacity:.7}
+.rp-side{flex:1;min-width:0}
+.rp-btns{display:flex;flex-wrap:wrap;gap:.4rem}
+.rp-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.55rem .85rem!important;font-size:.88rem!important}
+.rp-note{margin:.4rem 0 0;font-size:.8rem;color:var(--muted)}
+.res-photo{width:7.5rem;aspect-ratio:1;margin:0 auto .6rem;border-radius:50%;overflow:hidden;border:3px solid #F2CF73;box-shadow:0 0 22px rgba(242,207,115,.45)}
+.res-photo img{width:100%;height:100%;object-fit:cover}
+.res-addph{margin-top:1rem;padding:.8rem;border:1px dashed rgba(242,207,115,.5);border-radius:14px}
+/* lucky draw: the number on a phone screen */
+.ld-phone{position:relative;display:inline-grid;place-items:center;align-self:center;padding:clamp(6px,1.2vh,16px) clamp(22px,3.4vw,64px);border-radius:clamp(26px,5vh,64px);
+  background:radial-gradient(120% 140% at 30% 10%,#2a1a5e 0%,#140a33 55%,#090418 100%);border:clamp(7px,1.1vh,13px) solid #05020f;
+  box-shadow:0 0 0 2px rgba(242,207,115,.7),0 0 0 clamp(4px,.6vh,7px) #1a0f3d,0 0 0 calc(clamp(4px,.6vh,7px) + 2px) rgba(242,207,115,.35),0 22px 60px rgba(0,0,0,.55),0 0 70px rgba(242,207,115,.22),inset 0 0 40px rgba(127,178,255,.14)}
+.ld-phone::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.04) 28%,transparent 42%)}
+.ld-cam{position:absolute;top:clamp(5px,1vh,12px);left:50%;transform:translateX(-50%);width:clamp(60px,9vw,150px);height:clamp(8px,1.4vh,16px);border-radius:999px;background:#05020f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ld-cam::after{content:"";position:absolute;right:14%;top:50%;width:clamp(4px,.7vh,8px);height:clamp(4px,.7vh,8px);margin-top:calc(clamp(4px,.7vh,8px) / -2);border-radius:50%;background:#1d2a6b;box-shadow:0 0 4px #4a63e0}
+.ld-bar{position:absolute;bottom:clamp(5px,.9vh,11px);left:50%;transform:translateX(-50%);width:clamp(50px,7vw,120px);height:clamp(3px,.5vh,6px);border-radius:999px;background:rgba(255,255,255,.45)}
+.ld-phone .ld-num{font-size:clamp(4.5rem,min(22vh,19vw),21rem)!important;padding:clamp(10px,2vh,26px) 0}
+.ld-panel.has-winner .ld-phone .ld-num{font-size:clamp(4rem,min(19vh,16vw),17rem)!important}
+.ld-panel.spinfx .ld-phone{box-shadow:0 0 0 2px #FFE08A,0 0 0 clamp(4px,.6vh,7px) #1a0f3d,0 0 0 calc(clamp(4px,.6vh,7px) + 2px) rgba(255,224,138,.6),0 22px 60px rgba(0,0,0,.55),0 0 110px rgba(242,207,115,.45),inset 0 0 50px rgba(255,224,138,.18)}
+.ld-wphoto{width:clamp(5rem,13vh,9rem);aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid #F2CF73;box-shadow:0 0 26px rgba(242,207,115,.55);margin-top:.6vh}
+.cele-photo{width:clamp(9rem,27vh,17rem);aspect-ratio:3/4;margin:1vh auto .5vh;border-radius:22px;overflow:hidden;border:5px solid #F2CF73;box-shadow:0 0 0 6px rgba(255,243,196,.22),0 0 70px rgba(242,207,115,.6);animation:photoIn 1s cubic-bezier(.2,1.4,.4,1) both}
+.cele-photo img{width:100%;height:100%;object-fit:cover}
+.cele.has-photo .cele-num{font-size:.62em}
+/* voting: tap to choose, then send */
+.vn-card{cursor:pointer;font:inherit;color:var(--ink);transition:transform .12s,border-color .12s,background .12s}
+.vn-card.on{border-color:#F2CF73!important;background:rgba(242,207,115,.16)!important;box-shadow:0 0 0 2px rgba(242,207,115,.55)}
+.vn-vote{display:block;margin-top:auto;width:100%;padding:.5rem .4rem;border-radius:999px;font-weight:800;font-size:.9rem;background:linear-gradient(180deg,#FFE9A8,#F2CF73);color:#2b1250}
+.vn-vote.on{background:#7EE0B8;color:#0b2a20}
+/* icons-only page buttons */
+.pbar-btn b{display:none!important}
+.pbar-btn{justify-content:center;width:42px;height:42px;min-height:0;padding:0!important;border-radius:50%}
+.pbar-btn span{font-size:1.2rem}
+.pbar-btn.on{background:rgba(242,207,115,.25)}
+/* side menu sections */
+.sb-sec{margin:0;padding:.55rem .2rem .25rem;font-size:.56rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;text-align:center;color:#C9A6FF;border-bottom:1px solid rgba(242,207,115,.14)}
+/* Stop Music */
+.stopm{position:fixed;left:50%;bottom:14px;margin-left:-4.6rem;z-index:90;display:none;align-items:center;gap:.45rem;border:1px solid #F2CF73;background:rgba(20,10,50,.85);color:#FFE08A;font:inherit;font-weight:800;letter-spacing:.05em;font-size:.85rem;padding:.6rem 1.1rem;border-radius:999px;cursor:pointer;opacity:.8;box-shadow:0 6px 22px rgba(0,0,0,.4);transition:opacity .2s,transform .15s}
+.stopm.on{display:inline-flex;animation:stopIn .35s ease-out}
+.stopm:hover,.stopm:focus-visible{opacity:1}
+.stopm span{font-size:1.05rem}
+@keyframes stopIn{from{opacity:0;transform:translateY(10px)}}
+body.drawmode .skeys{bottom:14px}
+/* fireworks behind the draw page after the winner screen */
+.amb-sky{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.65}
+.amb-sky canvas{width:100%;height:100%;display:block}
+/* King & Queen on stage */
+.rs{height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:1.2rem 2vw 1.2vh;position:relative}
+.rs .ld-head{margin:0}
+.rs .ld-logos{height:clamp(22px,4vh,44px)}
+.rs-sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.rs-sky canvas{width:100%;height:100%;display:block}
+.rs>*:not(.rs-sky){position:relative;z-index:1}
+.rs-kick{margin:.4rem 0 0;font-family:var(--display);letter-spacing:.3em;text-transform:uppercase;color:#FFE08A;font-size:clamp(.9rem,1.6vw,1.4rem);opacity:0;transform:translateY(8px);transition:.8s}
+.rs-kick.on{opacity:1;transform:none}
+.rs-row{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,4vw,5rem);width:100%;max-width:1400px;margin:1.2vh auto 0;flex:1;min-height:0;align-items:stretch}
+.rs-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding:1.4vh 1.5vw 2vh;border-radius:28px;background:linear-gradient(180deg,rgba(40,22,90,.72),rgba(18,8,44,.78));border:2px solid rgba(242,207,115,.45);box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:hidden}
+.rs-card.king{border-color:rgba(127,178,255,.7)}
+.rs-card.queen{border-color:rgba(255,122,198,.7)}
+.rs-card.on{animation:rsIn 1.1s cubic-bezier(.2,1.3,.4,1) both;box-shadow:0 0 0 3px rgba(242,207,115,.5),0 0 90px rgba(242,207,115,.45)}
+.rs-card.queen.on{animation-delay:.25s}
+@keyframes rsIn{0%{transform:scale(.85);opacity:.3}100%{transform:none;opacity:1}}
+.rs-crown{width:clamp(48px,7vh,110px);height:auto}
+.rs-label{margin:.2rem 0 1vh;font-family:var(--display);font-size:clamp(1rem,2.2vw,2rem);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#FFF3C4,#F2CF73,#FF9AD0,#F2CF73,#FFF3C4);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite}
+.rs-frame{width:clamp(130px,30vh,420px);max-height:44vh;aspect-ratio:3/4;border-radius:24px;overflow:hidden;display:grid;place-items:center;border:5px solid #F2CF73;background:radial-gradient(circle at 50% 35%,#3a2380,#140a33);box-shadow:0 0 0 7px rgba(255,243,196,.15),0 0 60px rgba(242,207,115,.45)}
+.rs-frame img{width:100%;height:100%;object-fit:cover}
+.rs-q{font-family:var(--display);font-size:clamp(4rem,12vh,9rem);color:#F2CF73;text-shadow:0 0 30px rgba(242,207,115,.6)}
+.rs.rolling .rs-q{animation:rsPulse .45s ease-in-out infinite alternate}
+@keyframes rsPulse{to{transform:scale(1.18);color:#FFF3C4}}
+.rs-name{margin:1.6vh 0 .3vh;font-family:var(--display);font-weight:800;font-size:clamp(1.4rem,min(3.4vw,6vh),4.4rem);line-height:1.1;color:#FFF3C4;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 30px rgba(242,207,115,.5)}
+.rs-meta{margin:0;font-size:clamp(.95rem,1.6vw,1.5rem);color:#E9DEFF;font-weight:600}
+.rs-org{margin:.2rem 0 0;color:#FF9AD0;font-size:clamp(.85rem,1.3vw,1.2rem)}
+.rs-btns{position:fixed!important;left:0;right:0;bottom:4vh;display:flex;justify-content:center;z-index:5!important;pointer-events:none}
+.rs-btns .ld-btn{pointer-events:auto}
+.ld.rs{max-width:none;width:100%}
+.rs:not(.shown) .rs-row{padding-bottom:0}
+.rs-kick:not(.on){height:0;margin:0}
+.rs-go{font-size:clamp(1rem,1.6vw,1.4rem)!important;padding:.9rem 2rem!important}
+@media (max-width:760px){ .rs-row{grid-template-columns:1fr} }
+/* page viewer: loading badge while the next page opens */
+.pv-frame.pv-new{visibility:hidden}
+.pv-load{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;display:none;align-items:center;gap:.5rem;padding:.45rem .9rem;border-radius:999px;background:rgba(20,10,48,.88);border:1px solid rgba(242,207,115,.5);color:#FFE08A;font-weight:700;font-size:.8rem}
+.pv-load.on{display:flex}
+.pv-load i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(242,207,115,.35);border-top-color:#F2CF73;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* instant press feedback */
+.btn:active,.ld-btn:active,.sb-item:active,.pbar-btn:active,.vn-card:active,.stopm:active{transform:scale(.97)}
+/* long dashboard cards render only when scrolled to */
+body.dashmode #app>details,body.dashmode #app>.card.db-vote{content-visibility:auto;contain-intrinsic-size:auto 600px}
+/* the title glows without an extra animated filter (lighter on slow laptops) */
+.brand .ttl{animation:shimmer 6s linear infinite!important}
+html.lite .brand .ttl{animation:none!important}
+/* ===== dashboard: tiles, staff list, tools ===== */
+.db-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin:.4rem 0 1rem}
+.db-tile{display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;border-radius:20px;background:linear-gradient(180deg,rgba(32,16,72,.85),rgba(18,8,44,.9));border:1px solid rgba(242,207,115,.4);min-width:0}
+.db-tile-i{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;background:rgba(255,255,255,.07)}
+.db-tile.t-teal .db-tile-i{background:rgba(45,212,191,.16)}.db-tile.t-gold .db-tile-i{background:rgba(242,207,115,.18)}.db-tile.t-magenta .db-tile-i{background:rgba(255,61,154,.16)}.db-tile.t-violet .db-tile-i{background:rgba(181,123,255,.18)}
+.db-tile-t{min-width:0;display:flex;flex-direction:column;gap:.2rem}
+.db-tile .db-tile-n,.db-tile .db-total-num{font-family:var(--display);font-weight:800;font-size:clamp(1.8rem,2.6vw,2.6rem)!important;line-height:1;color:#F2CF73;font-variant-numeric:tabular-nums}
+.db-tile-l{margin:0;color:#E9DEFF;font-size:.9rem}
+.db-tile .db-live{margin:0;font-size:.72rem}
+.db-tile-vote .vc-state{font-size:.78rem;letter-spacing:.12em;font-weight:800;color:#FFB3B3}
+.db-tile-vote .vc-state.on{color:#7EE0B8}
+.db-tile-vote .vc-btn{padding:.45rem .9rem!important;font-size:.85rem!important;min-height:0}
+.db-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;align-items:start}
+.db-side{display:flex;flex-direction:column;gap:1rem}
+.db-side .card,.db-main>.card{margin:0}
+.db-deptcard .db-depts{max-height:250px;overflow-y:auto}
+.db-search{width:100%;margin:.2rem 0 .7rem;padding:.75rem 1rem;border-radius:14px;border:1px solid rgba(242,207,115,.5);background:rgba(10,4,30,.5);color:inherit;font:inherit}
+.db-tbl-wrap{max-height:460px;overflow:auto;border-radius:12px;border:1px solid rgba(242,207,115,.18)}
+.db-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.db-tbl th{position:sticky;top:0;background:#24104f;color:#F2CF73;text-align:left;font-family:var(--display);letter-spacing:.08em;font-size:.75rem;text-transform:uppercase;padding:.6rem .7rem;z-index:1}
+.db-tbl td{padding:.5rem .7rem;border-top:1px solid rgba(242,207,115,.1);vertical-align:top}
+.db-tbl td.n{color:#F2CF73;font-weight:800;font-variant-numeric:tabular-nums}
+.db-tbl tr:hover td{background:rgba(242,207,115,.06)}
+.db-staff>.db-sub{margin:.5rem 0 0;font-size:.75rem}
+.db-sec{margin:1.4rem 0 .6rem;font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:1rem;color:#C9A6FF}
+.db-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+.db-tool{margin:0;display:flex;flex-direction:column;gap:.7rem}
+.db-tool h3{margin:0;font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.95rem;color:#F2CF73}
+.db-tool.danger{border-color:rgba(255,61,154,.5)}
+.db-tool.danger h3{color:#FF9AD0}
+.db-tool-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.db-tool-row .btn,.db-wide{padding:.55rem .9rem!important;font-size:.85rem!important;min-height:0}
+.db-wide{width:100%}
+.btn.danger{background:linear-gradient(180deg,#FF6FB5,#E23C8C)!important;color:#fff!important;border-color:transparent!important}
+.db-tool-note{margin:0}
+.db-res{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.db-rank{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45rem}
+.db-rank li{display:grid;grid-template-columns:28px 1fr auto;gap:.6rem;align-items:center;padding:.45rem .6rem;border-radius:12px;background:rgba(255,255,255,.04)}
+.db-rank li.lead{background:rgba(242,207,115,.14);box-shadow:inset 0 0 0 1px rgba(242,207,115,.5)}
+.db-rank .rk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:rgba(242,207,115,.2);color:#F2CF73}
+.db-rank .rm{min-width:0}.db-rank .rm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-rank .rm small{color:var(--muted);font-size:.75rem}
+.db-rank .dtrack{margin-top:.25rem}
+.db-rank .rv{font-family:var(--display);font-weight:800;font-size:1.3rem;color:#F2CF73}
+@media (max-width:1100px){ .db-tiles{grid-template-columns:repeat(2,1fr)} .db-main,.db-tools{grid-template-columns:1fr} }
+@media (max-width:640px){ .db-tiles{grid-template-columns:1fr 1fr;gap:.6rem} .db-tile{padding:.7rem;gap:.6rem;flex-direction:column;align-items:flex-start} .db-tile-i{width:42px;height:42px;font-size:1.3rem} .db-res{grid-template-columns:1fr} .db-tbl th:nth-child(6),.db-tbl td:nth-child(6),.db-tbl th:nth-child(5),.db-tbl td:nth-child(5){display:none} }
+/* stage: Top 3 / Top 5 finalists */
+.rs-votes{margin:.6vh 0 0;display:inline-block;padding:.3rem 1rem;border-radius:999px;background:rgba(242,207,115,.18);border:1px solid rgba(242,207,115,.6);color:#FFE08A;font-weight:800;font-size:clamp(.9rem,1.6vw,1.5rem)}
+.rs-votes:empty{display:none}
+.rs.fin .rs-row{display:none}
+.rs-fins{display:none}
+.rs.fin .rs-fins{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,3vw,3rem);width:100%;max-width:1500px;margin:1.4vh auto 0;flex:1;min-height:0}
+.rs-fcol{display:flex;flex-direction:column;align-items:center;padding:1.4vh 1vw;border-radius:26px;background:linear-gradient(180deg,rgba(40,22,90,.7),rgba(18,8,44,.78));border:2px solid rgba(127,178,255,.6);min-height:0}
+.rs-fcol.queen{border-color:rgba(255,122,198,.6)}
+.rs-fhead{display:flex;align-items:center;gap:.5rem;margin:0 0 1.2vh;font-family:var(--display);font-size:clamp(1rem,2vw,1.8rem);letter-spacing:.12em;text-transform:uppercase;color:#FFE08A}
+.rs-fgrid{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:1.4vh 1.2vw;flex:1;width:100%}
+.rs-fcard{width:calc(33% - 1vw);max-width:230px;display:flex;flex-direction:column;align-items:center;text-align:center;animation:rsIn .9s cubic-bezier(.2,1.3,.4,1) both}
+.rs-fgrid.n1 .rs-fcard,.rs-fgrid.n2 .rs-fcard{width:calc(45% - 1vw);max-width:300px}
+.rs-fpic{width:100%;aspect-ratio:3/4;max-height:30vh;border-radius:18px;overflow:hidden;display:grid;place-items:center;border:4px solid #F2CF73;background:radial-gradient(circle at 50% 35%,#3a2380,#140a33);box-shadow:0 0 30px rgba(242,207,115,.35)}
+.rs-fgrid.n4 .rs-fpic,.rs-fgrid.n5 .rs-fpic,.rs-fgrid.n6 .rs-fpic{max-height:20vh}
+.rs-fpic img{width:100%;height:100%;object-fit:cover}
+.rs-fpic span{font-family:var(--display);font-size:clamp(2rem,5vh,4rem);color:#F2CF73}
+.rs-fcard b{margin-top:.7vh;font-family:var(--display);font-size:clamp(.95rem,1.5vw,1.5rem);color:#FFF3C4;line-height:1.15}
+.rs-fcard small{color:#E9DEFF;font-size:clamp(.7rem,1vw,1rem)}
+.rs-modes{position:fixed;left:14px;bottom:14px;z-index:6;display:flex;gap:.3rem;opacity:.35;transition:opacity .2s}
+.rs-modes:hover,.rs-modes:focus-within{opacity:1}
+.rs-mode{border:1px solid rgba(242,207,115,.5);background:rgba(20,10,48,.85);color:#FFE08A;font:inherit;font-size:.75rem;font-weight:800;padding:.35rem .7rem;border-radius:999px;cursor:pointer}
+.rs-mode.on{background:#F2CF73;color:#2b1250}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -1517,8 +1733,9 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "47";
-function pageUrl(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
+const APP_BUILD = "53";
+function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
+function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
    "← Back" returns. Inside that view, links stay in the same view. Otherwise it opens in a new tab as before. */
 const IN_VIEWER = window.self !== window.top;
@@ -1544,23 +1761,32 @@ function openPage(url, auto){
   quiet(0);
   const trail = [];   /* pages opened inside the viewer, newest last */
   const ov = el("div", {class:"pv"});
+  const busy = el("div", {class:"pv-load", "aria-hidden":"true"}, el("i"), el("span", {text:"Opening…"}));
   const show = u => {
-    const f = el("iframe", {class:"pv-frame", src:localUrl(u), allow:"fullscreen; autoplay", title:"Event page"});
-    const prev = ov.querySelector(".pv-frame"); if (prev) prev.remove();
-    f.addEventListener("load", () => { try{ f.contentWindow.focus(); }catch(e){} });
-    ov.prepend(f); f.focus();
+    const f = el("iframe", {class:"pv-frame pv-new", src:localUrl(u), allow:"fullscreen; autoplay", title:"Event page"});
+    const prev = Array.from(ov.querySelectorAll(".pv-frame"));
+    busy.classList.add("on");
+    const done = () => { if (f._done) return; f._done = true; prev.forEach(x => x.remove()); f.classList.remove("pv-new"); busy.classList.remove("on"); try{ f.contentWindow.focus(); }catch(e){} };
+    /* the new page has painted its first screen: swap at once (a little later at most) */
+    f.addEventListener("load", () => setTimeout(done, 60));
+    setTimeout(done, 4000);
+    ov.prepend(f);
   };
-  const close = () => { ov.remove(); window.__pvNav = null; window.__pvBack = null; quiet(1); document.documentElement.classList.remove("pv-open");   /* stays in full screen */
+  ov.append(busy);
+  const close = () => { ov.remove(); window.__pvNav = null; window.__pvBack = null; window.__pvHome = null; quiet(1); document.documentElement.classList.remove("pv-open");   /* stays in full screen */
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
   /* ← Back: one page back (e.g. QR to vote → King & Queen); from the first page, back to this screen */
   const back = () => { trail.pop(); if (trail.length) show(trail[trail.length - 1]); else close(); };
   ov.append(el("button", {class:"pv-back", type:"button", text:"B", title:"Back (B)", "aria-label":"Back (B)", onclick:back}));
-  window.__pvBack = back;
+  window.__pvBack = back; window.__pvHome = close;
   window.__pvNav = u => { trail.push(u); show(u); };
   document.documentElement.classList.add("pv-open");
   document.body.append(ov); window.__pvNav(url);
 }
 window.__openPage = openPage;
+if (!IN_VIEWER && !window.__warm && ["dashboard", "draw", "awards", "lsa", "stage", "kiosk", "nominate"].indexOf(BOOT.view) >= 0){ window.__warm = true;
+  setInterval(() => { if (document.visibilityState === "visible") try{ window.__apiPost("apiConfig", []).catch(() => {}); }catch(e){} }, 240000);
+}
 /* B = ← Back (also from inside the opened page) */
 if (!window.__bKey){ window.__bKey = true;
   document.addEventListener("keydown", e => {
@@ -1577,7 +1803,7 @@ if (!window.__blurClick){ window.__blurClick = true;
 /* dashboard on the main screen: any click puts it in full screen */
 if (!IN_VIEWER && BOOT.view === "dashboard" && !window.__dbFull){ window.__dbFull = true;
   document.addEventListener("click", e => {
-    if (BOOT.view !== "dashboard" || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+    if (BOOT.view !== "dashboard" || window.__noAutoFs || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
     if (e.target.closest && e.target.closest("a[target=_blank], dialog")) return;   /* links handle full screen themselves */
     document.documentElement.requestFullscreen().catch(() => {});
   }, true);
@@ -1675,7 +1901,31 @@ function viewForm(){
   const other = el("input", {type:"text", id:"deptOther", placeholder:"Type your department", hidden:true, "aria-label":"Your department"});
   if (dept.tagName === "SELECT") dept.addEventListener("change", () => { other.hidden = dept.value !== "__other"; if (!other.hidden) other.focus(); });
   const msg = el("p", {class:"msg", role:"status"});
-  const btn = el("button", {class:"btn primary big", type:"submit", text:"Register and Get Lucky Number"});
+  const btn = el("button", {class:"btn primary big", type:"submit", text:"Register"});
+  /* your photo: a selfie or a full-body picture; it appears on the big screen if you win */
+  let photo = "", thumb = "";
+  const phImg = el("img", {alt:"", hidden:true});
+  const phEmpty = el("span", {class:"rp-empty", text:"📷"});
+  const phBox = el("div", {class:"rp-box"}, phImg, phEmpty);
+  const takeIn = el("input", {type:"file", accept:"image/*", capture:"user", hidden:true});
+  const pickIn = el("input", {type:"file", accept:"image/*", hidden:true});
+  const phMsg = el("p", {class:"rp-note", text:"Selfie or full-body photo. It shows on the big screen if you win a prize!"});
+  async function usePhoto(f){
+    if (!f) return; phMsg.textContent = "Preparing your photo…";
+    try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
+      phMsg.textContent = "✓ Looking good! Tap a button to change it."; takeBtn.querySelector("b").textContent = "Retake"; }
+    catch(e){ phMsg.textContent = errText(e); }
+  }
+  takeIn.addEventListener("change", () => usePhoto(takeIn.files && takeIn.files[0]));
+  pickIn.addEventListener("change", () => usePhoto(pickIn.files && pickIn.files[0]));
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const takeBtn = el("button", {class:"btn rp-btn", type:"button", onclick:async () => {
+    if (touch){ takeIn.click(); return; }
+    const f = await cameraShot(); if (f === undefined) pickIn.click(); else if (f) usePhoto(f); }}, el("span", {"aria-hidden":"true", text:"🤳"}), el("b", {text:"Take a selfie"}));
+  const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"🖼"}), el("b", {text:"Choose a photo"}));
+  const photoNeeded = B.view !== "kiosk";   /* everyone adds a photo; the registration desk may skip it */
+  const photoBits = [el("label", {class:"f", text: photoNeeded ? "Your photo" : "Photo (optional at the desk)"}),
+    el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
   /* registration desk only: switch between a staff member and an outside guest (no staff ID) */
   const desk = B.view === "kiosk";
   let guest = false;
@@ -1707,6 +1957,7 @@ function viewForm(){
   const form = el("form", {novalidate:true},
     who,
     el("label", {class:"f", for:"name", text:"Full name"}), name,
+    photoBits,
     staffBits, guestBits,
     phoneLabel, phone,
     msg, btn);
@@ -1723,7 +1974,7 @@ function viewForm(){
       try{
         const r = await call("apiRegister", {name:n, guest:true, company:company.value, phone:pv, deviceId:"", pin:PIN.get() || ""});
         viewResult(r, r.status === "already" ? "Already registered." : "Guest registered. Enjoy the evening!", true);
-      }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register and Get Lucky Number"; }
+      }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register"; }
       return;
     }
     if (!sv){ msg.textContent = "Please enter your staff ID."; sid.focus(); return; }
@@ -1733,16 +1984,19 @@ function viewForm(){
     if (pd && (pd.length < 9 || pd.length > 15)){ msg.textContent = "Please check your phone number."; phone.focus(); return; }
     if (!org.value){ msg.textContent = "Please choose your organisation."; org.focus(); return; }
     if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
+    if (photoNeeded && !photo){ msg.textContent = "Please add your photo: take a selfie or choose a picture."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     btn.disabled = true; btn.textContent = "Registering"; msg.textContent = "";
     try{
-      const r = await call("apiRegister", {name:n, staffId:sv, email:email.value.trim(), phone:pv, org:org.value, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
+      const r = await call("apiRegister", {name:n, staffId:sv, email:email.value.trim(), phone:pv, org:org.value, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : "", photo, thumb});
+      if (thumb) r.thumb = thumb;
+      if (pv && !r.phone) r.phone = pv;   /* lets the vote page fill in the last 4 digits by itself */
       remember(r);
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
-    }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register and Get Lucky Number"; }
+    }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register"; }
   });
   app.append(
     el("ol", {class:"steps", "aria-label":"How it works"},
-      el("li", null, el("b", {text:"1"}), "Scan"), el("li", null, el("b", {text:"2"}), "Your details"), el("li", null, el("b", {text:"3"}), "Get your number")),
+      el("li", null, el("b", {text:"1"}), "Scan"), el("li", null, el("b", {text:"2"}), "Details & photo"), el("li", null, el("b", {text:"3"}), "Get your number")),
     el("div", {class:"card"}, el("h2", {class:"center", text:"Register for the gala"}), form));
   name.focus();
 }
@@ -1753,6 +2007,7 @@ function viewResult(r, headline, fresh){
   clear(); clearInterval(kioskTimer);
   const card = el("div", {class:"card center"},
     el("p", {class:"status" + (r.status === "already" ? " warn" : ""), text:headline}),
+    r.thumb ? el("div", {class:"res-photo"}, el("img", {src:r.thumb, alt:""})) : null,
     el("p", {class:"who res-name", text:r.name}),
     el("div", {class:"res-meta"},
       r.staffId ? el("span", {class:"res-chip res-sid", text:"🪪 " + r.staffId}) : null,
@@ -1770,6 +2025,17 @@ function viewResult(r, headline, fresh){
     card.append(next);
     kioskTimer = setInterval(() => { left--; next.textContent = "Next person (" + left + ")"; if (left <= 0){ clearInterval(kioskTimer); viewForm(); } }, 1000);
   } else {
+    /* no photo yet (registered before photos, or skipped): add one now */
+    if (!r.thumb && r.staffId){
+      const inp = el("input", {type:"file", accept:"image/*", hidden:true});
+      const note = el("p", {class:"muted small center"});
+      const add = el("button", {class:"btn primary", type:"button", text:"📷 Add your photo", onclick:() => inp.click()});
+      inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; if (!f) return; add.disabled = true; note.textContent = "Uploading…";
+        try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f); await call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo:ph, thumb:th});
+          const m2 = Object.assign({}, r, {thumb:th}); remember(m2); viewResult(m2, "Photo added. Enjoy the evening!", false); }
+        catch(e){ note.textContent = errText(e); add.disabled = false; } });
+      card.append(el("div", {class:"res-addph"}, el("p", {class:"small", text:"Add your photo: it shows on the big screen if you win!"}), add, inp, note));
+    }
     /* no voting button here: staff vote by scanning the QR shown on the big screen */
     app.append(el("p", {class:"muted small center", text:"Each person registers once, on their own phone. Need help? Please go to the registration counter."}));
   }
@@ -1903,6 +2169,7 @@ function viewDashboard(){
     const pin = pinNow();
     /* Long Service has its own data: open it at once, and don't rebuild it when other settings refresh */
     if (setTab === "lsa"){ if (!setBox.querySelector(".lsa-ed")){ setBox.innerHTML = ""; setBox.append(lsaEditor(pin)); } return; }
+    if (setTab === "clear"){ if (!setBox.querySelector(".clr")) { setBox.innerHTML = ""; setBox.append(clearPane(pin)); } return; }
     if (!cache){ const c = peek("apiAdminState", pin); if (c) cache = c; }
     if (!cache){ setBox.innerHTML = ""; setBox.append(el("p", {class:"muted small", text:"Loading…"})); await prefetch().catch(() => {}); }
     else if (!fromCache){ dirty = false; prefetch().then(() => { if (!dirty) settingsTab(true); }).catch(() => {}); }
@@ -2100,7 +2367,7 @@ function viewDashboard(){
       }
     }catch(e){ setBox.innerHTML = ""; setBox.append(el("p", {class:"msg", text:errText(e)})); }
   }
-  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["vip", "VIP Guests"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"]].map(([k, t]) =>
+  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["vip", "VIP Guests"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"], ["clear", "🧹 Clear Test Data"]].map(([k, t]) =>
     el("button", {type:"button", "aria-selected": setTab === k, text:t, "data-k":k, onclick:e => { setTab = k; setTabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b === e.currentTarget)); settingsTab(!!cache); }})));
   const setCard = el("details", {class:"card db-settings"},
     el("summary", null, el("span", {text:"⚙ Event Settings"}), el("small", {class:"muted", text:"Change lucky draw and voting settings without touching the big screens"}), saving),
@@ -2317,6 +2584,39 @@ function viewDashboard(){
       dlItem("🍽", "Seating Plan", "Every table: VIPs and staff by department", async () => dlSeating(), "teal")));
   /* quick access: every setting one click away */
   const openSet = k => { setCard.open = true; const b = Array.from(setTabs.children).find(x => x.dataset.k === k); if (b) b.click(); setTimeout(() => setCard.scrollIntoView({behavior:"smooth", block:"start"}), 60); };
+  /* clear test data: everything from the rehearsal goes; settings, prizes and the PIN stay */
+  function clearPane(pin){
+    const opt = (k, t, sub, on) => { const c = el("input", {type:"checkbox"}); c.checked = !!on; c.dataset.k = k;
+      return el("label", {class:"clr-opt"}, c, el("span", null, el("b", {text:t}), el("small", {text:sub}))); };
+    const box = el("div", {class:"clr"});
+    const opts = el("div", {class:"clr-opts"},
+      opt("regs", "Registrations", "Everyone who registered, their lucky numbers and table numbers (also clears winners and votes)", true),
+      opt("draw", "Lucky draw winners", "All numbers drawn so far", true),
+      opt("votes", "King & Queen votes", "All votes; voting is also closed", true),
+      opt("noms", "Best Dressed nominees", "Nominees added at the counter and their photos", true),
+      opt("lsa", "Long Service Award list", "Recipients, photos and their songs", false),
+      opt("vip", "VIP guests", "The VIP list and their tables", false));
+    const word = el("input", {type:"text", placeholder:"Type CLEAR", autocapitalize:"characters", style:"max-width:12rem", "aria-label":"Type CLEAR to confirm"});
+    upperAsYouType(word);
+    const msg = el("p", {class:"msg", role:"status"});
+    const go = el("button", {class:"btn danger", type:"button", text:"🧹 Clear selected data", onclick:async () => {
+      const o = {}; opts.querySelectorAll("input").forEach(c => { if (c.checked) o[c.dataset.k] = true; });
+      if (!Object.keys(o).length){ msg.textContent = "Tick what to clear first."; return; }
+      if (word.value.trim() !== "CLEAR"){ msg.textContent = "Type CLEAR in the box to confirm."; word.focus(); return; }
+      o.closeVoting = !!(o.votes || o.regs);
+      go.disabled = true; msg.textContent = "Clearing…";
+      try{ const r = await call("apiClearData", pin, o);
+        try{ Object.keys(sessionStorage).forEach(k => { if (/^ghg-(memo|revealed)/.test(k)) sessionStorage.removeItem(k); }); }catch(e){}
+        Object.keys(MEMO || {}).forEach(k => delete MEMO[k]);
+        msg.textContent = "✓ Cleared: " + r.cleared.join(", ") + ". Phones used for testing can now register and vote again.";
+        word.value = ""; lastSig = ""; lastTotal = null; load(); loadVotes(); cache = null;
+      }catch(e){ msg.textContent = /Unknown|apiClearData/i.test(errText(e)) ? "This needs the new Code.gs (Deploy > Manage deployments > Edit > New version)." : errText(e); }
+      finally { go.disabled = false; } }});
+    box.append(
+      el("p", {class:"muted small", text:"Use this after the rehearsal or the committee’s test scans. What stays: settings, prizes, tables setup, PIN, music. Phones that scanned during the test forget their old lucky number and vote, and can register and vote again for the real event."}),
+      opts, el("div", {class:"row"}, word, go), msg);
+    return box;
+  }
   const qb = (icon, text, fn, tone) => el("button", {type:"button", class:"db-q t-" + tone, onclick:fn}, el("span", {class:"db-q-i", "aria-hidden":"true", text:icon}), el("span", {text:text}));
   const quick = el("nav", {class:"db-quick", "aria-label":"Quick settings"},
     el("span", {class:"db-quick-h", text:"⚙ Quick settings"}),
@@ -2330,17 +2630,130 @@ function viewDashboard(){
     qb("🏅", "Long Service", () => openSet("lsa"), "gold"),
     qb("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
     qb("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"),
+    qb("🧹", "Clear Test Data", () => openSet("clear"), "orange"),
     qb("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"));
+  /* side menu (☰ MENU opens / closes it) */
+  const sideItem = (icon, text, act, tone) => { const isLink = typeof act === "string";   /* "" = the staff registration page */
+    const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { act(); if (innerWidth < 900) setSide(false); }},
+      el("span", {class:"sb-i", "aria-hidden":"true", text:icon}), el("span", {class:"sb-t", text:text}));
+    if (tone) it.classList.add("t-" + tone); return it; };
+  const side = el("aside", {class:"sb", "aria-label":"Menu"},
+    el("button", {class:"sb-head", type:"button", "aria-expanded":"true", onclick:() => setSide(!document.body.classList.contains("sb-open"))}, el("span", {"aria-hidden":"true", text:"☰"}), el("b", {text:"MENU"})),
+    el("nav", {class:"sb-list"},
+      sideItem("🏠", "Dashboard", () => window.scrollTo({top:0, behavior:"smooth"})),
+      el("p", {class:"sb-sec", text:"Registration"}),
+      sideItem("📝", "Staff Register", ""),
+      sideItem("🔳", "Staff QR", "poster"),
+      sideItem("🧾", "Reg. Desk", "kiosk"),
+      sideItem("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      el("p", {class:"sb-sec", text:"Big screens"}),
+      sideItem("🎰", "Lucky Draw", "draw"),
+      sideItem("🤴", "King", "awards&award=KING"),
+      sideItem("👸", "Queen", "awards&award=QUEEN"),
+      sideItem("👑", "King & Queen Stage", "stage"),
+      sideItem("🏅", "Long Service", "lsa"),
+      el("p", {class:"sb-sec", text:"Voting"}),
+      sideItem("📸", "Add Nominees", "nominate"),
+      sideItem("🗳", "Voting Page", "vote"),
+      sideItem("🔳", "Voting QR", "vote-poster"),
+      sideItem("📺", "Voting Screen", "awards"),
+      el("p", {class:"sb-sec", text:"Settings"}),
+      sideItem("⚙", "Registration", () => openSet("reg")),
+      sideItem("🍽", "Tables", () => openSet("tables")),
+      sideItem("⭐", "VIP Guests", () => openSet("vip")),
+      sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
+      sideItem("🗳", "Voting", () => openSet("vote")),
+      sideItem("🏅", "Long Service", () => openSet("lsa")),
+      sideItem("🧹", "Clear Test Data", () => openSet("clear")),
+      sideItem("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); })));
+  side.querySelector(".sb-item").classList.add("on");
+  const sideBack = el("div", {class:"sb-back", onclick:() => setSide(false)});
+  function setSide(on){ document.body.classList.toggle("sb-open", on); side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
+  { let st = null; try{ st = localStorage.getItem("ghg-side"); }catch(e){} setSide(innerWidth >= 900 ? st !== "0" : false); }
+  document.body.append(side, sideBack);
+  pageBar({home:false});
+  /* voting switch, right on the dashboard */
+  const vState = el("span", {class:"vc-state"}, "Voting: …");
+  const vBtn = el("button", {class:"btn primary vc-btn", type:"button", text:"…", onclick:async () => {
+    const opening = !vOpen; if (!opening && !confirm("Close King & Queen voting now?")) return;
+    vBtn.disabled = true; try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); toast(v.open ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); loadVotes(); }catch(e){ toast(errText(e)); } finally { vBtn.disabled = false; } }});
+  let vOpen = null;
+  function paintVote(open){ vOpen = !!open; vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
+  const voteCtl = el("div", {class:"vc"}, vState, vBtn, el("button", {class:"btn vc-ref", type:"button", text:"↻ Refresh", onclick:() => { load(); loadVotes(); toast("Updated."); }}));
+  { const c = peek("apiAwardsState", PIN.get()); if (c) paintVote(c.open); }
+  /* ===== layout: tiles · staff list + totals · Best Dressed results · staff tools ===== */
+  const tile = (icon, numEl, label, extra, tone) => el("div", {class:"db-tile t-" + tone}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:icon}), el("div", {class:"db-tile-t"}, numEl, el("p", {class:"db-tile-l", text:label}), extra || null));
+  const drawNum = el("span", {class:"db-tile-n", text:"–"});
+  totalNum.classList.add("db-tile-n"); voteNum.className = "db-tile-n";
+  const tiles = el("section", {class:"db-tiles"},
+    tile("👥", totalNum, "Staff registered", live, "teal"),
+    tile("🎁", drawNum, "Prizes drawn", null, "gold"),
+    tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
+    el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)));
+  /* staff list with search */
+  const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, staff ID, department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
+  const sBody = el("tbody"), sInfo = el("span", {class:"db-pill"});
+  const staffCard = el("div", {class:"card db-staff"}, el("div", {class:"db-head"}, el("h2", {text:"Staff List"}), sInfo), sq,
+    el("div", {class:"db-tbl-wrap"}, el("table", {class:"db-tbl"}, el("thead", null, el("tr", null, ["No.", "Name", "Staff ID", "Department", "Table", "Time"].map(t => el("th", {text:t})))), sBody)), lastAt);
+  let sTimer = null; sq.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(paintStaff, 120); });
+  function paintStaff(){
+    const q = sq.value.trim().toLowerCase();
+    const list = rows.slice().reverse().filter(r => !q || (r.name + " " + (r.staffId || "") + " " + (r.dept || "") + " " + r.luckyNo + " " + (r.org || "")).toLowerCase().indexOf(q) >= 0);
+    sInfo.textContent = q ? list.length + " of " + rows.length : rows.length + " staff";
+    const frag = document.createDocumentFragment();
+    list.slice(0, 300).forEach(r => frag.append(el("tr", null, el("td", {class:"n", text:String(r.luckyNo)}), el("td", null, el("b", {text:r.name})), el("td", {text:r.staffId || ""}), el("td", {text:r.dept || ""}), el("td", {text:r.table ? String(r.table) : "–"}), el("td", {class:"muted", text:r.time || ""}))));
+    sBody.innerHTML = "";
+    if (!list.length) sBody.append(el("tr", null, el("td", {colspan:"6", class:"muted center", text: rows.length ? "No one matches." : "Nobody has registered yet."})));
+    sBody.append(frag);
+    if (list.length > 300) sBody.append(el("tr", null, el("td", {colspan:"6", class:"muted center small", text:"Showing the latest 300. Search to find someone."})));
+  }
+  /* staff tools */
+  const toolBtn = (text, fn, cls) => el("button", {type:"button", class:"btn " + (cls || ""), onclick:fn, text:text});
+  const drawInfo = el("p", {class:"muted small db-tool-note"});
+  function openStage(n){
+    try{ localStorage.setItem("ghg-stage-mode", JSON.stringify({top:n, at:Date.now()})); }catch(e){}
+    const a = el("a", {href:pageUrl("stage&top=" + n), target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove();
+  }
+  async function dangerReset(k){
+    const what = k === "draw" ? "all lucky draw winners" : "all King & Queen votes (voting will also close)";
+    const t = prompt("This removes " + what + ".\nType RESET to confirm."); if (!t || t.trim().toUpperCase() !== "RESET") return;
+    try{ await call("apiClearData", PIN.get(), k === "draw" ? {draw:true} : {votes:true, closeVoting:true});
+      try{ Object.keys(sessionStorage).forEach(x => { if (/^ghg-(memo|revealed)/.test(x)) sessionStorage.removeItem(x); }); }catch(e){}
+      Object.keys(MEMO).forEach(x => delete MEMO[x]);
+      toast("✓ Done: " + what.replace(/ \(.*\)/, "") + " removed."); lastSig = ""; load(); loadDraw(); }
+    catch(e){ toast(/Unknown|apiClearData/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); }
+  }
+  const tools = el("section", {class:"db-tools"},
+    el("div", {class:"card db-tool"}, el("h3", {text:"🎰 Lucky Draw & Voting"}),
+      toolBtn("⚙ Prizes & draw settings", () => openSet("prizes"), "primary db-wide"),
+      el("div", {class:"db-tool-row"}, toolBtn("🗳 Voting settings", () => openSet("vote")), toolBtn("🎤 Top 3 on stage", () => openStage(3)), toolBtn("🎤 Top 5 on stage", () => openStage(5)), toolBtn("👑 Reveal winners", () => openStage(0))),
+      drawInfo),
+    el("div", {class:"card db-tool"}, el("h3", {text:"🖨 Print & Export"}),
+      el("div", {class:"db-tool-row"}, toolBtn("⬇ Staff QR A4", () => qrPoster("reg", "A4")), toolBtn("⬇ Staff QR A3", () => qrPoster("reg", "A3")), toolBtn("⬇ Voting QR A4", () => qrPoster("vote", "A4")), toolBtn("⬇ Export CSV", dlRegistrations)),
+      el("p", {class:"muted small db-tool-note", text:"QR posters download as PNG pictures, ready to print. The CSV has the full staff list with lucky numbers and tables."})),
+    el("div", {class:"card db-tool danger"}, el("h3", {text:"⚠ Danger Zone"}),
+      el("div", {class:"db-tool-row"}, toolBtn("Reset Lucky Draw", () => dangerReset("draw"), "danger"), toolBtn("Reset Votes", () => dangerReset("votes"), "danger"), toolBtn("Clear Test Data", () => openSet("clear"), "danger")),
+      el("p", {class:"muted small db-tool-note", text:"These cannot be undone. Use them after the rehearsal, before the event."})));
+  async function loadDraw(){
+    try{ const S = await call("apiDrawState", PIN.get());
+      const tot = S.prizes.reduce((a, x) => a + (Number(x.qty) || 0), 0), left = S.prizes.reduce((a, x) => a + (Number(x.remaining) || 0), 0);
+      drawNum.textContent = (tot - left) + "/" + tot;
+      drawInfo.textContent = S.poolCount + " lucky numbers still in the draw · " + S.winners.filter(w => w.status === "Collected").length + " prizes collected";
+    }catch(e){}
+  }
+  { const c = peek("apiDrawState", PIN.get()); if (c){ const tot = c.prizes.reduce((a, x) => a + (Number(x.qty) || 0), 0), left = c.prizes.reduce((a, x) => a + (Number(x.remaining) || 0), 0); drawNum.textContent = (tot - left) + "/" + tot; } }
+  setTimeout(loadDraw, 900); setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains("pv-open")) loadDraw(); }, 30000);
   app.append(
-    menu, quick,
-    el("section", {class:"db-top"},
-      el("div", {class:"db-total"}, el("div", {class:"db-tl"}, el("p", {class:"db-label", text:"Total Registered"}), live), totalNum, lastAt),
-      el("div", {class:"db-total"}, el("p", {class:"db-label", text:"Best Dressed Voters"}), voteNum, el("p", {class:"db-sub", text:"staff have voted"})),
-      el("div", {class:"db-total db-orgcard"}, orgBox)),
-    el("div", {class:"grid db-grid"},
-      el("div", {class:"card"}, el("div", {class:"db-head"}, el("h2", {text:"By Department"}), deptCount), deptList),
-      el("div", {class:"card"}, el("h2", {text:"Just Registered"}), feed)),
-    el("div", {class:"card db-vote"}, el("div", {class:"db-head"}, el("h2", {class:"vote-cat"}, royalPair("sm"), el("span", {text:"Best Dressed Voting"}))), voteBox),
+    tiles,
+    el("div", {class:"db-main"},
+      staffCard,
+      el("div", {class:"db-side"},
+        el("div", {class:"card db-orgcard2"}, orgBox),
+        el("div", {class:"card db-deptcard"}, el("div", {class:"db-head"}, el("h2", {text:"By Department"}), deptCount), deptList))),
+    el("div", {class:"card db-vote"}, el("div", {class:"db-head"}, el("h2", {class:"vote-cat"}, royalPair("sm"), el("span", {text:"Best Dressed Results"})), el("button", {class:"btn vc-ref", type:"button", text:"↻", title:"Refresh", onclick:() => { load(); loadDraw(); toast("Updated."); }})), voteBox),
+    el("h2", {class:"db-sec", text:"Staff Tools"}),
+    tools,
     rsvpCard,
     seatCard,
     setCard,
@@ -2349,13 +2762,19 @@ function viewDashboard(){
   async function loadVotes(){
     try{
       const v = await call("apiAwardsState", PIN.get());
-      voteBox.innerHTML = ""; voteNum.textContent = String(v.voters);
-      voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .6rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open" : "● Voting closed"}), " · " + v.voters + " staff voted"));
-      const g = el("div", {class:"grid", style:"margin-top:0"});
-      CAT_ORDER.forEach(cat => { const list = v.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes).slice(0, 3);
-        g.append(el("div", null, el("p", {class:"vote-cat", style:"margin:0 0 .3rem"}, royalIcon(cat, "sm"), el("span", {text:v.labels[cat] + " · " + v.perCat[cat] + " votes"})),
-          list.length ? el("ol", {class:"db-top3"}, list.map(n => el("li", null, el("span", {text:n.name}), el("b", {text:String(n.votes)})))) : el("p", {class:"muted small", text:"No votes yet."}))); });
+      paintVote(v.open);
+      voteNum.textContent = String(v.voters); voteBox.innerHTML = "";
+      voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .7rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open (live top 3)" : "● Voting closed: final results"}), " · " + v.voters + " staff voted · " + v.totalVotes + " votes"));
+      const g = el("div", {class:"db-res"});
+      CAT_ORDER.forEach(cat => { const all = v.nominees.filter(n => n.cat === cat && n.votes > 0).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
+        const list = all.slice(0, v.open ? 3 : 10), max = all.length ? all[0].votes : 1;
+        g.append(el("div", {class:"db-res-col " + cat.toLowerCase()}, el("p", {class:"vote-cat", style:"margin:0 0 .4rem"}, royalIcon(cat, "sm"), el("span", {text:v.labels[cat] + " · " + v.perCat[cat] + " votes"})),
+          list.length ? el("ol", {class:"db-rank"}, list.map((n, i) => el("li", {class: i === 0 && !v.open ? "lead" : ""}, el("span", {class:"rk", text:String(i + 1)}),
+            el("div", {class:"rm"}, el("b", {text:n.name}), el("small", {text:[n.staffId, n.dept].filter(Boolean).join(" · ")}), el("div", {class:"dtrack"}, el("i", {style:"width:" + (n.votes / max * 100) + "%"}))),
+            el("span", {class:"rv", text:String(n.votes)})))) : el("p", {class:"muted small", text:"No votes yet."}))); });
       voteBox.append(g);
+      if (!v.open) voteBox.append(el("div", {class:"db-tool-row", style:"margin-top:.9rem"}, toolBtn("🎤 Top 3 on stage", () => openStage(3), "primary"), toolBtn("🎤 Top 5 on stage", () => openStage(5)), toolBtn("👑 Reveal winners", () => openStage(0)), toolBtn("⬇ Votes CSV", dlVotes)));
+      else voteBox.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"The full results (top 10, with Top 3 / Top 5 stage buttons) appear here as soon as voting is closed."}));
     }catch(e){}
   }
   async function load(){
@@ -2396,6 +2815,7 @@ function viewDashboard(){
           el("span", {class:"drank", text:String(i + 1)}),
           el("div", {class:"dmain"}, el("span", {class:"dname2", text:k, title:k}), el("div", {class:"dtrack"}, el("i", {style:"width:" + (v / max * 100) + "%"}))),
           el("span", {class:"dcount", text:String(v)}))); });
+      paintStaff();
       /* latest */
       feed.innerHTML = "";
       const latest = rows.slice().reverse().slice(0, 12);
@@ -2792,6 +3212,21 @@ const YTM = (function(){
   };
 })();
 
+/* ---------- 🔇 Stop Music: bottom-right on the big screens while music plays; music stops only when it is pressed ---------- */
+var MBTN = (function(){
+  let btn = null, mp3 = false, snd = false;
+  function paint(){
+    const on = (mp3 || snd) && document.body.classList.contains("drawmode");
+    if (!btn){ if (!on) return;
+      btn = el("button", {class:"stopm", type:"button", title:"Stop the music (the effects keep going)", onclick:e => { e.stopPropagation(); stopAllMusic(); }}, el("span", {"aria-hidden":"true", text:"🔇"}), el("b", {text:"Stop Music"}));
+      document.body.append(btn); }
+    btn.classList.toggle("on", on);
+  }
+  return { mp3(v){ mp3 = !!v; paint(); }, sound(m){ snd = m === "win" || m === "wait" || m === "runway"; paint(); } };
+})();
+function stopAllMusic(){ try{ MUSIC.stop(600); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){} MBTN.mp3(false); MBTN.sound(""); window.dispatchEvent(new Event("ghg-music-stopped")); }
+try{ const m0 = Sound.mode; Sound.mode = function(m, tr){ const r = m0.call(this, m, tr); MBTN.sound(m); return r; }; }catch(e){}
+
 /* ---------- your own music: MP3 file (sound only) or YouTube link (small player window) ---------- */
 const MUSIC = (function(){
   let audio = null, fadeT = null, base = .9, ytBase = 90;
@@ -2802,7 +3237,7 @@ const MUSIC = (function(){
     clearInterval(a._ft); const from = a.volume, steps = Math.max(1, Math.round(ms / 60)); let k = 0;
     a._ft = setInterval(() => { k++; a.volume = Math.max(0, Math.min(1, from + (to - from) * k / steps)); if (k >= steps){ clearInterval(a._ft); if (then) then(); } }, 60);
   }
-  const kill = a => { clearInterval(a._ft); try{ a.pause(); a.currentTime = 0; }catch(e){} playing.delete(a); };
+  const kill = a => { clearInterval(a._ft); try{ a.pause(); a.currentTime = 0; }catch(e){} playing.delete(a); if (!playing.size) MBTN.mp3(false); };
   return {
     valid: u => isFile(u) || YTM.valid(u),
     isFile,
@@ -2815,7 +3250,8 @@ const MUSIC = (function(){
         base = Math.min(.8, (vol || 80) / 100);   /* kept below full volume so big speakers don't distort */
         audio = a; playing.add(a);
         let pr; try{ pr = a.play(); }catch(e){ pr = Promise.reject(e); }
-        return (pr && pr.then ? pr : Promise.resolve()).then(() => { if (audio === a) fade(a, base, 1200); else kill(a); return true; })
+        a.onended = () => { if (!a.loop) kill(a); };
+        return (pr && pr.then ? pr : Promise.resolve()).then(() => { if (audio === a){ fade(a, base, 1200); MBTN.mp3(true); } else kill(a); return true; })
           .catch(() => { toast("Couldn’t play the music file “" + u + "”. Check the file name on GitHub. Using the built-in music instead."); return false; });
       }
       ytBase = vol || 85;
@@ -2934,6 +3370,102 @@ function bdTag(text){ return el("p", {class:"bd-tag"}, el("span", {class:"bd-lin
 const CAT_ORDER = ["KING", "QUEEN"];   /* King on the left, Queen on the right */
 function initials(n){ return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase(); }
 
+/* ---------- King & Queen on stage together: both winners with photo, name and details ---------- */
+function viewRoyalStage(pin){
+  document.body.classList.add("drawmode"); clear(); liteOnBigScreen();
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let A = null, photos = {}, shown = false, busy = false;
+  /* which screen: Top 3 / Top 5 finalists (to call to the stage) or the winners reveal (0) */
+  let topN = (() => { const q = new URLSearchParams(location.search).get("top"); if (q !== null && q !== "") return Math.max(0, parseInt(q, 10) || 0);
+    try{ const m = JSON.parse(localStorage.getItem("ghg-stage-mode") || "null"); if (m && Date.now() - m.at < 120000) return m.top || 0; }catch(e){} return 0; })();
+  const autoM = {}; mp3Default("awards.mp3").then(v => autoM.awards = v);
+  const sky = el("div", {class:"rs-sky", "aria-hidden":"true"});
+  const slot = cat => {
+    const img = el("img", {alt:"", hidden:true}), q = el("span", {class:"rs-q", text:"?"});
+    const label = el("p", {class:"rs-label"}), name = el("p", {class:"rs-name"}), meta = el("p", {class:"rs-meta"}), org = el("p", {class:"rs-org"}), votes = el("p", {class:"rs-votes"});
+    const box = el("div", {class:"rs-card " + cat.toLowerCase()}, twinkles(cat, 16), royalIcon(cat, "rs-crown"), label, el("div", {class:"rs-frame"}, q, img), name, meta, org, votes);
+    return {box, img, q, label, name, meta, org, votes};
+  };
+  const S = {KING:slot("KING"), QUEEN:slot("QUEEN")};
+  const go = el("button", {class:"ld-btn gold rs-go", type:"button", text:"👑 Reveal King & Queen (Space)", onclick:() => reveal()});
+  const kick = el("p", {class:"rs-kick", text:"Please welcome to the stage"});
+  const fins = el("section", {class:"rs-fins"});
+  const modeBtn = (t, n) => el("button", {class:"rs-mode", type:"button", "data-n":String(n), text:t, onclick:() => setMode(n)});
+  const modes = el("div", {class:"rs-modes", role:"group", "aria-label":"Screen"}, modeBtn("Top 3", 3), modeBtn("Top 5", 5), modeBtn("Winners", 0));
+  const root = el("div", {class:"ld rs"}, sky,
+    el("header", {class:"ld-head"},
+      el("img", {class:"ld-logos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
+      el("h1", {class:"ld-title"}, el("span", null, "King & Queen of the Night")), bdTag()),
+    kick, el("section", {class:"rs-row"}, S.KING.box, S.QUEEN.box), fins, el("div", {class:"rs-btns"}, go));
+  app.append(root, modes);
+  function setMode(n){ topN = n; if (n) hideAgain(true); paint(); }
+  /* top N by votes (ties at the cut-off included), in A–Z order so the ranking stays secret */
+  function finalists(cat, n){
+    const voted = A.nominees.filter(x => x.cat === cat && x.votes > 0).sort((a, b) => b.votes - a.votes);
+    if (!voted.length) return [];
+    const cut = voted.length > n ? voted[n - 1].votes : 0;
+    return voted.filter(x => x.votes >= cut).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function paintFins(){
+    fins.innerHTML = "";
+    CAT_ORDER.forEach(cat => { const list = finalists(cat, topN);
+      fins.append(el("div", {class:"rs-fcol " + cat.toLowerCase()},
+        el("p", {class:"rs-fhead"}, royalIcon(cat, "sm"), el("span", {text:A.labels[cat] + " · Top " + topN})),
+        list.length ? el("div", {class:"rs-fgrid n" + Math.min(list.length, 6)}, list.map((x, i) => el("div", {class:"rs-fcard", style:"animation-delay:" + (i * .12) + "s"},
+          el("div", {class:"rs-fpic"}, photos[x.id] ? el("img", {src:photos[x.id], alt:""}) : el("span", {text:initials(x.name)})),
+          el("b", {text:x.name}), el("small", {text:[x.staffId, x.dept].filter(Boolean).join(" · ")})))) : el("p", {class:"muted center", text:"No votes yet."}))); });
+  }
+  function winners(cat){ const L = A.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes); const top = L.length ? L[0].votes : 0; return top > 0 ? L.filter(n => n.votes === top) : []; }
+  function paint(){
+    if (!A) return;
+    CAT_ORDER.forEach(cat => { const s = S[cat], w = winners(cat);
+      s.label.textContent = A.labels[cat];
+      if (!shown){ s.box.classList.remove("on"); s.img.hidden = true; s.q.hidden = false; s.q.textContent = "?"; s.name.textContent = ""; s.meta.textContent = ""; s.org.textContent = ""; return; }
+      s.box.classList.add("on");
+      const pic = w[0] && photos[w[0].id];
+      if (pic){ s.img.src = pic; s.img.hidden = false; s.q.hidden = true; } else { s.img.hidden = true; s.q.hidden = false; s.q.textContent = w[0] ? initials(w[0].name) : "—"; }
+      s.name.textContent = w.length ? w.map(n => n.name).join(" & ") : "No votes yet";
+      s.meta.textContent = w.length === 1 ? [w[0].staffId, w[0].dept].filter(Boolean).join(" · ") : w.length > 1 ? "It’s a tie!" : "";
+      s.org.textContent = w.length === 1 ? (w[0].org || "") : "";
+      s.votes.textContent = w.length ? "🗳 " + w[0].votes + " vote" + (w[0].votes === 1 ? "" : "s") + (w.length > 1 ? " each" : "") : "";
+    });
+    root.classList.toggle("fin", !!topN); if (topN) paintFins();
+    modes.querySelectorAll(".rs-mode").forEach(b => b.classList.toggle("on", Number(b.dataset.n) === topN));
+    kick.textContent = topN ? "Our Top " + topN + " finalists: please come to the stage" : "Please welcome to the stage";
+    go.hidden = shown || !!topN; kick.classList.toggle("on", shown || !!topN); root.classList.toggle("shown", shown);
+  }
+  async function load(){
+    try{ const r = await Promise.all([call("apiAwardsState", pin), call("apiAwardPhotos", pin).catch(() => ({}))]); A = r[0]; photos = r[1] || {}; paint(); }
+    catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
+  }
+  async function reveal(){
+    if (topN){ setMode(0); return; }   /* from the finalists: Space goes to the winners screen first */
+    if (shown || busy) return; busy = true; Sound.unlock();
+    if (!A) await load(); if (!A){ busy = false; return; }
+    if (A.open && confirm("Voting is still open. Close voting now?")){ try{ A = await call("apiSetVoting", pin, false); }catch(e){ toast(errText(e)); } }
+    await load();
+    const secs = reduce ? .4 : 3; root.classList.add("rolling"); try{ Sound.roll(secs, 3); }catch(e){}
+    setTimeout(() => {
+      root.classList.remove("rolling"); shown = true; busy = false; paint();
+      try{ Sound.win(3); }catch(e){}
+      if (!reduce){ const cv = el("canvas"); sky.append(cv); celebrationSky(sky, cv, 3, "QUEEN"); confetti(); setTimeout(confetti, 900); setTimeout(() => burstFx("KING", true), 300); setTimeout(() => burstFx("QUEEN", true), 700); }
+      const m = A.music || autoM.awards;
+      setTimeout(() => { if (m) MUSIC.play(m, "King & Queen", 90, true).then(ok => { if (!ok) Sound.mode("win", 3); }); else Sound.mode("win", 3); }, 1200);
+    }, secs * 1000);
+  }
+  function hideAgain(keepMusic){ shown = false; sky.innerHTML = ""; if (!keepMusic) stopAllMusic(); paint(); }
+  document.addEventListener("keydown", e => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.code === "Space" || e.key === "Enter"){ e.preventDefault(); reveal(); }
+    else if (e.key === "r" || e.key === "R"){ hideAgain(); }
+    else if (e.key === "3"){ setMode(3); } else if (e.key === "5"){ setMode(5); } else if (e.key === "w" || e.key === "W" || e.key === "0"){ setMode(0); }
+    else if (e.key === "f" || e.key === "F"){ goFull(); }
+  });
+  /* finalists screen: music and gentle sparkle while they walk up */
+  if (topN) setTimeout(() => { mp3Default("runway.mp3").then(f => { const m = (A && A.finalMusic) || f; if (m) MUSIC.play(m, "Finalists", 85, true); }); }, 1500);
+  load(); setInterval(() => { if (!shown && !busy) load(); }, 20000);
+}
+
 /* ---------- public voting page (what the voting QR opens) ---------- */
 function viewVote(){
   clear();
@@ -2973,7 +3505,7 @@ function viewVote(){
     const sid = el("input", {type:"text", id:"vsid", autocapitalize:"characters", autocomplete:"off", placeholder:"e.g. UOC1234 or MG1234", value:(mem && mem.staffId) || ""});
     upperAsYouType(sid);
     const gph = el("input", {type:"tel", id:"vgph", inputmode:"tel", autocomplete:"tel", placeholder:"e.g. 012-345 6789", value:(mem && mem.org === "Guest" && mem.phone) || ""});
-    const ph = el("input", {type:"tel", id:"vph", inputmode:"numeric", maxlength:"4", autocomplete:"off", placeholder:"e.g. 6789"});
+    const ph = el("input", {type:"tel", id:"vph", inputmode:"numeric", maxlength:"4", autocomplete:"off", placeholder:"e.g. 6789", value:(mem && mem.phone ? String(mem.phone).replace(/\D/g, "").slice(-4) : "")});
     const msg = el("p", {class:"msg", role:"status"});
     const btn = el("button", {class:"btn primary big", type:"submit", text:"Continue"});
     const phLabel = el("label", {class:"f", for:"vph", text:"Last 4 digits of your registered phone number"});
@@ -2988,6 +3520,8 @@ function viewVote(){
     if (seg) seg.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => { setWho(i ? "guest" : "staff"); (i ? gph : sid).focus(); }));
     const f = el("form", {novalidate:true}, seg, staffBits, gv ? guestBits : null, msg, btn);
     setWho(who);
+    /* the phone used to register: go straight to the list */
+    if (mem && mem.staffId && (cfg.check !== "FULL" || ph.value.length === 4)) setTimeout(() => { if (f.isConnected && !btn.disabled) f.requestSubmit ? f.requestSubmit() : btn.click(); }, 50);
     f.addEventListener("submit", async e => { e.preventDefault(); msg.textContent = "";
       const idv = who === "guest" ? gph.value.trim() : sid.value.trim();
       if (!idv){ msg.textContent = who === "guest" ? "Please enter your phone number." : "Please enter your staff ID."; (who === "guest" ? gph : sid).focus(); return; }
@@ -3039,8 +3573,9 @@ function viewVote(){
     function paintSum(){
       sum.innerHTML = "";
       open.forEach(c => sum.append(el("span", null, cfg.labels[c] + ": ", el("b", {text: byId[pick[c]] ? byId[pick[c]].name : "—"}))));
-      submit.disabled = !Object.keys(pick).length;
-      submit.textContent = open.every(c => pick[c]) || Object.keys(pick).length === 0 ? "Submit my vote" : "Submit (only " + cfg.labels[Object.keys(pick)[0]] + ")";
+      const full = open.every(c => pick[c]);   /* one King AND one Queen before sending */
+      submit.disabled = !full;
+      submit.textContent = full ? "Send my vote" : "Choose " + open.filter(c => !pick[c]).map(c => "a " + (c === "KING" ? "King" : "Queen")).join(" and ");
     }
     function choose(p){
       if (!cur) return;
@@ -3107,48 +3642,64 @@ function viewVote(){
   function step2Noms(){
     onStep1 = false; clear(); document.body.classList.add("wide");   /* room for more nominee cards on tablets / laptops */
     const all = voter.nominees || [];
-    let cur = CAT_ORDER.find(c => !voter.voted[c]) || CAT_ORDER[0];
+    const open = CAT_ORDER.filter(c => !voter.voted[c]);
+    const pick = {}; let cur = open[0] || CAT_ORDER[0];
     const tabs = el("div", {class:"vt-tabs", role:"tablist", "aria-label":"Awards"});
     const q = el("input", {type:"text", inputmode:"search", class:"vt-search", placeholder:"🔍 Search name or department", autocomplete:"off"});
     const grid = el("div", {class:"vn-grid"});
     const msg = el("p", {class:"msg", role:"status"});
+    const sum = el("p", {class:"vt-sum"});
+    const send = el("button", {class:"btn primary big", type:"button", text:"Send my vote", disabled:true});
+    const byId = id => all.find(n => n.id === id);
     function paintTabs(){
       tabs.innerHTML = "";
-      CAT_ORDER.forEach(c => tabs.append(el("button", {type:"button", role:"tab", class:"vt-tab " + c.toLowerCase() + (voter.voted[c] ? " picked" : ""), "aria-selected":String(c === cur), onclick:() => { cur = c; q.value = ""; paintTabs(); paintGrid(); }},
-        royalIcon(c, "sm"), el("span", {class:"vt-tab-t"}, el("b", {text:cfg.labels[c]}), el("small", {text: voter.voted[c] ? "✓ You voted" : all.filter(n => n.cat === c).length + " nominees"})))));
+      CAT_ORDER.forEach(c => { const p = byId(pick[c]);
+        tabs.append(el("button", {type:"button", role:"tab", class:"vt-tab " + c.toLowerCase() + (voter.voted[c] || p ? " picked" : ""), "aria-selected":String(c === cur), disabled: voter.voted[c] || null, onclick:() => { cur = c; q.value = ""; paintTabs(); paintGrid(); }},
+          royalIcon(c, "sm"), el("span", {class:"vt-tab-t"}, el("b", {text:cfg.labels[c]}), el("small", {text: voter.voted[c] ? "✓ Already voted" : p ? "✓ " + p.name : "Tap your pick"})))); });
+    }
+    function paintSum(){
+      sum.innerHTML = "";
+      open.forEach(c => sum.append(el("span", null, (c === "KING" ? "King: " : "Queen: "), el("b", {text: byId(pick[c]) ? byId(pick[c]).name : "—"}))));
+      const full = open.every(c => pick[c]);
+      send.disabled = !full;
+      send.textContent = full ? "Send my vote" : "Choose " + open.filter(c => !pick[c]).map(c => "a " + (c === "KING" ? "King" : "Queen")).join(" and ");
     }
     function paintGrid(){
       const t = q.value.trim().toLowerCase(); grid.innerHTML = "";
       const list = all.filter(n => n.cat === cur && (!t || (n.name + " " + (n.dept || "") + " " + (n.org || "") + " " + (n.staffId || "")).toLowerCase().indexOf(t) >= 0));
       if (!list.length) grid.append(el("p", {class:"muted small center", text: all.some(n => n.cat === cur) ? "No one matches." : "No nominees for this award yet."}));
-      list.forEach(n => grid.append(el("div", {class:"vn-card " + cur.toLowerCase()},
-        el("div", {class:"vn-pic"}, n.photo ? el("img", {src:n.photo, alt:"", loading:"lazy"}) : el("span", {text:initials(n.name)})),
-        el("b", {class:"vn-name", text:n.name}),
-        el("small", {class:"vn-meta", text:[n.staffId, n.dept].filter(Boolean).join(" · ")}),
-        n.org ? el("small", {class:"vn-org", text:n.org}) : null,
-        el("button", {class:"btn primary vn-vote", type:"button", text: voter.voted[cur] ? "✓ Voted" : "👑 Vote", disabled: voter.voted[cur] || null, onclick:() => vote(n)}))));
+      list.forEach(n => { const on = pick[cur] === n.id;
+        grid.append(el("button", {type:"button", class:"vn-card " + cur.toLowerCase() + (on ? " on" : ""), "aria-pressed":String(on), onclick:() => choose(n)},
+          el("div", {class:"vn-pic"}, n.photo ? el("img", {src:n.photo, alt:"", loading:"lazy"}) : el("span", {text:initials(n.name)})),
+          el("b", {class:"vn-name", text:n.name}),
+          el("small", {class:"vn-meta", text:[n.staffId, n.dept].filter(Boolean).join(" · ")}),
+          n.org ? el("small", {class:"vn-org", text:n.org}) : null,
+          el("span", {class:"vn-vote" + (on ? " on" : ""), text: on ? "✓ Chosen" : "👑 Choose"}))); });
     }
-    async function vote(n){
+    function choose(n){
       if (voter.voted[cur]) return;
-      if (!confirm("Vote for " + n.name + " as " + cfg.labels[cur] + "?")) return;
-      msg.textContent = "Sending your vote…";
-      try{
-        const body = {staffId:voter.staffId, phone4:voter.phone4, queen:"", king:"", deviceId:devId()}; body[cur.toLowerCase()] = n.id;
-        const r = await call("apiVote", body);
-        voter.voted[cur] = true; const done = votedLocal(); done.name = r.name; done[cur] = true; try{ localStorage.setItem(vkey, JSON.stringify(done)); }catch(e){}
-        msg.textContent = "";
-        const next = CAT_ORDER.find(c => !voter.voted[c]);
-        if (!next) return thanks(r.name);
-        toast("✓ Thank you! Now vote for " + cfg.labels[next] + "."); cur = next; q.value = ""; paintTabs(); paintGrid(); window.scrollTo({top:0, behavior:"smooth"});
-      }catch(err){ msg.textContent = errText(err); }
+      pick[cur] = pick[cur] === n.id ? "" : n.id; if (!pick[cur]) delete pick[cur];
+      paintTabs(); paintGrid(); paintSum();
+      const next = open.find(c => !pick[c]);
+      if (pick[cur] && next && next !== cur) setTimeout(() => { cur = next; q.value = ""; paintTabs(); paintGrid(); tabs.scrollIntoView({behavior:"smooth", block:"start"}); }, 450);
+      else if (open.every(c => pick[c])) setTimeout(() => send.scrollIntoView({behavior:"smooth", block:"center"}), 200);
     }
+    send.addEventListener("click", async () => {
+      if (!open.every(c => pick[c])) return;
+      send.disabled = true; send.textContent = "Sending your vote…"; msg.textContent = "";
+      try{
+        const r = await call("apiVote", {staffId:voter.staffId, phone4:voter.phone4, queen:pick.QUEEN || "", king:pick.KING || "", deviceId:devId()});
+        const done = votedLocal(); done.name = r.name; CAT_ORDER.forEach(c => done[c] = true); try{ localStorage.setItem(vkey, JSON.stringify(done)); }catch(e){}
+        thanks(r.name);
+      }catch(err){ msg.textContent = errText(err); paintSum(); }
+    });
     q.addEventListener("input", paintGrid);
-    paintTabs(); paintGrid();
+    paintTabs(); paintGrid(); paintSum();
     app.append(el("div", {class:"card vote-card"},
       voter.name ? el("p", {class:"muted small center", style:"margin:0", text:"Voting as"}) : el("h2", {class:"center", text:"Vote for King & Queen"}),
       voter.name ? el("p", {class:"center", style:"margin:.1rem 0 .5rem;font-weight:800;font-size:1.1rem", text:voter.name}) : bdTag(),
-      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text:"Choose the award, then tap “Vote” under your pick. One vote for each award."}),
-      tabs, all.length > 6 ? q : null, grid, msg));
+      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text:"Choose one King and one Queen, then send your vote. You can vote only once."}),
+      tabs, all.length > 6 ? q : null, grid, el("div", {class:"vt-bar"}, sum, msg, send)));
   }
   function thanks(name, already){
     onStep1 = false; clear();
@@ -3173,6 +3724,33 @@ function twinkles(cat, n){
 }
 
 /* ---------- stage keys: three see-through letter buttons, bottom-left. S stop/play music · L slow (softer) · F full screen ---------- */
+/* page bar on staff pages: ‹ Back and ⌂ Dashboard (left), ⛶ Full screen (right) */
+function goHome(){
+  try{ if (IN_VIEWER && window.top.__pvHome){ window.top.__pvHome(); return; } }catch(e){}
+  location.href = pageUrl("dashboard");
+}
+function goBack(){
+  try{ if (IN_VIEWER && window.top.__pvBack){ window.top.__pvBack(); return; } }catch(e){}
+  let same = false; try{ same = !!document.referrer && new URL(document.referrer).origin === location.origin; }catch(e){}
+  if (same && history.length > 1) history.back(); else goHome();
+}
+function toggleFull(){
+  const d = (() => { try{ return IN_VIEWER ? window.top.document : document; }catch(e){ return document; } })();
+  if (d.fullscreenElement){ try{ window.top.__noAutoFs = true; }catch(e){} window.__noAutoFs = true; }
+  goFull();
+}
+function pageBar(opts){
+  if (document.querySelector(".pbar")) return;
+  opts = opts || {};
+  const fsBtn = el("button", {class:"pbar-btn", type:"button", title:"Full screen (F)", "aria-label":"Full screen", onclick:e => { e.stopPropagation(); toggleFull(); }}, el("span", {"aria-hidden":"true", text:"⛶"}));
+  const left = opts.home === false ? el("span") : el("div", {class:"pbar-l"},
+    el("button", {class:"pbar-btn", type:"button", title:"Back (B)", "aria-label":"Back", onclick:e => { e.stopPropagation(); goBack(); }}, el("span", {"aria-hidden":"true", text:"‹"})),
+    el("button", {class:"pbar-btn", type:"button", title:"Dashboard", "aria-label":"Dashboard", onclick:e => { e.stopPropagation(); goHome(); }}, el("span", {"aria-hidden":"true", text:"⌂"})));
+  const bar = el("nav", {class:"pbar" + (opts.stage ? " stage" : ""), "aria-label":"Page"}, left, el("div", {class:"pbar-r"}, fsBtn));
+  document.body.append(bar);
+  const paintFs = () => { let on = false; try{ on = !!(IN_VIEWER ? window.top.document : document).fullscreenElement; }catch(e){} fsBtn.title = on ? "Exit full screen (F)" : "Full screen (F)"; fsBtn.classList.toggle("on", on); };
+  document.addEventListener("fullscreenchange", paintFs); try{ if (IN_VIEWER) window.top.document.addEventListener("fullscreenchange", paintFs); }catch(e){} paintFs();
+}
 function goFull(){ const d = IN_VIEWER ? window.top.document : document, r = d.documentElement; if (d.fullscreenElement){ d.exitFullscreen && d.exitFullscreen(); return; } if (r.requestFullscreen) r.requestFullscreen().catch(() => {}); }
 function stageKeys(o){
   const mk = (letter, title, fn) => el("button", {class:"skey", type:"button", title:title, "aria-label":title, text:letter, onclick:e => { e.stopPropagation(); fn(); }});
@@ -3524,6 +4102,24 @@ function cameraShot(){
   });
 }
 /* small picture for the voting page (fast on phones) */
+/* registration photo: keeps its shape (selfie or full body), small enough for the Google Sheet */
+function regPhotoFile(file){
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url);
+      let side = 560, q = .82, out = "";
+      for (let k = 0; k < 9; k++){
+        const sc = Math.min(1, side / Math.max(img.width, img.height)), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+        const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
+        out = c.toDataURL("image/jpeg", q); if (out.length < 46000) return ok(out);
+        side = Math.round(side * .85); q = Math.max(.5, q - .06);
+      }
+      bad(new Error("That photo is too large. Please choose another picture."));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error("That file isn’t a picture. Please choose a JPG or PNG photo.")); };
+    img.src = url;
+  });
+}
 function thumbFromFile(file){
   return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => { URL.revokeObjectURL(url); const side = Math.min(img.width, img.height), c = document.createElement("canvas"); c.width = c.height = 150;
@@ -3618,6 +4214,7 @@ function viewAwards(pin){
   /* one award per page: "" = both side by side, "KING" = King page, "QUEEN" = Queen page */
   /* stages: "QR" big voting QR (first, for the LED) → "" both awards → "KING" → "QUEEN" → "" (finale) */
   let only = (() => { const a = (new URLSearchParams(location.search).get("award") || location.hash.replace(/^#/, "")).toUpperCase(); return CAT_ORDER.indexOf(a) >= 0 || a === "QR" ? a : "QR"; })();
+  const locked = only === "KING" || only === "QUEEN";   /* opened as the King page or the Queen page */
   const revealed = (() => { try{ return JSON.parse(sessionStorage.getItem("ghg-revealed")) || {}; }catch(e){ return {}; } })();
   if (only === "QR" && revealed.KING && revealed.QUEEN) only = "";   /* reopened after both reveals: straight to the finale */
   const saveRev = () => { try{ sessionStorage.setItem("ghg-revealed", JSON.stringify(revealed)); }catch(e){} };
@@ -3670,7 +4267,7 @@ function viewAwards(pin){
   const nextBtn = el("button", {class:"ld-btn gold aw-next", type:"button", onclick:() => nextStage()});
   function setStage(c){ only = c || ""; render(); }
   /* N / Next: both awards → King page → Queen page → both */
-  function nextStage(){ setStage(only === "QR" ? "" : only === "" ? "KING" : only === "KING" ? "QUEEN" : ""); }
+  function nextStage(){ if (locked) return; setStage(only === "QR" ? "" : only === "" ? "KING" : only === "KING" ? "QUEEN" : ""); }
   /* finale: shown on the "both awards" page once both winners are revealed */
   const finale = el("div", {class:"aw-finale", "aria-hidden":"true"});
   const congrats = el("div", {class:"aw-congrats"}, el("p", {class:"aw-congrats-kick", text:"Congratulations to our"}), el("h2", {class:"aw-congrats-title", text:"King & Queen of the Night"}));
@@ -3716,7 +4313,7 @@ function viewAwards(pin){
     qrLeft.textContent = A.open ? "Voting is OPEN now" : "Voting is closed"; qrLeft.classList.toggle("closed", !A.open);
     qrStatus.innerHTML = ""; qrStatus.append(A.open ? el("span", {class:"aw-live"}, el("i"), "Voting is OPEN") : el("span", {class:"aw-closed", text:"Voting is closed"}), el("span", {text:" · " + A.voters + " staff voted"}));
     const fin = !only && !!revealed.KING && !!revealed.QUEEN;
-    awRoot.classList.toggle("final", fin); nextBtn.hidden = only === ""; finaleFx(fin);   /* both-awards page: no next button (N / Space or the + menu still go on) */
+    awRoot.classList.toggle("final", fin); nextBtn.hidden = only === "" || locked; finaleFx(fin);   /* both-awards page: no next button (N / Space or the + menu still go on) */
     CAT_ORDER.forEach(cat => cards[cat].box.classList.toggle("on", only === cat));
     nextBtn.textContent = only === "QR" ? "Next ›" : only === "KING" ? "Queen ›" : "Both ›";   /* short, so it sits beside the + button */
     nextBtn.title = only === "QR" ? "Next: King & Queen" : only === "KING" ? "Next: " + A.labels.QUEEN : "Next: Both awards";
@@ -3834,7 +4431,7 @@ function viewAwards(pin){
     const am = A.music || autoAw.awards;
     const startMusic = () => { if (am) MUSIC.play(am, "Award music", 90, true).then(ok => { if (!ok) Sound.mode("win", 3); }); else { MUSIC.stop(600); Sound.mode("win", 3); } };
     const mc = musicCtl(startMusic);
-    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); mc.reset(); MUSIC.stop(1500); waitMusic(); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); revealing = false; };
+    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); mc.reset();   /* the award music keeps playing until 🔇 Stop Music */ document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); revealing = false; };
     const key = e => { if (mc.key(e)){ e.preventDefault(); e.stopPropagation(); return; } if (["Escape", "Enter", " "].indexOf(e.key) >= 0){ e.preventDefault(); e.stopPropagation(); close(); } };
     const chip = (cls, icon, text) => text ? el("span", {class:"awc-chip " + cls}, el("i", {"aria-hidden":"true", text:icon}), el("span", {text:text})) : null;
     const people = w.map((x, i) => el("div", {class:"awc-person", style:"animation-delay:" + (1.1 + i * .25) + "s"},
@@ -4089,7 +4686,12 @@ function viewDraw(pin){
     el("p", {class:"ld-when"}, "Friday, 29 January 2027", el("span", {class:"sep", text:"•"}), "Mövenpick Hotel & Convention Centre KLIA"));
   const pname = el("p", {class:"ld-pname"}), pmeta = el("p", {class:"ld-pmeta"});
   const staffOnly = el("span", {class:"ld-staffonly", text:"Staff only", hidden:true});
-  const panel = el("div", {class:"ld-panel"}, line, num, pname, pmeta, sub);
+  const phone = el("div", {class:"ld-phone"}, el("i", {class:"ld-cam", "aria-hidden":"true"}), num, el("i", {class:"ld-bar", "aria-hidden":"true"}));
+  const pphoto = el("img", {class:"ld-wphoto", alt:"", hidden:true});
+  const panel = el("div", {class:"ld-panel"}, line, phone, pphoto, pname, pmeta, sub);
+  /* winners' photos (from registration), fetched once each */
+  const photoCache = {};
+  const winnerPhoto = sid => { if (!sid) return Promise.resolve(""); if (!photoCache[sid]) photoCache[sid] = call("apiStaffPhoto", pin, sid).catch(() => ""); return photoCache[sid]; };
   const body = el("section", {class:"ld-body"},
     el("div", {class:"ld-top"}, el("p", {class:"ld-label", text:"Now drawing"}), sel, staffOnly),
     panel,
@@ -4371,8 +4973,8 @@ function viewDraw(pin){
   function celebrate(w, tr){
     if (!w) return;
     /* stays on screen until the winner has collected the prize: Continue (Enter) or Prize collected (C) */
-    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); };
-    const collected = () => { if (ov.isConnected){ document.removeEventListener("keydown", key, true); ov.remove(); } quietNow(); const p = pending(); if (p) act(p.id, "collected"); };
+    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); ambient(tr); };
+    const collected = () => { if (ov.isConnected){ document.removeEventListener("keydown", key, true); ov.remove(); } quietNow(); ambient(tr); const p = pending(); if (p) act(p.id, "collected"); };
     const key = e => {
       if (e.key === "Enter" || e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
       else if (e.key === "c" || e.key === "C"){ e.preventDefault(); e.stopPropagation(); collected(); }
@@ -4386,6 +4988,7 @@ function viewDraw(pin){
         tr >= 3 ? el("div", {class:"cele-crown", "aria-hidden":"true", text:"👑"}) : null,
         letters,
         el("div", {class:"cele-num"}, el("span", {text:String(w.luckyNo)})),
+        el("div", {class:"cele-photo", hidden:true}, el("img", {alt:""})),
         el("p", {class:"cele-name", text:w.name}),
         el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
         el("p", {class:"cele-prize", text:"🎁 " + w.prize})),
@@ -4394,8 +4997,17 @@ function viewDraw(pin){
         el("button", {class:"intro-skip", type:"button", text:"Continue ›", onclick:close})));
     document.addEventListener("keydown", key, true);
     document.body.append(ov);
+    winnerPhoto(w.staffId).then(src => { if (!src || !ov.isConnected) return; const b = ov.querySelector(".cele-photo"); b.querySelector("img").src = src; b.hidden = false; ov.classList.add("has-photo"); });
     if (!reduce) celebrationSky(ov, ov.querySelector(".cele-sky"), tr);
   }
+  /* after the winner screen: fireworks keep going behind the page until the next draw */
+  let ambEl = null;
+  function ambient(tr){
+    if (reduce || ambEl) return;
+    ambEl = el("div", {class:"amb-sky", "aria-hidden":"true"}); const cv = el("canvas"); ambEl.append(cv); document.body.append(ambEl);
+    celebrationSky(ambEl, cv, tr, undefined, true);
+  }
+  function ambientOff(){ if (ambEl){ ambEl.remove(); ambEl = null; } }
   /* ===== WOW effects for the draw ===== */
   /* while spinning: a vortex of golden sparks pulled into the number, light beams, a pulsing ring; faster and brighter as the spin goes on */
   function spinFx(tr, secs){
@@ -4565,6 +5177,7 @@ function viewDraw(pin){
     if (p){
       line.textContent = tierOf(p.prize) >= 3 ? "🏆 GRAND PRIZE WINNER! 🏆" : "🎉 Winner for " + p.prize + "! 🎉";
       pname.textContent = p.name; pmeta.textContent = [p.staffId, p.dept].filter(Boolean).join(" · ");
+      winnerPhoto(p.staffId).then(src => { const still = pending(); if (still && still.id === p.id && src){ pphoto.src = src; pphoto.hidden = false; } else if (!src) pphoto.hidden = true; });
       panel.classList.add("has-winner");
       if (!busy){ num.className = "ld-num"; num.textContent = String(p.luckyNo); }
       winCard.append(el("p", {class:"ld-label", text:"Please come forward"}), el("p", {class:"ld-name", text:"No. " + p.luckyNo}),
@@ -4573,7 +5186,7 @@ function viewDraw(pin){
       if (p.calls < 3) btns.append(el("button", {class:"ld-btn", type:"button", text:"Call again (" + (p.calls + 1) + " of 3)", onclick:() => { Sound.chime(); act(p.id, "call"); }}));
       else btns.append(el("button", {class:"ld-btn redraw", type:"button", text:"Not present – redraw", onclick:() => act(p.id, "noshow", true)}));
     } else {
-      pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner");
+      pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
       line.textContent = cur ? "" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
       if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
       winCard.append(el("p", {class:"ld-label", text:"Ready"}), el("p", {class:"ld-name", text: cur ? cur.name : "Thank you"}),
@@ -4590,8 +5203,7 @@ function viewDraw(pin){
   function handle(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
   let syncP = Promise.resolve();
   /* prize collected: silence and a clean "ready" screen straight away */
-  function quietNow(){
-    MUSIC.stop(0); try{ Sound.mode("draw", 1); }catch(e){}
+  function quietNow(){   /* music keeps playing: only 🔇 Stop Music stops it */
     document.querySelectorAll(".coin-canvas,.grand-banner,.bolt,.shock-ring,.land-burst,.lasers").forEach(e => e.remove());
     num.classList.remove("zoomland", "grandnum", "lockhit");
   }
@@ -4619,8 +5231,9 @@ function viewDraw(pin){
     const cur = currentPrize(); if (!cur){ toast("All prizes have been drawn."); return; }
     if (!S.poolCount){ toast("No numbers left in the draw."); return; }
     const tr = tierOf(cur.name);
-    curTrack = "none"; clearTimeout(walkTimer); MUSIC.stop(0);
+    curTrack = "none"; clearTimeout(walkTimer); MUSIC.stop(0); ambientOff();
     busy = true; chosen = cur.name; Sound.mode("draw", tr); render();
+    pphoto.hidden = true;
     line.textContent = (tr >= 3 ? "🏆 Drawing the GRAND PRIZE…" : "Drawing for " + cur.name + "…"); btns.innerHTML = ""; num.className = "ld-num spinning" + (tr >= 2 ? " hot" : ""); pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner", "grand");
     const src = S.poolSample.length ? S.poolSample : [0];
     const secs = reduce ? 1 : (S.settings.duration || 8), D = secs * 1000, start = performance.now();
@@ -4633,7 +5246,8 @@ function viewDraw(pin){
       const t = (performance.now() - start) / D;
       if (t >= 1 && (res || err)){
         if (err){ stopSpin(); busy = false; Sound.stop(); handle(err); refresh(); return; }
-        const won = (res.state.winners.find(w => w.status === "Called") || {}).luckyNo;
+        const wonW = res.state.winners.find(w => w.status === "Called") || {}, won = wonW.luckyNo;
+        winnerPhoto(wonW.staffId);   /* fetched while the digits lock in */
         lockDigits(String(won), tr, () => { stopSpin(); busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
           /* let everyone see the number explode first, then the CONGRATULATIONS screen */
           setTimeout(() => celebrate(pending(), tr), rank >= 4 ? 2900 : rank >= 3 ? 2300 : 1700); });
@@ -4724,7 +5338,7 @@ function viewGuest(){
   const company = el("input", {type:"text", id:"gcompany", autocomplete:"organization", placeholder:"e.g. Ministry of Higher Education"});
   const phone = el("input", {type:"tel", id:"gphone", inputmode:"tel", autocomplete:"tel", placeholder:"e.g. 012-345 6789", required:true});
   const msg = el("p", {class:"msg", role:"status"});
-  const btn = el("button", {class:"btn primary big", type:"submit", text:"Register and Get Lucky Number"});
+  const btn = el("button", {class:"btn primary big", type:"submit", text:"Register"});
   const form = el("form", {novalidate:true},
     el("label", {class:"f", for:"gname", text:"Full name"}), name,
     el("label", {class:"f", for:"gcompany", text:"Company / organisation (optional)"}), company,
@@ -4742,7 +5356,7 @@ function viewGuest(){
       const r = await call("apiRegister", {name:n, guest:true, company:company.value, phone:pv, deviceId:deviceId()});
       remember(Object.assign({}, r, {phone:pv}));
       viewResult(r, r.status === "already" ? "You’re already registered." : "Welcome! You’re registered.", true);
-    }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register and Get Lucky Number"; }
+    }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register"; }
   });
   app.append(
     el("ol", {class:"steps", "aria-label":"How it works"},
@@ -4754,6 +5368,41 @@ function viewGuest(){
 
 
 /* ---------- QR posters: one colourful design for staff, guest and voting ---------- */
+/* printable QR poster, downloaded as a PNG (A4 1240×1754 or A3 1754×2480 px, about 150 dpi) */
+async function qrPoster(kind, size){
+  const W = size === "A3" ? 1754 : 1240, H = size === "A3" ? 2480 : 1754, k = W / 1240;
+  const url = kind === "vote" ? pageUrl("vote").replace(/[?&]v=\d+/, "") : B.appUrl;
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const disp = (getComputedStyle(document.documentElement).getPropertyValue("--display") || "").trim() || "Georgia, serif";
+  try{ await document.fonts.ready; }catch(e){}
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2a1260"); bg.addColorStop(.55, "#1a0b3d"); bg.addColorStop(1, "#0f0726"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const glow = g.createRadialGradient(W / 2, H * .55, 10, W / 2, H * .55, W * .7); glow.addColorStop(0, "rgba(242,207,115,.18)"); glow.addColorStop(1, "rgba(242,207,115,0)"); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  const gold = (y0, y1) => { const t = g.createLinearGradient(0, y0, 0, y1); t.addColorStop(0, "#FFF3C4"); t.addColorStop(.5, "#F2CF73"); t.addColorStop(1, "#C98F2E"); return t; };
+  g.strokeStyle = "#F2CF73"; g.lineWidth = 6 * k; g.strokeRect(40 * k, 40 * k, W - 80 * k, H - 80 * k);
+  g.strokeStyle = "rgba(242,207,115,.45)"; g.lineWidth = 2 * k; g.strokeRect(58 * k, 58 * k, W - 116 * k, H - 116 * k);
+  await new Promise(ok => { const im = new Image(); im.onload = () => { const lw = W * .74, lh = lw * im.height / im.width; g.drawImage(im, (W - lw) / 2, 110 * k, lw, lh); ok(); }; im.onerror = ok; im.src = LOGOS; });
+  const center = (txt, y, font, fill, sp) => { g.font = font; g.fillStyle = fill; g.textAlign = "center"; g.textBaseline = "alphabetic"; if (sp && "letterSpacing" in g) g.letterSpacing = sp + "px"; g.fillText(txt, W / 2, y); if ("letterSpacing" in g) g.letterSpacing = "0px"; };
+  center("ANNUAL DINNER 2027", 330 * k, "700 " + 34 * k + "px " + disp, "#F2CF73", 10 * k);
+  center("GLOBAL HARMONY GALA", 430 * k, "800 " + 86 * k + "px " + disp, gold(360 * k, 440 * k));
+  center("United by Diversity, Connected by Excellence", 495 * k, "italic 600 " + 34 * k + "px Georgia, serif", "#FFE08A");
+  center(kind === "vote" ? "Vote for King & Queen" : "Staff Registration", 610 * k, "800 " + 64 * k + "px " + disp, "#ffffff");
+  center(kind === "vote" ? "Best Dressed of the Evening" : "Lucky Draw & Table Seating", 670 * k, "600 " + 32 * k + "px " + disp, "#FF9AD0", 4 * k);
+  const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount();
+  const box = 600 * k, bx = (W - box) / 2, by = 715 * k, pad = 38 * k, cell = Math.floor((box - pad * 2) / n), qs = cell * n, qx = bx + (box - qs) / 2, qy = by + (box - qs) / 2;
+  g.shadowColor = "rgba(242,207,115,.55)"; g.shadowBlur = 50 * k; g.fillStyle = "#ffffff";
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  rr(bx, by, box, box, 40 * k); g.fill(); g.shadowBlur = 0; g.lineWidth = 8 * k; g.strokeStyle = "#F2CF73"; g.stroke();
+  g.fillStyle = "#1a0b3d"; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) g.fillRect(qx + cc * cell, qy + r * cell, cell, cell);
+  center(kind === "vote" ? "SCAN TO VOTE" : "SCAN TO REGISTER", by + box + 88 * k, "800 " + 56 * k + "px " + disp, gold(by + box + 40 * k, by + box + 95 * k), 6 * k);
+  const steps = kind === "vote" ? ["1  Scan the QR code", "2  Pick one King and one Queen", "3  Send your vote"] : ["1  Scan the QR code", "2  Fill in your details and photo", "3  Get your Lucky Number & Table No."];
+  steps.forEach((t, i) => center(t, by + box + 160 * k + i * 50 * k, "600 " + 32 * k + "px " + disp, "#E9DEFF"));
+  center("Friday, 29 January 2027  •  Mövenpick Hotel & Convention Centre KLIA", H - 125 * k, "700 " + 28 * k + "px " + disp, "#FFE08A");
+  center(url.replace(/^https?:\/\//, ""), H - 85 * k, "500 " + 22 * k + "px " + disp, "rgba(233,222,255,.75)");
+  const name = (kind === "vote" ? "Voting-QR-" : "Staff-Registration-QR-") + size + ".png";
+  c.toBlob(b => { if (!b){ toast("Couldn’t make the poster picture."); return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast("⬇ " + name + " downloaded."); }, "image/png");
+}
 function qrCanvas(url){
   const q = qrcode(0, "M"); q.addData(url); q.make();
   const n = q.getModuleCount(), cell = 14, size = (n + 8) * cell, c = document.createElement("canvas");
@@ -4808,9 +5457,13 @@ else if (B.view === "draw") staffGate("Lucky draw", "Enter the staff PIN to run 
 else if (B.view === "vote") viewVote();
 else if (B.view === "vote-poster") viewVotePoster();
 else if (B.view === "awards") staffGate("Best Dressed awards", "Enter the staff PIN to open the King & Queen screen.", viewAwards);
+else if (B.view === "stage") staffGate("King & Queen on stage", "Enter the staff PIN to open the King & Queen stage screen.", viewRoyalStage);
 else if (B.view === "nominate") staffGate("Best Dressed nominees", "Enter the staff PIN to add nominees.", viewNominate);
 else if (B.view === "lsa") staffGate("Long Service Award", "Enter the staff PIN to open the Long Service Award screen.", viewLsa);
 else viewForm();
+/* page bar: staff pages always; public pages only when opened from the dashboard */
+const STAGE_VIEWS = ["draw", "awards", "lsa", "stage"];
+if (["draw", "awards", "lsa", "stage", "kiosk", "nominate", "poster", "vote-poster", "guest-poster"].indexOf(B.view) >= 0 || (IN_VIEWER && B.view !== "dashboard")) pageBar({stage: STAGE_VIEWS.indexOf(B.view) >= 0});
 };
 </script>
 <script>
@@ -4819,7 +5472,7 @@ else viewForm();
 (function(){
   var app = document.getElementById("app");
   var q = new URLSearchParams(location.search), page = (q.get("page") || "").toLowerCase();
-  var views = ["kiosk", "dashboard", "poster", "draw", "vote", "awards", "vote-poster", "guest", "guest-poster", "lsa", "nominate"];
+  var views = ["kiosk", "dashboard", "poster", "draw", "vote", "awards", "vote-poster", "guest", "guest-poster", "lsa", "nominate", "stage"];
   var view = views.indexOf(page) >= 0 ? page : "form";
   var FALLBACK = {"open": true, "staffIdRequired": true, "phoneRequired": true, "orgs": ["Cyberjaya Education Group", "University of Cyberjaya", "Cyberjaya College Central", "SMR HR Group"], "departments": ["Centre for Academic Development a.k.a. Academic Management and Development", "Admission and Records", "Academic Administration Department", "Centre for Collaborative Partnerships", "Centre for Foundation, Language & General Studies", "Centre for Graduate Studies", "Centre of Postgraduate Studies", "Centre of Quality Assurance", "Centre of Research and Development", "Centre for Learning & Teaching", "Chancellery", "Continuing Education and Training", "Cyberjaya College Central", "Examinations", "Facilities and Logistics Management", "Faculty of Business & Technology", "Faculty of Creative Arts and Design", "Faculty of Medicine", "Faculty of Pharmacy", "Faculty of Psychology and Social Sciences", "Faculty of Safety & Health", "Faculty of Health", "Group Corporate and Marketing Communications", "Group Directorate", "Group Finance", "Group Governance", "Group Human Resources", "Group Information Technology", "Group Procurement", "Group Property Development Department", "Group Regional Recruitment", "Industry Engagement & Graduate Employability Department (pka GED, IIED)", "Internal Audit and Risk Management", "International Student Recruitment Department", "International Student Visa Department", "Laboratory", "Library and Knowledge Management", "Malaysian Student Recruitment Department", "Oxbridge Language Centre", "Quality Management and Enhancement Centre (QUAMEC)", "Registry", "Regulatory and Governance Department", "Research Management Department", "School of Biomedical Engineering", "Student Experience and Support Department (pka STAD)", "Tabung Amanah Zakat UOC"], "demo": false, "votingOpen": false, "guestOpen": true, "emailRequired": true, "emailDomains": ["cyberjaya.edu.my", "*.cyberjaya.edu.my", "smrhrgroup.com", "*.smrhrgroup.com"], "emailBlocked": ["st.cyberjaya.edu.my"]};
   var cached = null; try{ cached = JSON.parse(localStorage.getItem("ghg-config") || "null"); }catch(e){}
@@ -4830,6 +5483,17 @@ else viewForm();
   window.__apiPost("apiConfig", [])
     .then(function(c){
       try{ localStorage.setItem("ghg-config", JSON.stringify(c)); }catch(e){}
+      /* test data was cleared on the dashboard: forget this phone's old registration and vote */
+      try{
+        var ep = localStorage.getItem("ghg-epoch");
+        if (c.resetAt && ep !== null && ep !== c.resetAt){
+          Object.keys(localStorage).forEach(function(k){ if (/^ghg-(simple-reg|voted|reg|device)/.test(k)) localStorage.removeItem(k); });
+          try{ if (typeof KEY !== "undefined") localStorage.removeItem(KEY); }catch(e2){}
+          Object.keys(sessionStorage).forEach(function(k){ if (/^ghg-(memo|revealed)/.test(k)) sessionStorage.removeItem(k); });
+          if (["form", "guest", "vote"].indexOf(view) >= 0){ app.innerHTML = ""; window.__startApp(); }
+        }
+        localStorage.setItem("ghg-epoch", c.resetAt || "");
+      }catch(e){}
       var before = JSON.stringify(boot(cached || FALLBACK)), fresh = boot(c);
       Object.keys(fresh).forEach(function(k){ BOOT[k] = fresh[k]; });
       /* a guest-facing form opened with old settings: redraw it if nothing has been typed yet */

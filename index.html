@@ -1087,6 +1087,36 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 .rs-lock{margin-top:1rem;padding:.8rem 1rem;border-radius:14px;border:1px dashed rgba(242,207,115,.5);background:rgba(242,207,115,.05)}
 .rs-lock h3{margin:0 0 .3rem;font-size:.85rem;color:#FFE08A}
 .rg-o{font-size:.8rem;padding:.6rem .5rem;line-height:1.2;text-align:center}
+.rs-lockbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.2rem 0 .7rem;padding:.5rem .7rem;border-radius:12px;border:1px solid rgba(126,224,184,.45);background:rgba(126,224,184,.08)}
+.rs-lockbar.on{border-color:rgba(242,207,115,.6);background:rgba(242,207,115,.1)}
+.rs-lockst{font-size:.78rem;font-weight:800;letter-spacing:.03em}
+#rsvp .btn.mini{padding:.32rem .7rem!important;font-size:.74rem!important;min-height:0}
+/* compact registration form */
+.rg-card{max-width:420px!important;padding:1rem 1.1rem!important}
+.rg-card h2{margin:0 0 .3rem!important;font-size:1rem!important}
+.rg-form label.f{margin:.55rem 0 .2rem!important;font-size:.8rem}
+.rg-form input,.rg-form select{padding:.55rem .75rem!important;font-size:.92rem!important;min-height:0!important}
+.rg-form .rp{gap:.7rem!important;margin:0!important;align-items:center}
+.rg-form .rp-box{width:64px!important;border-radius:12px!important;border-width:1.5px!important}
+.rg-form .rp-empty{font-size:1.3rem!important}
+.rg-form .rp-btns{gap:.35rem!important;flex-wrap:nowrap}
+.rg-form .rp-btn{padding:.42rem .75rem!important;font-size:.8rem!important;min-height:0!important}
+.rg-form .rp-btn span{font-size:.95rem}
+.rg-form .rp-note{font-size:.72rem!important;margin:.25rem 0 0!important}
+.rg-form .btn.big{margin-top:.8rem!important;padding:.7rem!important}
+/* QR posters: a little lower, bigger QR, no steps */
+.p2{justify-content:center}
+.p2-qrwrap{width:min(78vw,52vh,440px)!important}
+.p2-qr{width:100%!important;height:auto!important}
+.p2-cta{margin-top:1.4vh!important}
+/* dashboard: staff list + by department side by side, same height */
+.db-main{align-items:stretch!important}
+.db-side{height:100%}
+.db-deptcard{flex:1;display:flex;flex-direction:column}
+.db-deptcard .db-depts{max-height:none!important;flex:1;overflow-y:auto;min-height:0}
+.db-staff{display:flex;flex-direction:column}
+.db-staff .db-tbl-wrap{flex:1}
+@media (min-width:1101px){ .db-main{height:min(470px,62vh)} .db-staff,.db-side,.db-deptcard{min-height:0} .db-staff .db-tbl-wrap{max-height:none!important;min-height:0} }
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -1927,7 +1957,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "66";
+const APP_BUILD = "68";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2108,16 +2138,12 @@ function viewForm(){
   const other = el("input", {type:"text", id:"deptOther", placeholder:"Type your department", hidden:true, "aria-label":"Your department"});
   if (dept.tagName === "SELECT") dept.addEventListener("change", () => { other.hidden = dept.value !== "__other"; if (!other.hidden) other.focus(); });
   const email = el("input", {type:"email", id:"email", autocomplete:"email", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. name@cyberjaya.edu.my"});
-  let gender = "";
-  const gBtn = (v, icon) => el("button", {type:"button", class:"rg-g", role:"radio", "aria-checked":"false", "data-v":v, onclick:() => { gender = v; gSeg.querySelectorAll(".rg-g").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v))); }}, el("span", {"aria-hidden":"true", text:icon}), v);
-  const gSeg = el("div", {class:"rg-seg", role:"radiogroup", "aria-label":"Male or female"}, gBtn("Male", "🤵"), gBtn("Female", "👗"));
+  const gSeg = el("select", {id:"gender", "aria-label":"Gender"}, el("option", {value:"", text:"Choose male or female"}), el("option", {value:"Male", text:"Male"}), el("option", {value:"Female", text:"Female"}));
   /* UOC staff IDs are used by two organisations: ask which one (MG and SMR are known from the ID) */
-  let uocOrg = "";
-  const oBtn = (v, t) => el("button", {type:"button", class:"rg-g rg-o", role:"radio", "aria-checked":"false", "data-v":v, onclick:() => { uocOrg = v; oSeg.querySelectorAll(".rg-o").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v))); }}, t);
-  const oSeg = el("div", {class:"rg-seg", role:"radiogroup", "aria-label":"Organisation"}, oBtn("University of Cyberjaya", "University of Cyberjaya"), oBtn("Cyberjaya College Central", "Cyberjaya College Central"));
+  const oSeg = el("select", {id:"uocorg", "aria-label":"Organisation"}, el("option", {value:"", text:"Choose your organisation"}), el("option", {value:"University of Cyberjaya", text:"University of Cyberjaya"}), el("option", {value:"Cyberjaya College Central", text:"Cyberjaya College Central"}));
   const oLab = el("label", {class:"f", text:"Organisation"});
   const paintOrg = () => { const uoc = /^UOC/i.test(sid.value.trim()); oLab.hidden = !uoc; oSeg.hidden = !uoc; };
-  sid.addEventListener("input", paintOrg); paintOrg();
+
   const msg = el("p", {class:"msg", role:"status"});
   const btn = el("button", {class:"btn primary big", type:"submit", text:"Register"});
   /* your photo: a selfie or a full-body picture; it appears on the big screen if you win */
@@ -2131,7 +2157,7 @@ function viewForm(){
   async function usePhoto(f){
     if (!f) return; phMsg.textContent = "Preparing your photo…";
     try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
-      phMsg.textContent = "✓ Looking good! Tap a button to change it."; takeBtn.querySelector("b").textContent = "Retake"; }
+      phMsg.textContent = "✓ Photo added"; takeBtn.querySelector("b").textContent = "Retake"; }
     catch(e){ phMsg.textContent = errText(e); }
   }
   takeIn.addEventListener("change", () => usePhoto(takeIn.files && takeIn.files[0]));
@@ -2139,35 +2165,34 @@ function viewForm(){
   const touch = matchMedia("(pointer: coarse)").matches;
   const takeBtn = el("button", {class:"btn rp-btn", type:"button", onclick:async () => {
     if (touch){ takeIn.click(); return; }
-    const f = await cameraShot(); if (f === undefined) pickIn.click(); else if (f) usePhoto(f); }}, el("span", {"aria-hidden":"true", text:"🤳"}), el("b", {text:"Take a selfie"}));
+    const f = await cameraShot(); if (f === undefined) pickIn.click(); else if (f) usePhoto(f); }}, el("span", {"aria-hidden":"true", text:"🤳"}), el("b", {text:"Selfie"}));
   const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"🖼"}), el("b", {text:"Choose a photo"}));
   const photoNeeded = B.view !== "kiosk";   /* everyone adds a photo; the registration desk may skip it */
-  const photoBits = [el("label", {class:"f", text: photoNeeded ? "Your photo" : "Photo (optional at the desk)"}),
+  const photoBits = [el("label", {class:"f", text: photoNeeded ? "Photo" : "Photo (optional at the desk)"}),
     el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
   const form = el("form", {novalidate:true, class:"rg-form"},
     el("label", {class:"f", for:"name", text:"Name"}), name,
-    photoBits,
+    el("label", {class:"f", for:"gender", text:"Gender"}), gSeg,
     el("label", {class:"f", for:"sid", text:"Staff ID"}), sid,
-    oLab, oSeg,
     B.askEmail ? el("label", {class:"f", for:"email", text:"Staff email"}) : null, B.askEmail ? email : null,
-    el("label", {class:"f", text:"Gender"}), gSeg,
     el("label", {class:"f", for:"dept", text:"Department"}), dept, other,
+    photoBits,
     msg, btn);
   form.addEventListener("submit", async e => {
     e.preventDefault();
     const n = name.value.trim(), sv = sid.value.trim().toUpperCase().replace(/\s+/g, ""), d = (dept.value === "__other" ? other.value : dept.value).trim();
     if (!n){ msg.textContent = "Please enter your name."; name.focus(); return; }
-    if (photoNeeded && !photo){ msg.textContent = "Please add your photo: take a selfie or choose a picture."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     if (!sv){ msg.textContent = "Please enter your staff ID."; sid.focus(); return; }
     if (!/^(UOC|MG|SMR)[A-Z0-9-]*\d/.test(sv)){ msg.textContent = "Staff ID starts with UOC (University of Cyberjaya or Cyberjaya College Central), MG (Cyberjaya Education Group) or SMR (SMR HR Group)."; sid.focus(); return; }
-    if (/^UOC/.test(sv) && !uocOrg){ msg.textContent = "Please choose University of Cyberjaya or Cyberjaya College Central."; oSeg.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     const ev = email.value.trim().toLowerCase();
     if (B.askEmail && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }
-    if (!gender){ msg.textContent = "Please choose Male or Female."; gSeg.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    const gender = gSeg.value;
+    if (!gender){ msg.textContent = "Please choose Male or Female."; gSeg.focus(); return; }
     if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
+    if (photoNeeded && !photo){ msg.textContent = "Please add your photo: take a selfie or choose a photo."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = "";
     try{
-      const r = await call("apiRegister", {name:n, staffId:sv, org: /^UOC/.test(sv) ? uocOrg : "", email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : "", photo, thumb});
+      const r = await call("apiRegister", {name:n, staffId:sv, email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : "", photo, thumb});
       if (thumb) r.thumb = thumb;
       remember(r);
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
@@ -2617,11 +2642,9 @@ function viewDashboard(){
     rsvpBody.innerHTML = "";
     const pick = el("input", {type:"file", accept:".csv,.xlsx,.xls,text/csv", hidden:true});
     pick.addEventListener("change", async () => { const f = pick.files && pick.files[0]; if (!f) return; try{ toast("Reading " + f.name + "…"); await readRsvpFile(f); toast("RSVP list loaded."); }catch(e){ toast(errText(e)); } });
-    const upBtn = el("button", {class:"btn primary", type:"button", text: rsvp ? "⬆ Upload a new RSVP list" : "⬆ Upload RSVP list (CSV or Excel)", onclick:() => pick.click()});
-    if (!rsvp){
-      rsvpBody.append(note("Export the RSVP responses (Google Forms, Microsoft Forms or Excel) and upload the file here. It is matched with the staff who registered by QR, by Staff ID, then email, then name. The list stays on this laptop only."), el("div", {class:"row"}, upBtn, pick));
-      return;
-    }
+    const upBtn = el("button", {class:"btn primary mini", type:"button", text: rsvp ? "⬆ Upload new RSVP list" : "⬆ Upload RSVP list", onclick:() => pick.click()});
+    rsvpBody.append(lockBar());
+    if (!rsvp){ rsvpBody.append(el("div", {class:"row"}, upBtn, pick)); return; }
     /* column choices (guessed from the headings, can be changed) */
     const colSel = (key, label) => { const s2 = el("select", {"aria-label":label}, el("option", {value:"-1", text:"— none —"}), rsvp.head.map((h, i) => el("option", {value:String(i), text:h || ("Column " + (i + 1))})));
       s2.value = String(rsvp.map[key]); s2.addEventListener("change", () => { rsvp.map[key] = parseInt(s2.value, 10); try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){} paintRsvp(); });
@@ -2658,31 +2681,33 @@ function viewDashboard(){
         tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta")),
       el("p", {class:"rs-att", text:"Attendance: " + R.yesReg.length + " of " + R.yesTotal + " RSVP’d staff have registered" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
       el("h3", {text:lists[rsvpTab].title}), q, ul,
-      el("div", {class:"row"}, upBtn, pick, dl, clr),
-      lockBox());
+      el("div", {class:"row"}, upBtn, pick, dl, clr));
     paintList();
   }
-  /* only staff on the RSVP list can register on their phone (the registration desk can still add walk-ins) */
-  let lockInfo = null;
-  function lockBox(){
-    const m = rsvp.map, yes = rsvp.rows.filter(x => (m.ans < 0 || ansOf(x[m.ans]) === "yes"))
-      .map(x => ({sid: m.sid >= 0 ? x[m.sid] : "", name: m.name >= 0 ? x[m.name] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : ""}))
-      .filter(x => x.sid || x.email || x.name);
-    const how = m.sid >= 0 ? "Staff ID" : m.email >= 0 ? "email (the registration page will ask for it)" : "name";
-    const st = el("p", {class:"muted small", style:"margin:.3rem 0 0", text: lockInfo ? (lockInfo.count ? "🔒 ON: " + lockInfo.count + " staff on the allowed list." : "🔓 OFF: anyone with a UOC / MG / SMR staff ID can register.") : ""});
-    const on = el("button", {class:"btn primary mini", type:"button", text:"🔒 Only staff on this list can register (" + yes.length + ")", onclick:async () => {
-      if (!yes.length){ toast("No RSVP ‘yes’ rows to use."); return; }
-      if (!confirm("Only the " + yes.length + " staff who said yes can register on their phone, matched by " + how + ". The registration desk can still register walk-ins. Continue?")) return;
-      on.disabled = true; try{ lockInfo = await call("apiSaveStaffList", PIN.get(), yes); toast("🔒 Registration now checks the RSVP list."); paintRsvp(); }catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); on.disabled = false; } }});
-    const off = el("button", {class:"btn mini", type:"button", text:"🔓 Turn off", onclick:async () => {
-      if (!confirm("Turn off the RSVP check? Anyone with a UOC / MG / SMR staff ID can register.")) return;
-      try{ lockInfo = await call("apiSaveStaffList", PIN.get(), []); toast("🔓 RSVP check is off."); paintRsvp(); }catch(e){ toast(errText(e)); } }});
-    return el("div", {class:"rs-lock"}, el("h3", {text:"Stop fake registrations"}),
-      el("p", {class:"muted small", text:"Use this list so only staff who RSVP’d (matched by " + how + ") can get a lucky number. Someone with a second phone or a made-up staff ID is turned away."}),
-      el("div", {class:"row"}, on, off), st);
+  /* RSVP lock: LOCKED = only staff on the RSVP list can register on their phone; UNLOCKED = every staff member can.
+     The registration desk can always register walk-ins. */
+  let lockInfo = null, lockAsked = false;
+  function lockBar(){
+    if (!lockAsked){ lockAsked = true; call("apiConfig").then(c => { lockInfo = {count: c.allowList || 0}; paintRsvp(); }).catch(() => {}); }
+    const locked = !!(lockInfo && lockInfo.count);
+    const yesRows = () => { if (!rsvp) return []; const m = rsvp.map;
+      return rsvp.rows.filter(x => (m.ans < 0 || ansOf(x[m.ans]) === "yes"))
+        .map(x => ({sid: m.sid >= 0 ? x[m.sid] : "", name: m.name >= 0 ? x[m.name] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : ""}))
+        .filter(x => x.sid || x.email || x.name); };
+    const btn = el("button", {class:"btn mini " + (locked ? "" : "primary"), type:"button", text: locked ? "🔓 Unlock" : "🔒 Lock to RSVP list", onclick:async () => {
+      if (locked){
+        if (!confirm("Unlock? Every staff member can register, with or without an RSVP.")) return;
+        btn.disabled = true; try{ const r = await call("apiSaveStaffList", PIN.get(), []); lockInfo = {count:r.count}; toast("🔓 Unlocked: all staff can register."); }catch(e){ toast(errText(e)); } paintRsvp(); return;
+      }
+      const yes = yesRows();
+      if (!yes.length){ toast(rsvp ? "No ‘yes’ rows in the RSVP list." : "Upload the RSVP list first."); return; }
+      if (!confirm("Lock? Only the " + yes.length + " staff on the RSVP list can register on their phone. Walk-ins register at the registration desk.")) return;
+      btn.disabled = true; try{ const r = await call("apiSaveStaffList", PIN.get(), yes); lockInfo = {count:r.count}; toast("🔒 Locked to the RSVP list."); }catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } paintRsvp(); }});
+    return el("div", {class:"rs-lockbar" + (locked ? " on" : "")},
+      el("span", {class:"rs-lockst", text: !lockInfo ? "Checking…" : locked ? "🔒 LOCKED · only RSVP staff (" + lockInfo.count + ") can register" : "🔓 UNLOCKED · all staff can register"}), btn);
   }
   const rsvpCard = el("details", {class:"card db-settings", id:"rsvp"},
-    el("summary", null, el("span", {text:"📋 RSVP Check"}), el("small", {class:"muted", text:"Upload the RSVP list and see who has registered by QR"})), rsvpBody);
+    el("summary", null, el("span", {text:"📋 RSVP Check"}), el("small", {class:"muted", text:"Jotform RSVP list · lock / unlock registration"})), rsvpBody);
   rsvpCard.addEventListener("toggle", paintRsvp);
   /* ===== seating plan: every table, and who sits there by department ===== */
   const seatQ = el("input", {type:"text", placeholder:"🔍 Search name, department or table", "aria-label":"Search seating", autocomplete:"off"});
@@ -2955,7 +2980,6 @@ function viewDashboard(){
     el("div", {class:"db-main"},
       staffCard,
       el("div", {class:"db-side"},
-        el("div", {class:"card db-orgcard2"}, orgBox),
         el("div", {class:"card db-deptcard"}, el("div", {class:"db-head"}, el("h2", {text:"By Department"}), deptCount), deptList))),
     el("div", {class:"card db-vote"}, el("div", {class:"db-head"}, el("h2", {class:"vote-cat"}, royalPair("sm"), el("span", {text:"Best Dressed Results"})), el("button", {class:"btn vc-ref", type:"button", text:"↻", title:"Refresh", onclick:() => { load(); loadDraw(); toast("Updated."); }})), voteBox),
     el("h2", {class:"db-sec", text:"Staff Tools"}),
@@ -5497,7 +5521,7 @@ function posterView(o){
 }
 function viewPoster(){
   posterView({tone:"gala", badge:"", top:galaPair("poster-crowns"), title:["Staff", "Registration"], tag:"Lucky Draw & Table Seating", url:B.appUrl, alt:"QR code for staff registration",
-    cta:"Scan to register", steps:["Scan QR Code", "Fill in your details", "Get your Lucky Number & Table No."], fine:"No sign-in needed. One registration per person."});
+    cta:"Scan to register", steps:[], fine:""});
 }
 function viewGuestPoster(){
   posterView({tone:"pink", badge:"Guest", title:["Guest", "Registration"], url:pageUrl("guest"), alt:"QR code for guest registration",

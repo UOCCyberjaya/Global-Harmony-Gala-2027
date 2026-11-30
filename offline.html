@@ -986,6 +986,70 @@ body.dashmode .card{box-shadow:0 6px 18px rgba(0,0,0,.25)!important;backdrop-fil
 .db-deptcard h2{font-size:.88rem!important}
 .db-tile-vote .vc-btn,.db-tile-vote .vc-state{width:100%!important;min-width:0!important;justify-content:center;text-align:center}
 .db-tile-vote .db-tile-t{gap:.35rem}
+/* ===== round 3: smaller, tidy, banner same width as the content ===== */
+/* GLOBAL HARMONY GALA: soft colour change with a gentle shine (easy on the eyes) */
+.brand .ttl,body.dashmode .brand .ttl{background:linear-gradient(100deg,#F2CF73 0%,#F7E3A6 12%,#E9B7D9 26%,#C3B4FF 40%,#A9DDEB 52%,#FFF6DA 58%,#F2CF73 66%,#E9B7D9 80%,#F2CF73 100%)!important;background-size:400% 100%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(242,207,115,.22))!important;animation:ttlFlow 12s linear infinite!important;text-shadow:none!important}
+@keyframes ttlFlow{from{background-position:0% 50%}to{background-position:400% 50%}}
+@media (prefers-reduced-motion:reduce){ .brand .ttl,body.dashmode .brand .ttl{animation:none!important} }
+/* banner: full content width, shorter */
+body.dashmode .brand{max-width:none!important;width:100%!important;box-sizing:border-box;padding:1vh 2vw 1vh!important;margin:0 0 .6rem!important;border-radius:16px!important}
+body.dashmode .brand .logos{width:min(36%,250px)!important;margin-bottom:.15rem!important}
+body.dashmode .brand .ttl{font-size:clamp(1.25rem,2.1vw,2rem)!important;margin:.1rem 0!important}
+body.dashmode .brand .motto{font-size:clamp(.7rem,.85vw,.85rem)!important;margin:.1rem 0!important}
+body.dashmode .brand .kick,body.dashmode .brand .when{font-size:clamp(.56rem,.7vw,.7rem)!important;margin:.1rem 0!important}
+/* tiles */
+.db-tiles{gap:.55rem!important;margin:0 0 .6rem!important}
+.db-tile{padding:.45rem .7rem!important;gap:.6rem!important;border-radius:13px!important}
+.db-tile-i{width:34px!important;height:34px!important;border-radius:10px!important;font-size:1.05rem!important}
+.db-tile .db-tile-n,.db-tile .db-total-num,body.dashmode .db-tile .db-total-num{font-size:clamp(1.1rem,1.45vw,1.5rem)!important}
+.db-tile-l{font-size:.72rem!important}
+.db-tile .db-live{font-size:.6rem!important}
+.db-tile-vote .vc-state{font-size:.58rem!important;padding:.18rem .6rem!important}
+.db-tile-vote .vc-btn{font-size:.7rem!important;padding:.26rem .6rem!important}
+/* Best Dressed results */
+body.dashmode .db-vote h2{font-size:.8rem!important}
+.db-vote{padding:.6rem .8rem!important}
+.db-vote .vote-cat{font-size:.74rem!important}
+.db-vote .vote-cat .royal-ico,.db-vote .vote-cat svg,.db-vote .vote-cat img{max-height:18px}
+.db-vote p,.db-vote .muted{font-size:.68rem!important;margin:.2rem 0!important}
+.db-vote .vc-ref{padding:.25rem .5rem!important;min-height:0!important;font-size:.8rem!important}
+.db-vote .db-head{margin-bottom:.2rem!important}
+.db-res{gap:.6rem!important}
+/* staff tools */
+.db-sec{margin:.7rem 0 .35rem!important;font-size:.72rem!important}
+.db-tools{gap:.6rem!important;margin-bottom:.6rem!important}
+.db-tool{padding:.6rem .75rem!important;gap:.4rem!important;border-radius:13px!important}
+.db-tool h3{font-size:.72rem!important}
+.db-tool-row{gap:.3rem!important}
+.db-tool-row .btn,.db-wide{padding:.28rem .6rem!important;font-size:.7rem!important;min-height:0!important}
+.db-wide{width:auto!important;align-self:flex-start}
+.db-tool-note{font-size:.66rem!important}
+.db-danger-row{margin-top:.8rem!important}
+/* page edges, side menu and corner buttons */
+body.dashmode #app{max-width:1500px}
+.sb{width:66px!important}
+.sb-head{height:34px!important}
+.sb-head span{font-size:.9rem!important}
+.sb-head b{font-size:.6rem!important}
+.sb-item{min-height:44px!important;padding:.3rem .15rem!important;gap:.1rem!important;font-size:.54rem!important}
+.sb-i{font-size:.98rem!important}
+.sb-sec{font-size:.46rem!important;padding:.3rem .1rem .15rem!important}
+body:not(.sb-open) .sb .sb-head{width:72px!important}
+body.dashmode.sb-open{padding-left:66px!important}
+.pbar-btn{width:34px!important;height:34px!important}
+.pbar-btn span{font-size:.95rem!important}
+body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
+.db-rank{gap:.3rem!important}
+.db-rank li{padding:.25rem .5rem!important}
+.db-rank .rm b{font-size:.76rem!important}
+.db-rank .rm small{font-size:.62rem!important}
+.db-rank .rv{font-size:.92rem!important}
+.db-rank .rk{width:20px!important;height:20px!important;font-size:.62rem!important}
+.db-rank .dtrack{margin-top:.15rem!important;height:3px!important}
+.db-rank .rm{line-height:1.15}
+.db-rank .rm b,.db-rank .rm small{margin:0!important;line-height:1.2}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}

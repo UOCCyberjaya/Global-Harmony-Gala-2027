@@ -1957,7 +1957,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "68";
+const APP_BUILD = "69";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2448,9 +2448,9 @@ function viewDashboard(){
         const saveA = o => { bg(call("apiSaveAwardSettings", pin, o), r => { cache.awards = r; }); };
         setBox.innerHTML = "";
         setBox.append(H3("Voting"), seg("ds-vopen", [[true, "Open"], [false, "Closed"]], V.open, v => { V.open = v; bg(call("apiSetVoting", pin, v), r => { cache.awards = r; }); }),
-          note(V.voters + " staff have voted. Staff vote for anyone on the list of registered staff."),
-          H3("Who Can Vote"), seg("ds-check", [["STAFFID", "Staff ID only (simplest)"], ["AUTO", "Staff ID (same phone as registration)"], ["FULL", "Staff ID + last 4 phone digits"], ["OPEN", "Open voting (one vote per phone)"]], V.check, v => saveA({check:v})),
-          note("Staff ID only: staff just type their Staff ID. Every staff ID votes once for King and once for Queen, and one phone can only vote for one staff ID. The other options also ask for the last 4 phone digits."),
+          note(V.voters + " staff have voted."),
+          H3("How Staff Vote"),
+          note("Staff scan the voting QR and pick one King (men) and one Queen (women). They are known by their lucky draw number: taken from their registration phone, or typed once on another phone. One vote per lucky number, and one phone can only vote once."),
           H3("Finalists Called to the Stage"), seg("ds-fin", [[3, "Top 3"], [4, "Top 4"], [5, "Top 5"], [0, "All nominees"]], V.finalists || 0, v => saveA({finalists:v})));
       }
       if (setTab === "tables"){
@@ -2476,7 +2476,7 @@ function viewDashboard(){
           H3("Table Size"), el("div", {class:"row"}, el("span", {text:"Seats per table"}), seats, el("span", {text:"Number of tables"}), count),
           note("Staff of the same department sit together: each new person goes to a table of their department with a free seat, otherwise to the next empty table. 0 tables = not decided yet (tables are added as needed)."),
           H3("VIP Tables"), el("div", {class:"row", style:"margin-top:0"}, resv),
-          note("Staff are never seated at these tables. VIP guests (VIP Guests tab) are seated here."),
+          note("Staff are never seated at these tables (kept for VIPs)."),
           el("div", {class:"row"}, saveT),
           H3("Show Table Number to Staff"), seg("ds-showt", [[true, "Show after registering"], [false, "Hide for now"]], r.showTable !== false, v => { r.showTable = v; bg(call("apiSaveRegSettings", pin, {showTable:v})); }),
           H3("Re-seat Everyone"), note("Use this after the number of seats or tables is confirmed. Staff see their new table when they open the registration page again."),
@@ -2567,7 +2567,7 @@ function viewDashboard(){
       }
     }catch(e){ setBox.innerHTML = ""; setBox.append(el("p", {class:"msg", text:errText(e)})); }
   }
-  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["vip", "VIP Guests"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"], ["clear", "♻ Reset All Data"]].map(([k, t]) =>
+  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"], ["clear", "♻ Reset All Data"]].map(([k, t]) =>
     el("button", {type:"button", "aria-selected": setTab === k, text:t, "data-k":k, onclick:e => { setTab = k; setTabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b === e.currentTarget)); settingsTab(!!cache); }})));
   const setCard = el("details", {class:"card db-settings"},
     el("summary", null, el("span", {text:"⚙ Event Settings"}), el("small", {class:"muted", text:"Change lucky draw and voting settings without touching the big screens"}), saving),
@@ -2815,7 +2815,7 @@ function viewDashboard(){
       opt("votes", "King & Queen votes", "All votes; voting is also closed", true),
       opt("noms", "Best Dressed nominees", "Nominees added at the counter and their photos", true),
       opt("lsa", "Long Service Award list", "Recipients, photos and their songs", false),
-      opt("vip", "VIP guests", "The VIP list and their tables", false));
+      null);
     const word = el("input", {type:"text", placeholder:"Type CLEAR", autocapitalize:"characters", style:"max-width:12rem", "aria-label":"Type CLEAR to confirm"});
     upperAsYouType(word);
     const msg = el("p", {class:"msg", role:"status"});
@@ -2889,7 +2889,6 @@ function viewDashboard(){
       el("p", {class:"sb-sec", text:"Settings"}),
       sideItem("⚙", "Registration", () => openSet("reg")),
       sideItem("🍽", "Tables", () => openSet("tables")),
-      sideItem("⭐", "VIP Guests", () => openSet("vip")),
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("🗳", "Voting", () => openSet("vote")),
       sideItem("🏅", "Long Service", () => openSet("lsa")),

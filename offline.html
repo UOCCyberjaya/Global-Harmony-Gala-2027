@@ -738,6 +738,7 @@ body:not(.sb-open) .sb .sb-head{top:3.3rem}
 .rp-side{flex:1;min-width:0}
 .rp-btns{display:flex;flex-wrap:wrap;gap:.4rem}
 .rp-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.55rem .85rem!important;font-size:.88rem!important}
+.rp-note:empty{display:none}
 .rp-note{margin:.4rem 0 0;font-size:.8rem;color:var(--muted)}
 .res-photo{width:7.5rem;aspect-ratio:1;margin:0 auto .6rem;border-radius:50%;overflow:hidden;border:3px solid #F2CF73;box-shadow:0 0 22px rgba(242,207,115,.45)}
 .res-photo img{width:100%;height:100%;object-fit:cover}
@@ -893,6 +894,98 @@ html.lite .brand .ttl{animation:none!important}
 .rs-modes:hover,.rs-modes:focus-within{opacity:1}
 .rs-mode{border:1px solid rgba(242,207,115,.5);background:rgba(20,10,48,.85);color:#FFE08A;font:inherit;font-size:.75rem;font-weight:800;padding:.35rem .7rem;border-radius:999px;cursor:pointer}
 .rs-mode.on{background:#F2CF73;color:#2b1250}
+html:has(body.drawmode),body.drawmode{overflow-x:hidden}
+/* compact dashboard */
+.db-tiles{gap:.7rem;margin:.2rem 0 .8rem}
+.db-tile{padding:.65rem .85rem;gap:.75rem;border-radius:16px}
+.db-tile-i{width:42px;height:42px;border-radius:12px;font-size:1.3rem}
+.db-tile .db-tile-n,.db-tile .db-total-num,body.dashmode .db-tile .db-total-num{font-size:clamp(1.35rem,1.9vw,1.9rem)!important}
+.db-tile-l{font-size:.8rem}
+.db-tile .db-live{font-size:.66rem}
+.db-tile-vote .vc-state{font-size:.66rem;padding:.25rem .7rem}
+.db-tile-vote .vc-btn{padding:.35rem .8rem!important;font-size:.78rem!important}
+.db-main{gap:.8rem}
+.db-side{gap:.8rem}
+.db-main .card,.db-vote,.db-tool{padding:.85rem 1rem!important}
+.db-main h2,.db-vote h2{font-size:1.02rem!important;margin:0!important}
+.db-main .db-head{margin-bottom:.4rem}
+.db-orgcard2 .db-label{font-size:.7rem}
+.db-search{padding:.5rem .8rem;margin:.1rem 0 .5rem;font-size:.85rem;border-radius:11px}
+.db-tbl{font-size:.8rem}
+.db-tbl th{padding:.45rem .6rem;font-size:.66rem}
+.db-tbl td{padding:.38rem .6rem}
+.db-tbl-wrap{max-height:360px}
+.db-deptcard .drow{padding:.3rem 0}
+.db-deptcard .db-depts{max-height:210px}
+.db-sec{margin:1rem 0 .45rem;font-size:.82rem}
+.db-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}
+.db-tool{gap:.5rem}
+.db-tool h3{font-size:.8rem}
+.db-tool-row{gap:.4rem}
+.db-tool-row .btn,.db-wide{padding:.38rem .7rem!important;font-size:.76rem!important;border-radius:999px}
+.db-tool-note{font-size:.74rem}
+.db-danger-row{grid-template-columns:1fr;margin-top:1.4rem}
+.db-danger-row .db-tool{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.6rem 1rem}
+.db-danger-row .db-tool h3{margin-right:.4rem}
+.db-rank li{padding:.35rem .55rem}
+.db-rank .rv{font-size:1.1rem}
+/* RSVP, Seating, Settings, Downloads: only shown when opened from the menu */
+.db-pop:not([open]){display:none!important}
+.db-pop[open]{animation:popIn .25s ease-out}
+@keyframes popIn{from{opacity:0;transform:translateY(8px)}}
+/* slimmer side menu */
+.sb{width:76px}
+.sb-head{height:40px;gap:.3rem}
+.sb-head span{font-size:1rem}
+.sb-head b{font-size:.7rem}
+.sb-item{min-height:54px;padding:.4rem .2rem;gap:.15rem;font-size:.6rem}
+.sb-i{font-size:1.12rem}
+.sb-sec{font-size:.5rem;padding:.4rem .15rem .2rem}
+body:not(.sb-open) .sb .sb-head{width:84px}
+body.dashmode.sb-open{padding-left:76px!important}
+@media (max-width:1100px){ .db-tools{grid-template-columns:1fr} }
+/* tidy, light dashboard (last word on sizes) */
+body.dashmode .brand{padding:1.6vh 2vw 1.4vh!important;margin-bottom:.8rem!important;max-width:980px}
+body.dashmode .brand .logos{width:min(52%,320px)!important;margin-bottom:.3rem!important}
+body.dashmode .brand .ttl{font-size:clamp(1.5rem,2.8vw,2.5rem)!important}
+body.dashmode .brand .motto{font-size:clamp(.78rem,1vw,.95rem)!important}
+body.dashmode .brand .kick,body.dashmode .brand .when{font-size:clamp(.62rem,.8vw,.78rem)!important}
+body.dashmode .db-main .card h2,body.dashmode .db-vote h2{font-size:.88rem!important;letter-spacing:.1em;text-transform:uppercase}
+body.dashmode .db-main .card,body.dashmode .db-vote,body.dashmode .db-tool{padding:.7rem .85rem!important;border-radius:16px}
+.db-main .db-head{margin-bottom:.35rem!important;align-items:center}
+.db-main .db-pill,.db-staff .db-pill{font-size:.68rem;padding:.12rem .55rem}
+.db-search{padding:.42rem .75rem!important;font-size:.8rem!important;margin:.05rem 0 .45rem!important}
+.db-tbl{font-size:.76rem!important}
+.db-tbl th{padding:.38rem .55rem!important;font-size:.6rem!important}
+.db-tbl td{padding:.32rem .55rem!important}
+.db-tbl td[colspan]{padding:.8rem!important;font-size:.78rem}
+.db-tbl-wrap{max-height:320px!important}
+.db-staff>.db-sub{font-size:.66rem!important;margin:.35rem 0 0!important;opacity:.75}
+.db-orgcard2 .db-label{font-size:.62rem!important;margin:0 0 .35rem!important}
+.db-orgcard2 .org-stack{height:8px!important;margin-bottom:.45rem}
+.db-orgcard2 .org-legend{gap:.2rem .9rem}
+.db-orgcard2 .org-legend li{font-size:.74rem}
+.db-deptcard .drow{grid-template-columns:1.3rem 1fr 1.8rem;gap:.45rem;padding:.24rem .1rem!important}
+.db-deptcard .drank{width:1.2rem;height:1.2rem;font-size:.62rem}
+.db-deptcard .dname2{font-size:.76rem}
+.db-deptcard .dcount{font-size:.82rem}
+.db-deptcard .dtrack{height:3px;margin-top:.2rem}
+.db-deptcard .muted,.db-depts>p{font-size:.78rem;margin:.2rem 0}
+.db-deptcard .db-depts{max-height:190px!important}
+.db-vote .db-res{gap:.8rem}
+.db-vote .vote-cat{font-size:.85rem}
+.db-rank li{padding:.3rem .5rem!important;border-radius:10px}
+.db-rank .rm b{font-size:.84rem}
+.db-rank .rm small{font-size:.68rem}
+.db-rank .rv{font-size:1rem!important}
+.db-rank .rk{width:22px;height:22px;font-size:.7rem}
+.db-vote>p.muted,.db-vote .muted.small{font-size:.74rem}
+body.dashmode .card{box-shadow:0 6px 18px rgba(0,0,0,.25)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.db-tile-vote .db-tile-t{width:100%;min-width:0}
+.db-tile-vote .vc-state,.db-tile-vote .vc-btn{max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-deptcard h2{font-size:.88rem!important}
+.db-tile-vote .vc-btn,.db-tile-vote .vc-state{width:100%!important;min-width:0!important;justify-content:center;text-align:center}
+.db-tile-vote .db-tile-t{gap:.35rem}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -2722,9 +2815,11 @@ function apiConfig() {
 /* ------------------------------------------------------------------ */
 /* Best Dressed voting: King & Queen of the Night                      */
 /* ------------------------------------------------------------------ */
+let NOM_CACHE = null;   /* read once per request */
 function nominees_() {
+  if (NOM_CACHE) return NOM_CACHE;
   const ns = ss_().getSheetByName(NOMINEES);
-  return ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues()
+  return NOM_CACHE = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues()
     .filter(x => String(x[0]).trim() && String(x[2]).trim() && CATS.indexOf(String(x[1]).trim().toUpperCase()) >= 0)
     .map(x => ({ id: String(x[0]).trim(), cat: String(x[1]).trim().toUpperCase(), name: String(x[2]).trim(), staffId: String(x[3] || '').trim(), dept: String(x[4] || '').trim(), org: String(x[5] || '').trim() })) : [];
 }
@@ -2932,7 +3027,7 @@ function apiSaveNominees(pin, list) {
     const ns = ss_().getSheetByName(NOMINEES);
     if (ns.getLastRow() > 1) ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).clearContent();
     if (rows.length) ns.getRange(2, 1, rows.length, N_HEAD.length).setNumberFormat('@').setValues(rows);
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); NOM_CACHE = null;
     return awardsState_();
   } finally { lock.releaseLock(); }
 }
@@ -3025,7 +3120,7 @@ function apiAddNominee(pin, o) {
     const row = [id, cat, name, sid, r ? String(r[C.DEPT] || '') : clean_(o.dept), r ? String(r[C.ORG] || '') : clean_(o.org)];
     if (i >= 0) ns.getRange(i + 2, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
     else ns.getRange(ns.getLastRow() + 1, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); NOM_CACHE = null;
   } finally { lock.releaseLock(); }
   if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb);
   return apiNominees(pin);
@@ -3037,7 +3132,7 @@ function apiRemoveNominee(pin, id, cat) {
     const ns = ss_().getSheetByName(NOMINEES);
     const all = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues() : [];
     for (let i = all.length - 1; i >= 0; i--) if (String(all[i][0]).trim() === String(id) && (!cat || String(all[i][1]).toUpperCase() === String(cat).toUpperCase())) ns.deleteRow(i + 2);
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); NOM_CACHE = null;
   } finally { lock.releaseLock(); }
   return apiNominees(pin);
 }
@@ -3052,7 +3147,7 @@ function apiClearData(pin, o) {
     if (o.regs) { wipe(SHEET, HEADERS.length); wipe(STAFF_PH, SP_HEAD.length); done.push('registrations, photos, lucky numbers and tables'); }
     if (o.draw || o.regs) { wipe(WINNERS, W_HEAD.length); done.push('lucky draw winners'); }
     if (o.votes || o.regs) { wipe(VOTES, V_HEAD.length); done.push('King & Queen votes'); }
-    if (o.noms) { wipe(NOMINEES, N_HEAD.length); wipe(PHOTOS, PH_HEAD.length); done.push('nominees and their photos'); }
+    if (o.noms) { NOM_CACHE = null; wipe(NOMINEES, N_HEAD.length); wipe(PHOTOS, PH_HEAD.length); done.push('nominees and their photos'); }
     if (o.lsa) { wipe(LSA, LSA_HEAD.length); done.push('Long Service Award recipients'); }
     if (o.vip) { wipe(VIPS, VIP_HEAD.length); done.push('VIP guests'); }
     if (o.closeVoting) setSetting_('Voting open', 'NO');
@@ -3139,7 +3234,6 @@ function openPage(url, auto){
     try{ if (window.top.__pvNav){ window.top.__pvNav(url); return; } }catch(e){}
     if (window.__PREVIEW){ location.hash = url.slice(url.indexOf("#") + 1); location.reload(); } else location.href = url; return;
   }
-  if (!document.fullscreenElement && !auto){ window.open(url, "_blank", "noopener"); return; }
   const old = document.querySelector(".pv"); if (old) old.remove();
   const quiet = f => { try{ Sound.duck(f); }catch(e){} try{ MUSIC.duck(f); }catch(e){} };
   quiet(0);
@@ -3158,7 +3252,7 @@ function openPage(url, auto){
   };
   ov.append(busy);
   const close = () => { ov.remove(); window.__pvNav = null; window.__pvBack = null; window.__pvHome = null; quiet(1); document.documentElement.classList.remove("pv-open");   /* stays in full screen */
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); };
+  };   /* full screen only with the ⛶ button (or F) */
   /* ← Back: one page back (e.g. QR to vote → King & Queen); from the first page, back to this screen */
   const back = () => { trail.pop(); if (trail.length) show(trail[trail.length - 1]); else close(); };
   ov.append(el("button", {class:"pv-back", type:"button", text:"B", title:"Back (B)", "aria-label":"Back (B)", onclick:back}));
@@ -3187,7 +3281,7 @@ if (!window.__blurClick){ window.__blurClick = true;
 /* dashboard on the main screen: any click puts it in full screen */
 if (!IN_VIEWER && BOOT.view === "dashboard" && !window.__dbFull){ window.__dbFull = true;
   document.addEventListener("click", e => {
-    if (BOOT.view !== "dashboard" || window.__noAutoFs || document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+    return;   /* no automatic full screen: use the ⛶ button */
     if (e.target.closest && e.target.closest("a[target=_blank], dialog")) return;   /* links handle full screen themselves */
     document.documentElement.requestFullscreen().catch(() => {});
   }, true);
@@ -3200,13 +3294,7 @@ if (!window.__pvClick){ window.__pvClick = true;
     try{ const u = new URL(href, location.href); ours = href.indexOf(BOOT.appUrl) === 0 || (u.origin === location.origin && u.pathname === location.pathname); }catch(_){}
     if (!ours) return;
     /* every event page opened from a menu goes straight to full screen */
-    if (!IN_VIEWER && !document.fullscreenElement){
-      if (!document.documentElement.requestFullscreen) return;
-      e.preventDefault();
-      document.documentElement.requestFullscreen().then(() => window.__openPage(href, true), () => window.open(href, "_blank", "noopener"));
-      return;
-    }
-    e.preventDefault(); window.__openPage(href);
+    e.preventDefault(); window.__openPage(href, true);
   }, true);
 }
 function el(tag, attrs, ...kids){
@@ -3296,7 +3384,7 @@ function viewForm(){
   const phBox = el("div", {class:"rp-box"}, phImg, phEmpty);
   const takeIn = el("input", {type:"file", accept:"image/*", capture:"user", hidden:true});
   const pickIn = el("input", {type:"file", accept:"image/*", hidden:true});
-  const phMsg = el("p", {class:"rp-note", text:"Selfie or full-body photo. It shows on the big screen if you win a prize!"});
+  const phMsg = el("p", {class:"rp-note"});
   async function usePhoto(f){
     if (!f) return; phMsg.textContent = "Preparing your photo…";
     try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
@@ -4064,7 +4152,8 @@ function viewDashboard(){
   const vState = el("span", {class:"vc-state"}, "Voting: …");
   const vBtn = el("button", {class:"btn primary vc-btn", type:"button", text:"…", onclick:async () => {
     const opening = !vOpen; if (!opening && !confirm("Close King & Queen voting now?")) return;
-    vBtn.disabled = true; try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); toast(v.open ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); loadVotes(); }catch(e){ toast(errText(e)); } finally { vBtn.disabled = false; } }});
+    paintVote(opening); toast(opening ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.");
+    try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); loadVotes(); }catch(e){ paintVote(!opening); toast(errText(e)); } }});
   let vOpen = null;
   function paintVote(open){ vOpen = !!open; vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
   const voteCtl = el("div", {class:"vc"}, vState, vBtn, el("button", {class:"btn vc-ref", type:"button", text:"↻ Refresh", onclick:() => { load(); loadVotes(); toast("Updated."); }}));
@@ -4119,6 +4208,8 @@ function viewDashboard(){
     el("div", {class:"card db-tool"}, el("h3", {text:"🖨 Print & Export"}),
       el("div", {class:"db-tool-row"}, toolBtn("⬇ Staff QR A4", () => qrPoster("reg", "A4")), toolBtn("⬇ Staff QR A3", () => qrPoster("reg", "A3")), toolBtn("⬇ Voting QR A4", () => qrPoster("vote", "A4")), toolBtn("⬇ Export CSV", dlRegistrations)),
       el("p", {class:"muted small db-tool-note", text:"QR posters download as PNG pictures, ready to print. The CSV has the full staff list with lucky numbers and tables."})),
+    null);
+  const danger = el("section", {class:"db-tools db-danger-row"},
     el("div", {class:"card db-tool danger"}, el("h3", {text:"⚠ Danger Zone"}),
       el("div", {class:"db-tool-row"}, toolBtn("Reset Lucky Draw", () => dangerReset("draw"), "danger"), toolBtn("Reset Votes", () => dangerReset("votes"), "danger"), toolBtn("Clear Test Data", () => openSet("clear"), "danger")),
       el("p", {class:"muted small db-tool-note", text:"These cannot be undone. Use them after the rehearsal, before the event."})));
@@ -4144,7 +4235,10 @@ function viewDashboard(){
     rsvpCard,
     seatCard,
     setCard,
-    dlCard);
+    dlCard,
+    danger);
+  /* RSVP, Seating, Settings and Downloads open from the menu only */
+  [rsvpCard, seatCard, setCard, dlCard].forEach(c => c.classList.add("db-pop"));
   function bump(node){ node.classList.remove("db-bump"); void node.offsetWidth; node.classList.add("db-bump"); }
   async function loadVotes(){
     try{
@@ -4821,6 +4915,7 @@ function viewRoyalStage(pin){
     kick.textContent = topN ? "Our Top " + topN + " finalists: please come to the stage" : "Please welcome to the stage";
     go.hidden = shown || !!topN; kick.classList.toggle("on", shown || !!topN); root.classList.toggle("shown", shown);
   }
+  { const c = peek("apiAwardsState", pin), cp = peek("apiAwardPhotos", pin); if (cp) photos = cp; if (c){ A = c; setTimeout(paint, 0); } }   /* instant first screen */
   async function load(){
     try{ const r = await Promise.all([call("apiAwardsState", pin), call("apiAwardPhotos", pin).catch(() => ({}))]); A = r[0]; photos = r[1] || {}; paint(); }
     catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
@@ -4871,6 +4966,11 @@ function viewVote(){
       cfg = c; if (changed && onStep1 && !typed) step1();
     }).catch(() => {});
   }, 15000);
+  /* the phone used to register: check the voter at the same time as loading the voting settings */
+  let preMem = null; try{ preMem = JSON.parse(localStorage.getItem("ghg-simple-reg-v1")); }catch(e){}
+  const prePh = preMem && preMem.phone ? String(preMem.phone).replace(/\D/g, "").slice(-4) : "";
+  let preCheck = preMem && preMem.staffId ? apiPost("apiVoteCheck", [{staffId:preMem.staffId, phone4:prePh, deviceId:devId()}]).catch(() => null) : null;
+  window.__preVote = (sid, ph) => { const p = preCheck; preCheck = null; return p && preMem && sid === preMem.staffId && ph === prePh ? p : null; };
   call("apiVoteConfig").then(c => { cfg = c; step1(); }).catch(e => { clear(); app.append(el("div", {class:"card center"}, el("p", {class:"msg", text:errText(e)}))); });
   function closedCard(t, sub){ clear(); app.append(el("div", {class:"card center vote-card"}, royalPair("vote-crowns"), el("h2", {text:t}), bdTag(), el("p", {class:"muted", text:sub}))); }
   function step1(){
@@ -4914,7 +5014,7 @@ function viewVote(){
       if (!idv){ msg.textContent = who === "guest" ? "Please enter your phone number." : "Please enter your staff ID."; (who === "guest" ? gph : sid).focus(); return; }
       if (who === "guest" && idv.replace(/\D/g, "").length < 9){ msg.textContent = "Please check your phone number."; gph.focus(); return; }
       btn.disabled = true; btn.textContent = "Checking…";
-      try{ const r = await call("apiVoteCheck", {staffId:idv, phone4:ph.value, deviceId:devId()}); voter = {staffId:idv, phone4:ph.value, name:r.name, voted:r.voted, candidates:r.candidates, nomineeMode:r.nomineeMode, nominees:r.nominees};
+      try{ const r = (await (window.__preVote && window.__preVote(idv, ph.value))) || await call("apiVoteCheck", {staffId:idv, phone4:ph.value, deviceId:devId()}); voter = {staffId:idv, phone4:ph.value, name:r.name, voted:r.voted, candidates:r.candidates, nomineeMode:r.nomineeMode, nominees:r.nominees};
         if (r.voted.QUEEN && r.voted.KING) return thanks(r.name, true); step2(); }
       catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Continue";
         if (cfg.check === "AUTO" && /last 4 digits/i.test(msg.textContent) && ph.hidden){ phLabel.hidden = false; ph.hidden = false; ph.focus(); } } });

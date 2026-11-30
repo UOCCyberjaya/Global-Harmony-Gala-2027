@@ -1117,6 +1117,66 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 .db-staff{display:flex;flex-direction:column}
 .db-staff .db-tbl-wrap{flex:1}
 @media (min-width:1101px){ .db-main{height:min(470px,62vh)} .db-staff,.db-side,.db-deptcard{min-height:0} .db-staff .db-tbl-wrap{max-height:none!important;min-height:0} }
+/* ===== lucky draw page ===== */
+body.drawmode .ld-title{font-size:clamp(1.1rem,2.7vw,2.7rem)!important;letter-spacing:.24em!important}
+.ld-top .ld-label{font-size:clamp(.6rem,.8vw,.8rem)!important;letter-spacing:.22em!important}
+.ld-top .ld-select{font-size:clamp(.85rem,1.2vw,1.2rem)!important;padding:.45rem 2rem .45rem 1rem!important;width:min(100%,24rem)!important}
+.ld-panel{justify-content:flex-start!important;padding-top:1vh!important}
+.ld-line{min-height:1.2em;margin:0!important}
+.ld-pname,.ld-pmeta,.ld-wphoto{display:none!important}
+.ld-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:3vw}
+.ld-stage .ld-phone{flex:0 1 auto}
+.ld-phone .ld-num,.ld-panel.has-winner .ld-phone .ld-num{font-size:clamp(6rem,min(34vh,22vw),30rem)!important}
+.ld-eq{flex:1;max-width:22vw;height:62%;display:flex;align-items:center;justify-content:space-evenly;gap:.6vw;opacity:.75}
+.ld-eq i{display:block;width:clamp(4px,.55vw,12px);height:100%;border-radius:999px;background:linear-gradient(180deg,#FF9CCB,#F2CF73 50%,#86D6FF);transform-origin:50% 50%;transform:scaleY(.15);animation:eqIdle 2.6s ease-in-out infinite;will-change:transform;box-shadow:0 0 12px rgba(242,207,115,.45)}
+.ld-eq.l i:nth-child(odd),.ld-eq.r i:nth-child(even){animation-duration:3.1s}
+.ld-panel.spinfx .ld-eq i{animation:eqSpin .42s ease-in-out infinite alternate;opacity:1}
+.ld-panel.spinfx .ld-eq{opacity:1}
+.ld-panel.has-winner .ld-eq i{animation:eqWin 1s ease-in-out infinite alternate}
+@keyframes eqIdle{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(.42)}}
+@keyframes eqSpin{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+@keyframes eqWin{0%{transform:scaleY(.3)}100%{transform:scaleY(.8)}}
+html.lite .ld-eq i{animation-duration:4s}
+.ld-bottom{height:clamp(6rem,14vh,10rem)!important}
+.ld-drawn .ld-label{font-size:.7rem!important}
+.ld-drawn .chip{font-size:.8rem;padding:.15rem .55rem}
+/* number lands: flash + shockwave */
+.ld-panel.has-winner .ld-phone{animation:phonePop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes phonePop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:none}}
+/* ===== CONGRATULATIONS screen ===== */
+.cele-win{display:flex;align-items:center;justify-content:center;gap:4vw;margin-top:1.5vh}
+.cele.has-photo .cele-photo{width:clamp(12rem,48vh,30rem)!important;margin:0!important;border-radius:28px!important;border-width:6px!important;animation:photoIn 1s .3s cubic-bezier(.2,1.4,.4,1) both,photoGlow 2.4s 1.3s ease-in-out infinite alternate}
+@keyframes photoGlow{from{box-shadow:0 0 0 6px rgba(255,243,196,.2),0 0 50px rgba(242,207,115,.45)}to{box-shadow:0 0 0 10px rgba(255,156,203,.25),0 0 110px rgba(242,207,115,.85)}}
+.cele-info{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.cele.has-photo .cele-info{align-items:flex-start;text-align:left;max-width:50vw}
+.cele.has-photo .cele-num{font-size:clamp(4rem,16vh,12rem)!important;margin:0 0 1vh!important}
+.cele-name{font-size:clamp(2rem,7vh,5rem)!important;line-height:1.05}
+.cele-meta{font-size:clamp(1.1rem,3vh,2rem)!important}
+.cele-prize{font-size:clamp(1.1rem,2.8vh,1.8rem)!important;padding:.5rem 1.4rem!important}
+.cele-title{font-size:clamp(1.8rem,5.5vw,4.6rem)!important}
+.cele-rays{z-index:0;pointer-events:none}
+.cele-stars{position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(2px 2px at 82% 22%,#FFE08A,transparent),radial-gradient(3px 3px at 30% 78%,#fff,transparent),radial-gradient(2px 2px at 68% 70%,#FF9CCB,transparent),radial-gradient(2px 2px at 50% 10%,#86D6FF,transparent),radial-gradient(3px 3px at 90% 85%,#fff,transparent),radial-gradient(2px 2px at 6% 60%,#FFE08A,transparent),radial-gradient(2px 2px at 40% 40%,#fff,transparent);animation:twinkleBg 2.2s ease-in-out infinite alternate;will-change:opacity}
+@keyframes twinkleBg{from{opacity:.35}to{opacity:1}}
+.cele-actions .intro-skip{font-size:1rem}
+@media (max-width:820px){ .cele-win{flex-direction:column;gap:1.5vh} .cele.has-photo .cele-info{align-items:center;text-align:center} .cele.has-photo .cele-photo{width:clamp(9rem,32vh,18rem)!important} }
+body.votepage .brand .logos,body.votepage .brand .kick{display:none!important}
+body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;letter-spacing:.04em;color:#FFB3DA}
+.vt-bar{background:#1c1040!important;border-top:1px solid rgba(242,207,115,.25);margin-top:.4rem!important;z-index:2}
+.vt-list{max-height:44vh!important}
+/* stage page: cards higher, smaller labels, room for name and details */
+.rs{padding-top:.6rem!important}
+.rs .ld-title{font-size:clamp(.9rem,2vw,1.8rem)!important}
+.rs .bd-tag{margin:.2vh 0 0!important}
+.rs-row{margin-top:.6vh!important}
+.rs-card{justify-content:flex-start!important;padding-top:1.2vh!important}
+.rs-crown{width:clamp(36px,5vh,70px)!important}
+.rs-label{font-size:clamp(.8rem,1.5vw,1.4rem)!important;margin:.1rem 0 .8vh!important}
+.rs-frame{width:clamp(130px,34vh,440px)!important;max-height:48vh!important}
+.rs-go{position:fixed;right:14px;bottom:14px;z-index:6;width:38px;height:38px;border-radius:50%;border:1px solid rgba(242,207,115,.6);background:rgba(20,10,48,.85);font-size:1rem;cursor:pointer;opacity:.45;pointer-events:auto}
+.rs-go:hover{opacity:1}
+.rs-btns{position:static!important;display:contents!important}
+.rs-fhead{font-size:clamp(.8rem,1.4vw,1.3rem)!important;white-space:nowrap}
+.rs-fgrid{align-content:center!important}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -1957,7 +2017,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "69";
+const APP_BUILD = "73";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2138,7 +2198,7 @@ function viewForm(){
   const other = el("input", {type:"text", id:"deptOther", placeholder:"Type your department", hidden:true, "aria-label":"Your department"});
   if (dept.tagName === "SELECT") dept.addEventListener("change", () => { other.hidden = dept.value !== "__other"; if (!other.hidden) other.focus(); });
   const email = el("input", {type:"email", id:"email", autocomplete:"email", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. name@cyberjaya.edu.my"});
-  const gSeg = el("select", {id:"gender", "aria-label":"Gender"}, el("option", {value:"", text:"Choose male or female"}), el("option", {value:"Male", text:"Male"}), el("option", {value:"Female", text:"Female"}));
+  const gSeg = el("select", {id:"gender", "aria-label":"Gender"}, el("option", {value:"", text:"", disabled:true, selected:true, hidden:true}), el("option", {value:"Male", text:"Male"}), el("option", {value:"Female", text:"Female"}));
   /* UOC staff IDs are used by two organisations: ask which one (MG and SMR are known from the ID) */
   const oSeg = el("select", {id:"uocorg", "aria-label":"Organisation"}, el("option", {value:"", text:"Choose your organisation"}), el("option", {value:"University of Cyberjaya", text:"University of Cyberjaya"}), el("option", {value:"Cyberjaya College Central", text:"Cyberjaya College Central"}));
   const oLab = el("label", {class:"f", text:"Organisation"});
@@ -2381,21 +2441,10 @@ function viewDashboard(){
         setBox.innerHTML = "";
         setBox.append(H3("Staff Registration (QR Code)"), seg("ds-open", [[true, "Open"], [false, "Closed"]], r.open, v => save({open:v})),
           note("Closed = the registration pages show “Registration is closed. Please ask at the registration counter.”"),
-          H3("Official Staff Email"),
-          seg("ds-ereq", [[true, "Required for staff"], [false, "Optional"]], r.emailRequired !== false, v => save({emailRequired:v})),
-          (() => { const a = el("input", {type:"text", value:r.emailDomains || "", style:"max-width:30rem", "aria-label":"Allowed email domains"});
-            const b = el("input", {type:"text", value:r.emailBlocked || "", style:"max-width:30rem", "aria-label":"Blocked email domains"});
-            return el("div", null,
-              el("p", {class:"small", style:"margin:.5rem 0 .2rem", text:"Allowed domains (*.cyberjaya.edu.my = kk.cyberjaya.edu.my, kh.cyberjaya.edu.my …)"}), a,
-              el("p", {class:"small", style:"margin:.5rem 0 .2rem", text:"Never allowed (for example student emails)"}), b,
-              el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Save Email Rules", onclick:() => bg(call("apiSaveRegSettings", pin, {emailDomains:a.value, emailBlocked:b.value}), x => { cache.reg = x; a.value = x.emailDomains; b.value = x.emailBlocked; })}))); })(),
           H3("Allowed Staff ID Prefixes"),
           (() => { const inp = el("input", {type:"text", value:r.prefixes || "", placeholder:"e.g. UOC, MG, SMR", style:"max-width:18rem", "aria-label":"Allowed staff ID prefixes"});
             return el("div", {class:"row", style:"margin-top:0"}, inp, el("button", {class:"btn primary", type:"button", text:"Save", onclick:() => { cache.reg.prefixes = inp.value; bg(call("apiSaveRegSettings", pin, {prefixes:inp.value}), x => { cache.reg = x; inp.value = x.prefixes; }); }})); })(),
-          note("Only staff IDs starting with these can register, for example UOC, MG, SMR. Add KU, KK later if Kota Kinabalu and Kuching staff join. Leave empty to allow any staff ID."),
-          H3("Staff List (from HR)"),
-          el("p", {class:"small", style:"margin:.2rem 0"}, el("b", {style:"color:" + (r.staffList ? "var(--ok)" : "var(--warn)"), text: r.staffList ? "● " + r.staffList + " staff on the list: checks are ON" : "● No staff list yet: checks are OFF"})),
-          note("Paste the HR staff list (Staff ID, Name, and Phone if available) into the “Staff List” tab of the Google Sheet. Then staff can only register with a Staff ID on the list."));
+          note("Only staff IDs starting with these can register, for example UOC, MG, SMR. Add KU, KK later if Kota Kinabalu and Kuching staff join. Leave empty to allow any staff ID."));
       }
       if (setTab === "draw"){
         const D = cache.draw, st = D.settings;
@@ -3448,7 +3497,7 @@ const YTM = (function(){
 var MBTN = (function(){
   let btn = null, mp3 = false, snd = false;
   function paint(){
-    const on = (mp3 || snd) && document.body.classList.contains("drawmode");
+    const on = (mp3 || snd) && document.body.classList.contains("drawmode") && ["draw", "awards", "stage"].indexOf(BOOT.view) < 0;
     if (!btn){ if (!on) return;
       btn = el("button", {class:"stopm", type:"button", title:"Stop the music (the effects keep going)", onclick:e => { e.stopPropagation(); stopAllMusic(); }}, el("span", {"aria-hidden":"true", text:"🔇"}), el("b", {text:"Stop Music"}));
       document.body.append(btn); }
@@ -3620,7 +3669,7 @@ function viewRoyalStage(pin){
     return {box, img, q, label, name, meta, org, votes};
   };
   const S = {KING:slot("KING"), QUEEN:slot("QUEEN")};
-  const go = el("button", {class:"ld-btn gold rs-go", type:"button", text:"👑 Reveal King & Queen (Space)", onclick:() => reveal()});
+  const go = el("button", {class:"rs-go", type:"button", title:"Show the winners (Space)", "aria-label":"Show the winners", text:"👑", onclick:() => reveal()});
   const kick = el("p", {class:"rs-kick", text:"Please welcome to the stage"});
   const fins = el("section", {class:"rs-fins"});
   const modeBtn = (t, n) => el("button", {class:"rs-mode", type:"button", "data-n":String(n), text:t, onclick:() => setMode(n)});
@@ -3631,7 +3680,9 @@ function viewRoyalStage(pin){
       el("h1", {class:"ld-title"}, el("span", null, "King & Queen of the Night")), bdTag()),
     kick, el("section", {class:"rs-row"}, S.KING.box, S.QUEEN.box), fins, el("div", {class:"rs-btns"}, go));
   app.append(root, modes);
-  function setMode(n){ topN = n; if (n) hideAgain(true); paint(); }
+  /* Top 3 / Top 5: the finalists' music starts when the button is pressed; Winners: the winners appear with their music */
+  function setMode(n){ topN = n; if (n){ hideAgain(true); finMusic(); } paint(); if (!n) setTimeout(() => reveal(true), 200); }
+  function finMusic(){ Sound.unlock(); mp3Default("runway.mp3").then(f => { const m = (A && A.finalMusic) || f; if (m) MUSIC.play(m, "Finalists", 85, true); }); }
   /* top N by votes (ties at the cut-off included), in A–Z order so the ranking stays secret */
   function finalists(cat, n){
     const voted = A.nominees.filter(x => x.cat === cat && x.votes > 0).sort((a, b) => b.votes - a.votes);
@@ -3672,11 +3723,11 @@ function viewRoyalStage(pin){
     try{ const r = await Promise.all([call("apiAwardsState", pin), call("apiAwardPhotos", pin).catch(() => ({}))]); A = r[0]; photos = r[1] || {}; paint(); }
     catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
   }
-  async function reveal(){
-    if (topN){ setMode(0); return; }   /* from the finalists: Space goes to the winners screen first */
+  async function reveal(auto){
+    if (topN){ setMode(0); return; }   /* from the finalists: Space goes to the winners screen */
     if (shown || busy) return; busy = true; Sound.unlock();
     if (!A) await load(); if (!A){ busy = false; return; }
-    if (A.open && confirm("Voting is still open. Close voting now?")){ try{ A = await call("apiSetVoting", pin, false); }catch(e){ toast(errText(e)); } }
+    if (!auto && A.open && confirm("Voting is still open. Close voting now?")){ try{ A = await call("apiSetVoting", pin, false); }catch(e){ toast(errText(e)); } }
     await load();
     const secs = reduce ? .4 : 3; root.classList.add("rolling"); try{ Sound.roll(secs, 3); }catch(e){}
     setTimeout(() => {
@@ -3696,12 +3747,14 @@ function viewRoyalStage(pin){
     else if (e.key === "f" || e.key === "F"){ goFull(); }
   });
   /* finalists screen: music and gentle sparkle while they walk up */
-  if (topN) setTimeout(() => { mp3Default("runway.mp3").then(f => { const m = (A && A.finalMusic) || f; if (m) MUSIC.play(m, "Finalists", 85, true); }); }, 1500);
-  load(); setInterval(() => { if (!shown && !busy) load(); }, 20000);
+  /* opened on the Winners screen: the winners come in by themselves (a backdrop for the stage) */
+  load().then(() => { if (!topN) setTimeout(() => reveal(true), 600); }); setInterval(() => { if (!shown && !busy) load(); }, 20000);
 }
 
 /* ---------- public voting page (what the voting QR opens) ---------- */
 function viewVote(){
+  document.body.classList.add("votepage");
+  { const w = document.querySelector(".brand .when"); if (w && !w.dataset.v){ w.dataset.v = "1"; w.textContent = "Voting for Best Dressed of the Evening"; } }
   /* scan → list straight away: King = men, Queen = women. Voters are known by their lucky draw number
      (taken from this phone's registration, or typed once if they registered on another phone). */
   clear(); app.append(el("div", {class:"card center vote-card"}, el("p", {class:"muted", text:"Loading…"})));
@@ -4279,10 +4332,8 @@ function viewAwards(pin){
   mp3Default("kingqueen.mp3").then(v => { autoAw.bg = v; if (bgOn && !A.bgMusic && v) waitMusic(); });
   /* waiting-screen music: the MP3 from Settings (or kingqueen.mp3 on GitHub), otherwise the built-in music */
   let bgOn = false;
-  function waitMusic(){
-    bgOn = true; const bm = (A && A.bgMusic) || autoAw.bg;
-    if (bm){ Sound.mode("intro", 1); MUSIC.play(bm, "King & Queen music", 70, true).then(ok => { if (!ok) Sound.mode("wait", 3); }); }
-    else Sound.mode("wait", 3);
+  function waitMusic(){   /* the voting / waiting screen stays quiet */
+    bgOn = true; try{ MUSIC.stop(800); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){}
   }
   /* finalist photos (added after voting closes) */
   let photos = {};
@@ -4514,7 +4565,7 @@ function viewAwards(pin){
     const am = A.music || autoAw.awards;
     const startMusic = () => { if (am) MUSIC.play(am, "Award music", 90, true).then(ok => { if (!ok) Sound.mode("win", 3); }); else { MUSIC.stop(600); Sound.mode("win", 3); } };
     const mc = musicCtl(startMusic);
-    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); mc.reset();   /* the award music keeps playing until 🔇 Stop Music */ document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); revealing = false; };
+    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); mc.reset(); MUSIC.stop(1200); try{ Sound.mode("intro", 1); }catch(e){} document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); revealing = false; };
     const key = e => { if (mc.key(e)){ e.preventDefault(); e.stopPropagation(); return; } if (["Escape", "Enter", " "].indexOf(e.key) >= 0){ e.preventDefault(); e.stopPropagation(); close(); } };
     const chip = (cls, icon, text) => text ? el("span", {class:"awc-chip " + cls}, el("i", {"aria-hidden":"true", text:icon}), el("span", {text:text})) : null;
     const people = w.map((x, i) => el("div", {class:"awc-person", style:"animation-delay:" + (1.1 + i * .25) + "s"},
@@ -4770,8 +4821,11 @@ function viewDraw(pin){
   const pname = el("p", {class:"ld-pname"}), pmeta = el("p", {class:"ld-pmeta"});
   const staffOnly = el("span", {class:"ld-staffonly", text:"Staff only", hidden:true});
   const phone = el("div", {class:"ld-phone"}, el("i", {class:"ld-cam", "aria-hidden":"true"}), num, el("i", {class:"ld-bar", "aria-hidden":"true"}));
+  /* moving light bars either side of the phone: gentle while waiting, fast while the numbers spin */
+  const eq = side => el("div", {class:"ld-eq " + side, "aria-hidden":"true"}, Array.from({length:9}, (_, k) => el("i", {style:"animation-delay:-" + (k * 0.17).toFixed(2) + "s"})));
+  const stageRow = el("div", {class:"ld-stage"}, eq("l"), phone, eq("r"));
   const pphoto = el("img", {class:"ld-wphoto", alt:"", hidden:true});
-  const panel = el("div", {class:"ld-panel"}, line, phone, pphoto, pname, pmeta, sub);
+  const panel = el("div", {class:"ld-panel"}, line, stageRow, sub);   /* the winner's photo and name appear on the CONGRATULATIONS screen */
   /* winners' photos (from registration), fetched once each */
   const photoCache = {};
   const winnerPhoto = sid => { if (!sid) return Promise.resolve(""); if (!photoCache[sid]) photoCache[sid] = call("apiStaffPhoto", pin, sid).catch(() => ""); return photoCache[sid]; };
@@ -4779,8 +4833,7 @@ function viewDraw(pin){
     el("div", {class:"ld-top"}, el("p", {class:"ld-label", text:"Now drawing"}), sel, staffOnly),
     panel,
     el("div", {class:"ld-bottom"}, winCard, btns,
-      el("div", {class:"ld-card ld-drawn"}, drawnCount, chips,
-        el("p", {class:"ld-legend", text:"Gold: collected · Outline: being called · Pink: not present · Grey: removed"}))));
+      el("div", {class:"ld-card ld-drawn"}, drawnCount, chips)));
 
   /* ----- settings dialog ----- */
   const dlg = el("dialog", {class:"ld-dlg"});
@@ -5056,11 +5109,9 @@ function viewDraw(pin){
   function celebrate(w, tr){
     if (!w) return;
     /* stays on screen until the winner has collected the prize: Continue (Enter) or Prize collected (C) */
-    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); ambient(tr); };
-    const collected = () => { if (ov.isConnected){ document.removeEventListener("keydown", key, true); ov.remove(); } quietNow(); ambient(tr); const p = pending(); if (p) act(p.id, "collected"); };
+    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); musicOff(); };
     const key = e => {
       if (e.key === "Enter" || e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
-      else if (e.key === "c" || e.key === "C"){ e.preventDefault(); e.stopPropagation(); collected(); }
       else if (e.code === "Space"){ e.preventDefault(); e.stopPropagation(); }   /* Space must not start a new draw from here */
     };
     const title = tr >= 3 ? "GRAND PRIZE WINNER" : "CONGRATULATIONS";
@@ -5070,13 +5121,15 @@ function viewDraw(pin){
       el("div", {class:"cele-stage"},
         tr >= 3 ? el("div", {class:"cele-crown", "aria-hidden":"true", text:"👑"}) : null,
         letters,
-        el("div", {class:"cele-num"}, el("span", {text:String(w.luckyNo)})),
-        el("div", {class:"cele-photo", hidden:true}, el("img", {alt:""})),
-        el("p", {class:"cele-name", text:w.name}),
-        el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
-        el("p", {class:"cele-prize", text:"🎁 " + w.prize})),
+        el("div", {class:"cele-win"},
+          el("div", {class:"cele-photo", hidden:true}, el("img", {alt:""})),
+          el("div", {class:"cele-info"},
+            el("div", {class:"cele-num"}, el("span", {text:String(w.luckyNo)})),
+            el("p", {class:"cele-name", text:w.name}),
+            el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
+            el("p", {class:"cele-prize", text:"🎁 " + w.prize})))),
+      el("div", {class:"cele-rays", "aria-hidden":"true"}), el("div", {class:"cele-stars", "aria-hidden":"true"}),
       el("div", {class:"cele-actions"},
-        el("button", {class:"intro-skip", type:"button", text:"✓ Prize collected (C)", onclick:collected}),
         el("button", {class:"intro-skip", type:"button", text:"Continue ›", onclick:close})));
     document.addEventListener("keydown", key, true);
     document.body.append(ov);
@@ -5286,7 +5339,10 @@ function viewDraw(pin){
   function handle(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
   let syncP = Promise.resolve();
   /* prize collected: silence and a clean "ready" screen straight away */
-  function quietNow(){   /* music keeps playing: only 🔇 Stop Music stops it */
+  /* stop the winner music (Continue on the CONGRATULATIONS screen, or Prize collected) */
+  function musicOff(){ const p = pending(); curTrack = p ? "walk-" + p.id : "bg"; clearTimeout(walkTimer); try{ MUSIC.stop(700); }catch(e){} try{ Sound.mode("draw", 1); }catch(e){} }
+  function quietNow(){
+    musicOff();
     document.querySelectorAll(".coin-canvas,.grand-banner,.bolt,.shock-ring,.land-burst,.lasers").forEach(e => e.remove());
     num.classList.remove("zoomland", "grandnum", "lockhit");
   }
@@ -5333,7 +5389,7 @@ function viewDraw(pin){
         winnerPhoto(wonW.staffId);   /* fetched while the digits lock in */
         lockDigits(String(won), tr, () => { stopSpin(); busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
           /* let everyone see the number explode first, then the CONGRATULATIONS screen */
-          setTimeout(() => celebrate(pending(), tr), rank >= 4 ? 2900 : rank >= 3 ? 2300 : 1700); });
+          setTimeout(() => celebrate(pending(), tr), rank >= 4 ? 1300 : 900); });
         return;
       }
       num.textContent = String(src[Math.floor(Math.random() * src.length)]); Sound.tick(tr);
@@ -5465,22 +5521,23 @@ async function qrPoster(kind, size){
   g.strokeStyle = "rgba(242,207,115,.45)"; g.lineWidth = 2 * k; g.strokeRect(58 * k, 58 * k, W - 116 * k, H - 116 * k);
   await new Promise(ok => { const im = new Image(); im.onload = () => { const lw = W * .74, lh = lw * im.height / im.width; g.drawImage(im, (W - lw) / 2, 110 * k, lw, lh); ok(); }; im.onerror = ok; im.src = LOGOS; });
   const center = (txt, y, font, fill, sp) => { g.font = font; g.fillStyle = fill; g.textAlign = "center"; g.textBaseline = "alphabetic"; if (sp && "letterSpacing" in g) g.letterSpacing = sp + "px"; g.fillText(txt, W / 2, y); if ("letterSpacing" in g) g.letterSpacing = "0px"; };
-  center("ANNUAL DINNER 2027", 330 * k, "700 " + 34 * k + "px " + disp, "#F2CF73", 10 * k);
-  center("GLOBAL HARMONY GALA", 430 * k, "800 " + 86 * k + "px " + disp, gold(360 * k, 440 * k));
-  center("United by Diversity, Connected by Excellence", 495 * k, "italic 600 " + 34 * k + "px Georgia, serif", "#FFE08A");
-  center(kind === "vote" ? "Vote for King & Queen" : "Staff Registration", 610 * k, "800 " + 64 * k + "px " + disp, "#ffffff");
-  center(kind === "vote" ? "Best Dressed of the Evening" : "Lucky Draw & Table Seating", 670 * k, "600 " + 32 * k + "px " + disp, "#FF9AD0", 4 * k);
+  /* text that always fits inside the frame */
+  const fit = (txt, size, weight, family, maxW) => { let f = size; do { g.font = weight + " " + f + "px " + family; if (g.measureText(txt).width <= maxW) break; f -= 2; } while (f > 10); return weight + " " + f + "px " + family; };
+  const inner = W - 200 * k;
+  center("ANNUAL DINNER 2027", 320 * k, "700 " + 32 * k + "px " + disp, "#F2CF73", 10 * k);
+  center("GLOBAL HARMONY GALA", 410 * k, fit("GLOBAL HARMONY GALA", 84 * k, "800", disp, inner), gold(345 * k, 420 * k));
+  center("United by Diversity, Connected by Excellence", 468 * k, fit("United by Diversity, Connected by Excellence", 32 * k, "italic 600", "Georgia, serif", inner), "#FFE08A");
+  const when = "Friday, 29 January 2027  •  Mövenpick Hotel & Convention Centre KLIA";
+  center(when, 520 * k, fit(when, 28 * k, "700", disp, inner), "#FFFFFF");
+  center(kind === "vote" ? "Vote for King & Queen" : "Staff Registration", 625 * k, fit(kind === "vote" ? "Vote for King & Queen" : "Staff Registration", 66 * k, "800", disp, inner), "#ffffff");
+  center(kind === "vote" ? "Best Dressed of the Evening" : "Lucky Draw & Table Seating", 680 * k, "600 " + 32 * k + "px " + disp, "#FF9AD0", 4 * k);
   const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount();
-  const box = 600 * k, bx = (W - box) / 2, by = 715 * k, pad = 38 * k, cell = Math.floor((box - pad * 2) / n), qs = cell * n, qx = bx + (box - qs) / 2, qy = by + (box - qs) / 2;
+  const box = 760 * k, bx = (W - box) / 2, by = 740 * k, pad = 44 * k, cell = Math.floor((box - pad * 2) / n), qs = cell * n, qx = bx + (box - qs) / 2, qy = by + (box - qs) / 2;
   g.shadowColor = "rgba(242,207,115,.55)"; g.shadowBlur = 50 * k; g.fillStyle = "#ffffff";
   const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   rr(bx, by, box, box, 40 * k); g.fill(); g.shadowBlur = 0; g.lineWidth = 8 * k; g.strokeStyle = "#F2CF73"; g.stroke();
   g.fillStyle = "#1a0b3d"; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) g.fillRect(qx + cc * cell, qy + r * cell, cell, cell);
-  center(kind === "vote" ? "SCAN TO VOTE" : "SCAN TO REGISTER", by + box + 88 * k, "800 " + 56 * k + "px " + disp, gold(by + box + 40 * k, by + box + 95 * k), 6 * k);
-  const steps = kind === "vote" ? [] : ["1  Scan the QR code", "2  Fill in your details and photo", "3  Get your Lucky Number & Table No."];
-  steps.forEach((t, i) => center(t, by + box + 160 * k + i * 50 * k, "600 " + 32 * k + "px " + disp, "#E9DEFF"));
-  center("Friday, 29 January 2027  •  Mövenpick Hotel & Convention Centre KLIA", H - 125 * k, "700 " + 28 * k + "px " + disp, "#FFE08A");
-  center(url.replace(/^https?:\/\//, ""), H - 85 * k, "500 " + 22 * k + "px " + disp, "rgba(233,222,255,.75)");
+  center(kind === "vote" ? "SCAN TO VOTE" : "SCAN TO REGISTER", by + box + 120 * k, "800 " + 68 * k + "px " + disp, gold(by + box + 60 * k, by + box + 130 * k), 8 * k);
   const name = (kind === "vote" ? "Voting-QR-" : "Staff-Registration-QR-") + size + ".png";
   c.toBlob(b => { if (!b){ toast("Couldn’t make the poster picture."); return; }
     const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click();

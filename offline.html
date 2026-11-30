@@ -565,8 +565,7 @@ button,a,.db-q,.db-link,.ld-tool,.seat-chip,.rs-tile,.vn-vote{touch-action:manip
 /* ===== dashboard: event-themed hero, quick settings, livelier cards ===== */
 body.dashmode .brand{max-width:1100px;padding:3.2vh 2vw 2.6vh;border-radius:26px;border:1px solid rgba(242,207,115,.45);
   background:linear-gradient(180deg,rgba(18,10,42,.35),rgba(18,10,42,.55)),var(--art) center 38%/cover no-repeat;box-shadow:0 20px 60px rgba(0,0,0,.45),0 0 60px rgba(242,207,115,.12)}
-body.dashmode .brand .ttl{font-size:clamp(2rem,4vw,3.6rem)!important;background:linear-gradient(90deg,#FFF3C4,#F2CF73 25%,#FFE08A 45%,#FF9AD0 60%,#F2CF73 80%,#FFF3C4);background-size:300% 100%;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(242,207,115,.45));animation:shimmer 7s linear infinite}
+body.dashmode .brand .ttl{font-size:clamp(2rem,4vw,3.6rem)!important}
 body.dashmode .brand .kick{color:#FFE08A;text-shadow:0 2px 0 #000}
 body.dashmode .brand .motto,body.dashmode .brand .when{text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .db-quick{position:sticky;top:.4rem;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;max-width:1100px;margin:0 auto 1rem;padding:.55rem .7rem;border-radius:18px;
@@ -724,9 +723,7 @@ body:not(.sb-open) .sb .sb-head{top:3.3rem}
 .clr-opt small{color:var(--muted)}
 .btn.danger{background:linear-gradient(180deg,#ff9aa8,#e0457b)!important;color:#fff!important}
 /* GLOBAL HARMONY GALA: shimmering, colour-changing on every page */
-.brand .ttl{background:linear-gradient(90deg,#FFF3C4,#F2CF73 18%,#FFE08A 34%,#FF9AD0 50%,#C9A6FF 64%,#7FE7FF 78%,#F2CF73 90%,#FFF3C4)!important;background-size:300% 100%!important;
-  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
-  filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(242,207,115,.45));animation:shimmer 6s linear infinite,ttlGlow 2.4s ease-in-out infinite}
+.brand .ttl{}
 @keyframes ttlGlow{0%,100%{opacity:1}50%{opacity:.82}}
 @media (prefers-reduced-motion:reduce){ .brand .ttl{animation:none} }
 /* registration photo */
@@ -824,8 +821,8 @@ body.drawmode .skeys{bottom:14px}
 /* long dashboard cards render only when scrolled to */
 body.dashmode #app>details,body.dashmode #app>.card.db-vote{content-visibility:auto;contain-intrinsic-size:auto 600px}
 /* the title glows without an extra animated filter (lighter on slow laptops) */
-.brand .ttl{animation:shimmer 6s linear infinite!important}
-html.lite .brand .ttl{animation:none!important}
+
+
 /* ===== dashboard: tiles, staff list, tools ===== */
 .db-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin:.4rem 0 1rem}
 .db-tile{display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;border-radius:20px;background:linear-gradient(180deg,rgba(32,16,72,.85),rgba(18,8,44,.9));border:1px solid rgba(242,207,115,.4);min-width:0}
@@ -988,9 +985,7 @@ body.dashmode .card{box-shadow:0 6px 18px rgba(0,0,0,.25)!important;backdrop-fil
 .db-tile-vote .db-tile-t{gap:.35rem}
 /* ===== round 3: smaller, tidy, banner same width as the content ===== */
 /* GLOBAL HARMONY GALA: soft colour change with a gentle shine (easy on the eyes) */
-.brand .ttl,body.dashmode .brand .ttl{background:linear-gradient(100deg,#F2CF73 0%,#F7E3A6 12%,#E9B7D9 26%,#C3B4FF 40%,#A9DDEB 52%,#FFF6DA 58%,#F2CF73 66%,#E9B7D9 80%,#F2CF73 100%)!important;background-size:400% 100%!important;
-  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
-  filter:drop-shadow(0 1px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px rgba(242,207,115,.22))!important;animation:ttlFlow 12s linear infinite!important;text-shadow:none!important}
+.brand .ttl,body.dashmode .brand .ttl{text-shadow:none!important}
 @keyframes ttlFlow{from{background-position:0% 50%}to{background-position:400% 50%}}
 @media (prefers-reduced-motion:reduce){ .brand .ttl,body.dashmode .brand .ttl{animation:none!important} }
 /* banner: full content width, shorter */
@@ -1050,6 +1045,48 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 .db-rank .dtrack{margin-top:.15rem!important;height:3px!important}
 .db-rank .rm{line-height:1.15}
 .db-rank .rm b,.db-rank .rm small{margin:0!important;line-height:1.2}
+/* GLOBAL HARMONY GALA: colours flow + a shine sweeps across + soft glow pulse (always on, every page) */
+.brand .ttl,body.dashmode .brand .ttl,html.lite .brand .ttl{
+  background-image:linear-gradient(110deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 58%),linear-gradient(90deg,#F2CF73,#FF9CCB,#C69BFF,#86D6FF,#9BE8CF,#FFE08A,#F2CF73)!important;
+  background-size:250% 100%,300% 100%!important;background-repeat:no-repeat,repeat!important;
+  -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;
+  animation:ttlFlow2 10s linear infinite,ttlGlow2 5s ease-in-out infinite!important}
+@keyframes ttlFlow2{0%{background-position:160% 0,0% 0}35%{background-position:-70% 0,105% 0}49.99%{background-position:-70% 0,150% 0}50%{background-position:160% 0,150% 0}85%{background-position:-70% 0,255% 0}100%{background-position:-70% 0,300% 0}}
+@keyframes ttlGlow2{0%,100%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 4px rgba(242,207,115,.18))}50%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(255,200,230,.35))}}
+@media (prefers-reduced-motion:reduce){ .brand .ttl,body.dashmode .brand .ttl,html.lite .brand .ttl{animation:ttlFlow2 16s linear infinite!important} }
+/* menu group (Best Dress) */
+.sb-group{position:relative}
+.sb-car{font-size:.55rem;opacity:.8;transition:transform .2s}
+.sb-group[aria-expanded="true"] .sb-car{transform:rotate(180deg)}
+.sb-group[aria-expanded="true"]{background:rgba(242,207,115,.1);color:#FFE08A}
+.sb-kids{display:none;background:rgba(0,0,0,.28);box-shadow:inset 3px 0 0 rgba(242,207,115,.45)}
+.sb-kids.open{display:block;animation:popIn .2s ease-out}
+.sb-kids .sb-item{min-height:40px!important;font-size:.5rem!important}
+.sb-kids .sb-i{font-size:.88rem!important}
+/* Stop Music: small, bottom right, clear of the QR and buttons */
+.stopm{left:auto!important;right:12px!important;bottom:64px!important;margin:0!important;padding:.32rem .7rem!important;font-size:.68rem!important;gap:.3rem!important;opacity:.75}
+.stopm span{font-size:.8rem!important}
+/* vote page */
+.vt-nobox{margin:.4rem 0}
+.vt-no{width:100%;padding:.7rem .9rem;border-radius:12px;border:1px solid rgba(242,207,115,.55);background:rgba(10,4,30,.5);color:inherit;font:inherit;font-size:1.1rem;text-align:center;letter-spacing:.1em}
+.vt-list{max-height:52vh;overflow-y:auto}
+/* simple registration form */
+.rg-card{max-width:460px;margin-left:auto;margin-right:auto}
+.rg-form label.f{margin-top:.75rem}
+.rg-seg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.rg-g{display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.7rem;border-radius:12px;border:1px solid rgba(242,207,115,.4);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.rg-g span{font-size:1.15rem}
+.rg-g[aria-checked="true"]{background:rgba(242,207,115,.18);border-color:#F2CF73;color:#FFE08A;box-shadow:0 0 0 2px rgba(242,207,115,.35)}
+.rg-form .btn.big{margin-top:1rem}
+/* viewer frames: only the current page is shown; the others wait hidden (ready for an instant switch) */
+.pv.pv-off{display:none!important}
+.pv-frame{display:none}
+.pv-frame.on{display:block}
+.pv.pub .pv-back{display:flex!important;align-items:center;justify-content:center;position:fixed;top:10px;left:10px;z-index:5;width:34px;height:34px;border-radius:50%;font-size:0}
+.pv.pub .pv-back::before{content:"‹";font-size:1.3rem;line-height:1}
+.rs-lock{margin-top:1rem;padding:.8rem 1rem;border-radius:14px;border:1px dashed rgba(242,207,115,.5);background:rgba(242,207,115,.05)}
+.rs-lock h3{margin:0 0 .3rem;font-size:.85rem;color:#FFE08A}
+.rg-o{font-size:.8rem;padding:.6rem .5rem;line-height:1.2;text-align:center}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -1984,7 +2021,7 @@ const SP_HEAD = ['Staff ID', 'Name', 'Photo', 'Thumb', 'Updated At'];
 const LSA_HEAD = ['Order', 'Staff ID', 'Name', 'Department', 'Organisation', 'Years', 'Note', 'Photo', 'Updated At', 'Music'];
 const PH_HEAD = ['Nominee ID', 'Name', 'Photo', 'Updated At', 'Thumb'];
 const VIP_HEAD = ['Name', 'Title / Organisation', 'Table', 'Notes', 'Added At'];
-const SL_HEAD = ['Staff ID', 'Name', 'Organisation', 'Department', 'Phone'];
+const SL_HEAD = ['Staff ID', 'Name', 'Organisation', 'Department', 'Phone', 'Email'];
 const N_HEAD = ['ID', 'Category', 'Name', 'Staff ID', 'Department', 'Organisation'];
 const V_HEAD = ['Voted At', 'Voter Staff ID', 'Voter Name', 'Category', 'Nominee ID', 'Nominee Name', 'Device'];
 const CATS = ['QUEEN', 'KING'];
@@ -2202,16 +2239,18 @@ function emailCheck_(email, s) {
   if (allow.length && !allow.some(p => domMatch_(dom, p))) return 'Please use your official staff email (' + allow.filter(p => p.indexOf('*.') !== 0).map(p => '@' + p).join(' or ') + ').';
   return '';
 }
-function prefixes_(s) { return String(s['Allowed staff ID prefixes'] || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean); }
+function prefixes_(s) { const v = String(s['Allowed staff ID prefixes'] || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean); return v.length ? v : ['UOC', 'MG', 'SMR']; }
+/** Organisation from the staff ID: UOC = University of Cyberjaya, MG = Cyberjaya Education Group, SMR = SMR HR Group. */
+function orgFromSid_(sid, want) { const t = String(sid || '').toUpperCase(); return /^UOC/.test(t) ? (want === 'Cyberjaya College Central' ? 'Cyberjaya College Central' : 'University of Cyberjaya') : /^MG/.test(t) ? 'Cyberjaya Education Group' : /^SMR/.test(t) ? 'SMR HR Group' : /^CCC/.test(t) ? 'Cyberjaya College Central' : ''; }
 /** The staff list from HR (optional). Empty list = no checks. */
 function staffList_() {
   const sh = ss_().getSheetByName(STAFFLIST);
-  const out = { ids: new Set(), names: new Set(), phones: new Set(), size: 0 };
+  const out = { ids: new Set(), names: new Set(), phones: new Set(), emails: new Set(), nameList: [], size: 0 };
   if (!sh || sh.getLastRow() < 2) return out;
   sh.getRange(2, 1, sh.getLastRow() - 1, SL_HEAD.length).getValues().forEach(r => {
-    const id = idKey_(r[0]), nm = nameKey_(r[1]), ph = phoneKey_(r[4]);
-    if (!id && !nm) return;
-    out.size++; if (id) out.ids.add(id); if (nm) out.names.add(nm); if (ph) out.phones.add(ph);
+    const id = idKey_(r[0]), nm = nameKey_(r[1]), ph = phoneKey_(r[4]), em = String(r[5] || '').trim().toLowerCase();
+    if (!id && !nm && !em) return;
+    out.size++; if (id) out.ids.add(id); if (nm){ out.names.add(nm); out.nameList.push(nm); } if (ph) out.phones.add(ph); if (em) out.emails.add(em);
   });
   return out;
 }
@@ -2425,27 +2464,32 @@ function apiRegisterRow_(form) {
   const guest = false;
   if (form.guest === true) throw new Error('Registration is for staff only. Please register with your Staff ID.');
   const name = clean_(form.name), sid = guest ? '' : idKey_(form.staffId), phone = phoneKey_(form.phone);
-  const org = guest ? 'Guest' : (ORGS.find(o => o === String(form.org || '').trim()) || '');
+  const org = guest ? 'Guest' : (orgFromSid_(idKey_(form.staffId), String(form.org || '').trim()) || ORGS.find(o => o === String(form.org || '').trim()) || 'Other');   /* UOC = University of Cyberjaya or Cyberjaya College Central (staff choose) */
   const dept = guest ? (clean_(form.company) || 'Guest') : clean_(form.dept);
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
-  if (!name) throw new Error('Please enter your full name.');
-  const gender = gender_(form.gender);   /* optional, not asked on the form */
+  if (!name) throw new Error('Please enter your name.');
   if (!sid) throw new Error('Please enter your staff ID.');
-  if (!phone && !guest && yes_(s['Phone number required'], 'YES')) throw new Error('Please enter your phone number.');
+  const gender = gender_(form.gender);   /* Male / Female: puts them in the King or the Queen list */
+  if (!gender) throw new Error('Please choose Male or Female.');
   if (!phone && guest && !desk) throw new Error('Please enter your phone number. You’ll also use it to vote for King & Queen.');
   const email = guest ? '' : String(form.email || '').trim().toLowerCase();
-  if (!guest){ const em = emailCheck_(email, s); if (em) throw new Error(em); }
+  if (!guest && email){ const em = emailCheck_(email, s); if (em) throw new Error(em); }   /* email is no longer asked */
   /* only staff IDs that start with an allowed prefix (e.g. UOC, MG, SMR) */
   const pre = prefixes_(s);
   if (!guest && sid && pre.length && !pre.some(p => sid.indexOf(p) === 0))
     throw new Error('Staff ID must start with ' + pre.join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Please check it, or go to the registration counter.');
   /* staff register as staff only: checked against the HR staff list when it has been pasted in */
+  /* allowed list (RSVP / HR, uploaded on the dashboard): only staff on it can register on their phone; the registration desk can still register walk-ins */
   const sl = staffList_();
-  if (sl.size) {
-    if (guest && (sl.names.has(nameKey_(name)) || (phone && sl.phones.has(phone))))
-      throw new Error('Our records show you are a staff member. Please register with the Staff QR code and your Staff ID.');
-    if (!guest && sid && sl.ids.size && !sl.ids.has(sid))
-      throw new Error('This Staff ID is not on the staff list. Please check it, or go to the registration counter.');
+  if (sl.size && !desk && !guest) {
+    const okId = sid && sl.ids.has(sid);
+    const okEmail = email && sl.emails.has(email);
+    const nk0 = nameKey_(name), toks = nk0.split(' ').filter(w => w && !/^(bin|binti|bt|b|al|ap|a\/l|a\/p)$/.test(w));
+    const okName = !sl.ids.size && !sl.emails.size && toks.length && sl.nameList.some(n => n === nk0 || (toks.length >= 2 && toks.every(w => (' ' + n + ' ').indexOf(' ' + w + ' ') >= 0)));
+    if (!(okId || okEmail || okName)) {
+      if (!sl.ids.size && sl.emails.size && !email) throw new Error('Please enter the email you used for the RSVP.');
+      throw new Error('We couldn’t find you on the RSVP list. Please check your ' + (sl.ids.size ? 'Staff ID' : sl.emails.size ? 'email' : 'name') + ', or go to the registration counter.');
+    }
   }
   if (phone && (phone.length < 9 || phone.length > 15)) throw new Error('Please check your phone number.');
   if (!org) throw new Error('Please choose your organisation.');
@@ -2461,8 +2505,8 @@ function apiRegisterRow_(form) {
     const byId = sid ? data.find(x => idKey_(x[C.SID]) === sid) : null;
     const byName = data.find(x => nameKey_(x[C.NAME]) === nk);
 
-    // The same person coming back: show their original number.
-    if (byId && nameKey_(byId[C.NAME]) === nk) return already_(byId);
+    // The same person coming back (same staff ID with the same name, or on the same phone): show their original number.
+    if (byId && (nameKey_(byId[C.NAME]) === nk || (device && String(byId[C.DEV]) === device))) return already_(byId);
     if (!sid && byName && !idKey_(byName[C.SID])) return already_(byName);
     // Registered before Staff ID was added to the form: attach the staff ID to that row.
     if (sid && !byId && byName && !idKey_(byName[C.SID])) {
@@ -2475,7 +2519,7 @@ function apiRegisterRow_(form) {
 
     // Someone else's details: refuse without revealing anything.
     if (byId) throw new Error('This staff ID has already been registered. If it’s yours, please go to the registration counter.');
-    if (byName) throw new Error('This name has already been registered. If that’s you, please go to the registration counter.');
+    /* names can be short ("Ali"), so two people may share one: only the staff ID must be unique */
     if (phone && data.some(x => phoneKey_(x[C.PHONE]) === phone)) throw new Error('This phone number has already been registered. If it’s yours, please go to the registration counter.');
     if (email && data.some(x => String(x[C.EMAIL] || '').trim().toLowerCase() === email)) throw new Error('This email has already been registered. If it’s yours, please go to the registration counter.');
 
@@ -2872,8 +2916,30 @@ function apiConfig() {
     guestOpen: false, showTable: showTable_(s),
     emailRequired: yes_(s['Staff email required'], 'YES'),
     emailDomains: domList_(s['Staff email domains']), emailBlocked: domList_(s['Blocked email domains']),
-    resetAt: String(s['Data reset at'] || '')
+    resetAt: String(s['Data reset at'] || ''),
+    askEmail: askEmail_(s)
   };
+}
+/** Ask for email on the form: when Settings "Ask staff email" = YES, or the uploaded RSVP list matches people by email (no staff IDs on it). */
+function askEmail_(s) {
+  if (yes_(s['Ask staff email'], 'NO')) return true;
+  const sl = staffList_(); return sl.size > 0 && sl.emails.size > 0 && sl.ids.size === 0;
+}
+/** Staff: save the allowed list (RSVP / HR). rows = [{sid, name, dept, email}]; an empty list turns the check off. */
+function apiSaveStaffList(pin, rows) {
+  apiCheckPin(pin);
+  rows = Array.isArray(rows) ? rows.slice(0, 6000) : [];
+  const lock = lockOrFail_();
+  try {
+    const sh = ss_().getSheetByName(STAFFLIST);
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SL_HEAD.length).clearContent();
+    sh.getRange(1, 1, 1, SL_HEAD.length).setValues([SL_HEAD]).setFontWeight('bold');
+    const vals = rows.map(r => [idKey_(r.sid), clean_(r.name), '', clean_(r.dept), '', String(r.email || '').trim().toLowerCase()]).filter(r => r[0] || r[1] || r[5]);
+    if (vals.length) sh.getRange(2, 1, vals.length, SL_HEAD.length).setNumberFormat('@').setValues(vals);
+    SpreadsheetApp.flush();
+    const sl = staffList_();
+    return { count: sl.size, ids: sl.ids.size, emails: sl.emails.size, names: sl.names.size };
+  } finally { lock.releaseLock(); }
 }
 
 /* ------------------------------------------------------------------ */
@@ -2941,7 +3007,43 @@ function candidates_(exceptSid) {
 }
 
 /** Public: check the voter (staff ID + last 4 digits of the phone used to register). */
+/** Voters are known by their lucky draw number (no staff ID or sign-in needed). */
+function voterByNo_(no) {
+  const n = parseInt(no, 10); if (!n) throw new Error('Please enter your lucky draw number.');
+  const r = rows_(ss_().getSheetByName(SHEET)).find(x => Number(x[C.NO]) === n && String(x[C.NAME]).trim());
+  if (!r) throw new Error('That lucky number isn’t registered. Please check the number on your registration screen.');
+  return { sid: idKey_(r[C.SID]) || idKey_('NO' + n), name: String(r[C.NAME]) };
+}
+/* King list = men, Queen list = women: from the gender column, else the name (bin / binti, a/l / a/p, s/o / d/o, titles, common first names); unknown names appear in both */
+const MALE_N_ = ['muhammad','mohd','mohamad','mohammad','mohamed','muhamad','muhd','mohd.','ahmad','abdul','abd','abdullah','amir','amirul','hafiz','haziq','faris','hakim','hafizuddin','iskandar','ismail','ibrahim','yusof','yusuf','zulkifli','zul','azman','azlan','khairul','syed','shahrul','shahril','faizal','firdaus','arif','arjun','ravi','kumar','raj','rajesh','suresh','ganesh','john','james','david','michael','daniel','peter','paul','mark','kevin','jason','ryan','adam','alex','kenji','lucas','muhammed','mustafa','hassan','hussein','omar','ali','aiman','danial','irfan','izzat','luqman','nabil','rizal','rosli','razak'];
+const FEMALE_N_ = ['nur','nurul','siti','noor','nor','norhayati','puteri','sharifah','aisyah','aishah','fatimah','fatima','zahra','nadia','nabila','farah','aina','ain','amira','amirah','hidayah','izzati','syafiqah','syazwani','zulaikha','maria','mary','sarah','sofia','sophia','grace','elena','anna','emily','jessica','jennifer','michelle','priya','devi','lakshmi','kavitha','mei','ling','hui','emma','olivia','chloe','rachel','nancy','linda','susan','rosnah','rohani','salmah','hasnah','zaleha','norazlina','nik nur'];
+function genderOf_(name, col) {
+  const g = gender_(col); if (g) return g;
+  const n = ' ' + String(name || '').toLowerCase().replace(/[.,()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  if (/ (binti|bt|bte|binte|bintu) /.test(n) || / (a\/p|d\/o|ap) /.test(n) || /^ (puan|pn|cik|ms|mrs|miss|madam|mdm|datin|puteri|sharifah) /.test(n)) return 'Female';
+  if (/ (bin|b|ibni) /.test(n) || / (a\/l|s\/o|al) /.test(n) || /^ (encik|en|mr|tuan|sir|datuk|dato|syed|tengku) /.test(n)) return 'Male';
+  const words = n.trim().split(' ').filter(w => !/^(dr|prof|ir|ts|hj|haji|hjh|hajah|assoc|ap)$/.test(w)), first = words[0] || '';
+  if (FEMALE_N_.indexOf(first) >= 0) return 'Female';
+  if (MALE_N_.indexOf(first) >= 0) return 'Male';
+  if (/^(hjh|hajah)$/.test(n.trim().split(' ')[0])) return 'Female';
+  const f = words.some(w => FEMALE_N_.indexOf(w) >= 0), m = words.some(w => MALE_N_.indexOf(w) >= 0);
+  return f && !m ? 'Female' : m && !f ? 'Male' : '';
+}
+/** Public: the voting list (King = men, Queen = women) and, when a lucky number is given, whether that person has voted. */
+function apiVoteList(form) {
+  const s = settings_(), labels = awardLabels_(s);
+  if (!yes_(s['Voting open'], 'NO')) return { open: false, labels: labels };
+  const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() && idKey_(x[C.SID]));
+  const list = regs.map(x => ({ id: cid_(x[C.SID]), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', staffId: idKey_(x[C.SID]), g: genderOf_(x[C.NAME], x[C.GENDER]) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const out = { open: true, labels: labels, kings: list.filter(p => p.g !== 'Female'), queens: list.filter(p => p.g !== 'Male') };
+  const no = parseInt(form && form.luckyNo, 10);
+  if (no) { const me = regs.find(x => Number(x[C.NO]) === no);
+    if (me) { const sid = idKey_(me[C.SID]), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; } }
+  return out;
+}
 function voter_(form) {
+  if (form && form.luckyNo) return voterByNo_(form.luckyNo);
   const mode = voteMode_(settings_());
   if (mode === 'OPEN') {
     const dev = String((form && form.deviceId) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
@@ -3238,7 +3340,7 @@ function doPost(e) {
     apiConfig: apiConfig, apiRegister: apiRegister, apiMyReg: apiMyReg, apiCheckPin: apiCheckPin, apiDashboard: apiDashboard,
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
-    apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVote: apiVote, apiAwardsState: apiAwardsState,
+    apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
     apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes
   };
   let out;
@@ -3292,38 +3394,63 @@ function localUrl(url){   /* in the Claude preview, pages are #views of this sam
   if (!window.__PREVIEW) return url;
   const h = url.indexOf("#"); return location.href.split("#")[0] + (h >= 0 ? url.slice(h) : "");
 }
+/* page viewer: pages open inside this screen and are KEPT (hidden) after you leave them,
+   so going back to a page you already opened is instant; pages are also pre-loaded when the mouse
+   moves over a menu item, so most pages are ready before the click */
+const PV = {ov:null, frames:new Map(), cur:null, trail:[]};
+function pvShell(){
+  if (PV.ov) return PV.ov;
+  const ov = el("div", {class:"pv pv-off"});
+  PV.busy = el("div", {class:"pv-load", "aria-hidden":"true"}, el("i"), el("span", {text:"Opening…"}));
+  ov.append(PV.busy, el("button", {class:"pv-back", type:"button", text:"B", title:"Back (B)", "aria-label":"Back (B)", onclick:() => window.__pvBack && window.__pvBack()}));
+  document.body.append(ov); PV.ov = ov; return ov;
+}
+const pvQuiet = f => { try{ Sound.duck(f); }catch(e){} try{ MUSIC.duck(f); }catch(e){} };
+function pvSilence(f){ try{ const w = f.contentWindow; if (w && w.stopAllMusic) w.stopAllMusic(); }catch(e){} }
+function pvFrame(u){
+  const key = localUrl(u); let f = PV.frames.get(key);
+  if (f){ PV.frames.delete(key); PV.frames.set(key, f); return f; }   /* most recently used last */
+  f = el("iframe", {class:"pv-frame", src:key, allow:"fullscreen; autoplay", title:"Event page"});
+  f._ready = false;
+  const ready = () => { try{ const a = f.contentDocument && f.contentDocument.getElementById("app"); return !!(a && a.childElementCount); }catch(e){ return true; } };
+  const poll = setInterval(() => { if (ready()){ clearInterval(poll); f._ready = true; if (f._onReady) f._onReady(); } }, 40);
+  f.addEventListener("load", () => setTimeout(() => { clearInterval(poll); f._ready = true; if (f._onReady) f._onReady(); }, 30));
+  pvShell().prepend(f); PV.frames.set(key, f);
+  /* keep at most 5 pages; the oldest hidden one goes */
+  while (PV.frames.size > 5){ const [k0, f0] = PV.frames.entries().next().value; if (f0 === PV.cur) break; pvSilence(f0); f0.remove(); PV.frames.delete(k0); }
+  return f;
+}
+window.__pvPrefetch = u => { if (IN_VIEWER) return; try{ pvFrame(u); }catch(e){} };
 function openPage(url, auto){
   /* inside the viewer: ask the main screen to switch page (it remembers the way back) */
   if (IN_VIEWER){
     try{ if (window.top.__pvNav){ window.top.__pvNav(url); return; } }catch(e){}
     if (window.__PREVIEW){ location.hash = url.slice(url.indexOf("#") + 1); location.reload(); } else location.href = url; return;
   }
-  const old = document.querySelector(".pv"); if (old) old.remove();
-  const quiet = f => { try{ Sound.duck(f); }catch(e){} try{ MUSIC.duck(f); }catch(e){} };
-  quiet(0);
-  const trail = [];   /* pages opened inside the viewer, newest last */
-  const ov = el("div", {class:"pv"});
-  const busy = el("div", {class:"pv-load", "aria-hidden":"true"}, el("i"), el("span", {text:"Opening…"}));
+  const ov = pvShell();
   const show = u => {
-    const f = el("iframe", {class:"pv-frame pv-new", src:localUrl(u), allow:"fullscreen; autoplay", title:"Event page"});
-    const prev = Array.from(ov.querySelectorAll(".pv-frame"));
-    busy.classList.add("on");
-    const done = () => { if (f._done) return; f._done = true; prev.forEach(x => x.remove()); f.classList.remove("pv-new"); busy.classList.remove("on"); try{ f.contentWindow.focus(); }catch(e){} };
-    /* the new page has painted its first screen: swap at once (a little later at most) */
-    f.addEventListener("load", () => setTimeout(done, 60));
-    setTimeout(done, 4000);
-    ov.prepend(f);
+    const f = pvFrame(u), prev = PV.cur;
+    const swap = () => { PV.frames.forEach(x => { if (x !== f) x.classList.remove("on"); }); f.classList.add("on"); PV.busy.classList.remove("on"); if (prev && prev !== f) pvSilence(prev); try{ f.contentWindow.focus(); }catch(e){} };
+    PV.cur = f;
+    const pg = (() => { try{ const q = new URL(localUrl(u), location.href); return (q.searchParams.get("page") || (window.__PREVIEW ? q.hash.slice(1) : "") || "form").toLowerCase(); }catch(e){ return ""; } })();
+    ov.classList.toggle("pub", ["form", "vote", "guest", ""].indexOf(pg) >= 0);
+    if (f._ready) swap(); else { PV.busy.classList.add("on"); f._onReady = () => { if (PV.cur === f) swap(); }; setTimeout(() => { if (PV.cur === f && !f.classList.contains("on")) swap(); }, 3000); }
   };
-  ov.append(busy);
-  const close = () => { ov.remove(); window.__pvNav = null; window.__pvBack = null; window.__pvHome = null; quiet(1); document.documentElement.classList.remove("pv-open");   /* stays in full screen */
-  };   /* full screen only with the ⛶ button (or F) */
-  /* ← Back: one page back (e.g. QR to vote → King & Queen); from the first page, back to this screen */
-  const back = () => { trail.pop(); if (trail.length) show(trail[trail.length - 1]); else close(); };
-  ov.append(el("button", {class:"pv-back", type:"button", text:"B", title:"Back (B)", "aria-label":"Back (B)", onclick:back}));
-  window.__pvBack = back; window.__pvHome = close;
-  window.__pvNav = u => { trail.push(u); show(u); };
-  document.documentElement.classList.add("pv-open");
-  document.body.append(ov); window.__pvNav(url);
+  const close = () => { if (PV.cur) pvSilence(PV.cur); PV.frames.forEach(x => x.classList.remove("on")); PV.cur = null; PV.trail = [];
+    ov.classList.add("pv-off"); pvQuiet(1); document.documentElement.classList.remove("pv-open"); window.focus(); };
+  /* ← Back: one page back; from the first page, back to this screen */
+  window.__pvBack = () => { PV.trail.pop(); if (PV.trail.length) show(PV.trail[PV.trail.length - 1]); else close(); };
+  window.__pvHome = close;
+  window.__pvNav = u => { PV.trail.push(u); show(u); };
+  pvQuiet(0); ov.classList.remove("pv-off"); document.documentElement.classList.add("pv-open");
+  window.__pvNav(url);
+}
+/* pre-load a page when the mouse (or a finger) reaches its menu item */
+if (!IN_VIEWER && !window.__pvHover){ window.__pvHover = true;
+  const pre = e => { const a = e.target.closest && e.target.closest("a[target=_blank]"); if (!a) return; const href = a.getAttribute("href") || "";
+    try{ const u = new URL(href, location.href); if (href.indexOf(BOOT.appUrl) === 0 || (u.origin === location.origin && u.pathname === location.pathname)) setTimeout(() => window.__pvPrefetch(href), 0); }catch(_){} };
+  document.addEventListener("mouseover", e => { if (BOOT.view === "dashboard") pre(e); }, {passive:true});
+  document.addEventListener("touchstart", e => { if (BOOT.view === "dashboard") pre(e); }, {passive:true});
 }
 window.__openPage = openPage;
 if (!IN_VIEWER && !window.__warm && ["dashboard", "draw", "awards", "lsa", "stage", "kiosk", "nominate"].indexOf(BOOT.view) >= 0){ window.__warm = true;
@@ -3421,24 +3548,30 @@ function viewForm(){
     }).catch(() => {});
     return;
   }
-  const name = el("input", {type:"text", id:"name", autocomplete:"name", autocapitalize:"words", required:true});
-  const org = el("select", {id:"org", required:true},
-    el("option", {value:"", text:"Choose your organisation"}),
-    (B.orgs || []).map(o => el("option", {value:o, text:o})));
-  const phone = el("input", {type:"tel", id:"phone", inputmode:"tel", autocomplete:"tel", placeholder:"e.g. 012-345 6789"});
-  const sid = el("input", {type:"text", id:"sid", autocomplete:"off", autocapitalize:"characters", placeholder:"e.g. UOC1234 or MG1234"});
+  /* simple staff registration: name, photo, staff ID, male / female, department */
+  const name = el("input", {type:"text", id:"name", autocomplete:"name", autocapitalize:"words", placeholder:"Your name"});
+  const sid = el("input", {type:"text", id:"sid", autocomplete:"off", autocapitalize:"characters", placeholder:"e.g. UOC1234, MG1234 or SMR1234"});
   upperAsYouType(sid);
   let dept;
   if (B.departments && B.departments.length){
-    dept = el("select", {id:"dept", required:true},
+    dept = el("select", {id:"dept"},
       el("option", {value:"", text:"Choose your department"}),
       B.departments.map(d => el("option", {value:d, text:d})),
       el("option", {value:"__other", text:"Other"}));
-  } else {
-    dept = el("input", {type:"text", id:"dept", autocomplete:"organization", required:true});
-  }
+  } else dept = el("input", {type:"text", id:"dept", placeholder:"Your department"});
   const other = el("input", {type:"text", id:"deptOther", placeholder:"Type your department", hidden:true, "aria-label":"Your department"});
   if (dept.tagName === "SELECT") dept.addEventListener("change", () => { other.hidden = dept.value !== "__other"; if (!other.hidden) other.focus(); });
+  const email = el("input", {type:"email", id:"email", autocomplete:"email", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. name@cyberjaya.edu.my"});
+  let gender = "";
+  const gBtn = (v, icon) => el("button", {type:"button", class:"rg-g", role:"radio", "aria-checked":"false", "data-v":v, onclick:() => { gender = v; gSeg.querySelectorAll(".rg-g").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v))); }}, el("span", {"aria-hidden":"true", text:icon}), v);
+  const gSeg = el("div", {class:"rg-seg", role:"radiogroup", "aria-label":"Male or female"}, gBtn("Male", "🤵"), gBtn("Female", "👗"));
+  /* UOC staff IDs are used by two organisations: ask which one (MG and SMR are known from the ID) */
+  let uocOrg = "";
+  const oBtn = (v, t) => el("button", {type:"button", class:"rg-g rg-o", role:"radio", "aria-checked":"false", "data-v":v, onclick:() => { uocOrg = v; oSeg.querySelectorAll(".rg-o").forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v))); }}, t);
+  const oSeg = el("div", {class:"rg-seg", role:"radiogroup", "aria-label":"Organisation"}, oBtn("University of Cyberjaya", "University of Cyberjaya"), oBtn("Cyberjaya College Central", "Cyberjaya College Central"));
+  const oLab = el("label", {class:"f", text:"Organisation"});
+  const paintOrg = () => { const uoc = /^UOC/i.test(sid.value.trim()); oLab.hidden = !uoc; oSeg.hidden = !uoc; };
+  sid.addEventListener("input", paintOrg); paintOrg();
   const msg = el("p", {class:"msg", role:"status"});
   const btn = el("button", {class:"btn primary big", type:"submit", text:"Register"});
   /* your photo: a selfie or a full-body picture; it appears on the big screen if you win */
@@ -3465,79 +3598,36 @@ function viewForm(){
   const photoNeeded = B.view !== "kiosk";   /* everyone adds a photo; the registration desk may skip it */
   const photoBits = [el("label", {class:"f", text: photoNeeded ? "Your photo" : "Photo (optional at the desk)"}),
     el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
-  /* registration desk only: switch between a staff member and an outside guest (no staff ID) */
-  const desk = B.view === "kiosk";
-  let guest = false;
-  const company = el("input", {type:"text", id:"company", autocomplete:"organization", placeholder:"e.g. Mövenpick, Ministry of Higher Education, partner company"});
-  const email = el("input", {type:"email", id:"email", autocomplete:"email", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. name@cyberjaya.edu.my", required:true});
-  const emailOk = v => {   /* same rule as the server: official staff domains only, never student emails */
-    const e = String(v || "").trim().toLowerCase(); if (!e) return B.emailRequired === false ? "" : "Please enter your staff email.";
-    if (!/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)) return "Please check your email address.";
-    const dom = e.split("@")[1], allow = B.emailDomains || [], block = B.emailBlocked || [];
-    if (block.some(b => dom === b || dom.endsWith("." + b))) return "This email can’t be used to register as staff. Please use your official staff email.";
-    if (allow.length && !allow.some(p => p.indexOf("*.") === 0 ? dom.endsWith(p.slice(1)) : dom === p)) return "Please use your official staff email (" + allow.filter(p => p.indexOf("*.") !== 0).map(p => "@" + p).join(" or ") + ").";
-    return "";
-  };
-  const staffBits = [el("label", {class:"f", for:"sid", text:"Staff ID"}), sid,
-    el("label", {class:"f", for:"email", text: B.emailRequired === false ? "Staff Email (optional)" : "Staff Email"}), email,
-    el("label", {class:"f", for:"org", text:"Organisation"}), org, el("label", {class:"f", for:"dept", text:"Department"}), dept, other];
-  const guestBits = [el("label", {class:"f", for:"company", text:"Company / organisation (optional)"}), company];
-  const phoneLabel = el("label", {class:"f", for:"phone", text: B.phoneRequired ? "Phone number" : "Phone number (optional)"});
-  const who = null;   /* internal staff event: no guest switch */
-  function setGuest(g){
-    guest = g;
-    if (who) who.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-checked", String(i === (g ? 1 : 0))));
-    staffBits.forEach(n => n.hidden = g); if (!g) other.hidden = dept.value !== "__other";
-    guestBits.forEach(n => n.hidden = !g);
-    phoneLabel.textContent = g ? "Phone number (optional)" : (B.phoneRequired ? "Phone number" : "Phone number (optional)");
-    msg.textContent = ""; name.focus();
-  }
-  if (who) who.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => setGuest(i === 1)));
-  const form = el("form", {novalidate:true},
-    who,
-    el("label", {class:"f", for:"name", text:"Full name"}), name,
+  const form = el("form", {novalidate:true, class:"rg-form"},
+    el("label", {class:"f", for:"name", text:"Name"}), name,
     photoBits,
-    staffBits, guestBits,
-    phoneLabel, phone,
+    el("label", {class:"f", for:"sid", text:"Staff ID"}), sid,
+    oLab, oSeg,
+    B.askEmail ? el("label", {class:"f", for:"email", text:"Staff email"}) : null, B.askEmail ? email : null,
+    el("label", {class:"f", text:"Gender"}), gSeg,
+    el("label", {class:"f", for:"dept", text:"Department"}), dept, other,
     msg, btn);
-  guestBits.forEach(n => n.hidden = true);
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const n = name.value.trim(), d = (dept.value === "__other" ? other.value : dept.value).trim();
-    const sv = sid.value.trim();
-    if (!n){ msg.textContent = "Please enter your full name."; name.focus(); return; }
-    if (guest){
-      const pv = phone.value.trim(), pd = pv.replace(/\D/g, "");
-      if (pd && (pd.length < 9 || pd.length > 15)){ msg.textContent = "Please check the phone number."; phone.focus(); return; }
-      btn.disabled = true; btn.textContent = "Registering"; msg.textContent = "";
-      try{
-        const r = await call("apiRegister", {name:n, guest:true, company:company.value, phone:pv, deviceId:"", pin:PIN.get() || ""});
-        viewResult(r, r.status === "already" ? "Already registered." : "Guest registered. Enjoy the evening!", true);
-      }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register"; }
-      return;
-    }
-    if (!sv){ msg.textContent = "Please enter your staff ID."; sid.focus(); return; }
-    const em = emailOk(email.value); if (em){ msg.textContent = em; email.focus(); return; }
-    const pv = phone.value.trim(), pd = pv.replace(/\D/g, "");
-    if (B.phoneRequired && !pd){ msg.textContent = "Please enter your phone number."; phone.focus(); return; }
-    if (pd && (pd.length < 9 || pd.length > 15)){ msg.textContent = "Please check your phone number."; phone.focus(); return; }
-    if (!org.value){ msg.textContent = "Please choose your organisation."; org.focus(); return; }
-    if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
+    const n = name.value.trim(), sv = sid.value.trim().toUpperCase().replace(/\s+/g, ""), d = (dept.value === "__other" ? other.value : dept.value).trim();
+    if (!n){ msg.textContent = "Please enter your name."; name.focus(); return; }
     if (photoNeeded && !photo){ msg.textContent = "Please add your photo: take a selfie or choose a picture."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
-    btn.disabled = true; btn.textContent = "Registering"; msg.textContent = "";
+    if (!sv){ msg.textContent = "Please enter your staff ID."; sid.focus(); return; }
+    if (!/^(UOC|MG|SMR)[A-Z0-9-]*\d/.test(sv)){ msg.textContent = "Staff ID starts with UOC (University of Cyberjaya or Cyberjaya College Central), MG (Cyberjaya Education Group) or SMR (SMR HR Group)."; sid.focus(); return; }
+    if (/^UOC/.test(sv) && !uocOrg){ msg.textContent = "Please choose University of Cyberjaya or Cyberjaya College Central."; oSeg.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    const ev = email.value.trim().toLowerCase();
+    if (B.askEmail && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }
+    if (!gender){ msg.textContent = "Please choose Male or Female."; gSeg.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
+    btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = "";
     try{
-      const r = await call("apiRegister", {name:n, staffId:sv, email:email.value.trim(), phone:pv, org:org.value, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : "", photo, thumb});
+      const r = await call("apiRegister", {name:n, staffId:sv, org: /^UOC/.test(sv) ? uocOrg : "", email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : "", photo, thumb});
       if (thumb) r.thumb = thumb;
-      if (pv && !r.phone) r.phone = pv;   /* lets the vote page fill in the last 4 digits by itself */
       remember(r);
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
     }catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Register"; }
   });
-  app.append(
-    el("ol", {class:"steps", "aria-label":"How it works"},
-      el("li", null, el("b", {text:"1"}), "Scan"), el("li", null, el("b", {text:"2"}), "Details & photo"), el("li", null, el("b", {text:"3"}), "Get your number")),
-    el("div", {class:"card"}, el("h2", {class:"center", text:"Register for the gala"}), form));
-  name.focus();
+  app.append(el("div", {class:"card rg-card"}, el("h2", {class:"center", text:"Staff Registration"}), form));
 }
 
 /* ---------- result ---------- */
@@ -3906,7 +3996,7 @@ function viewDashboard(){
       }
     }catch(e){ setBox.innerHTML = ""; setBox.append(el("p", {class:"msg", text:errText(e)})); }
   }
-  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["vip", "VIP Guests"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"], ["clear", "🧹 Clear Test Data"]].map(([k, t]) =>
+  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["vip", "VIP Guests"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"], ["clear", "♻ Reset All Data"]].map(([k, t]) =>
     el("button", {type:"button", "aria-selected": setTab === k, text:t, "data-k":k, onclick:e => { setTab = k; setTabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b === e.currentTarget)); settingsTab(!!cache); }})));
   const setCard = el("details", {class:"card db-settings"},
     el("summary", null, el("span", {text:"⚙ Event Settings"}), el("small", {class:"muted", text:"Change lucky draw and voting settings without touching the big screens"}), saving),
@@ -4022,8 +4112,28 @@ function viewDashboard(){
         tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta")),
       el("p", {class:"rs-att", text:"Attendance: " + R.yesReg.length + " of " + R.yesTotal + " RSVP’d staff have registered" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
       el("h3", {text:lists[rsvpTab].title}), q, ul,
-      el("div", {class:"row"}, upBtn, pick, dl, clr));
+      el("div", {class:"row"}, upBtn, pick, dl, clr),
+      lockBox());
     paintList();
+  }
+  /* only staff on the RSVP list can register on their phone (the registration desk can still add walk-ins) */
+  let lockInfo = null;
+  function lockBox(){
+    const m = rsvp.map, yes = rsvp.rows.filter(x => (m.ans < 0 || ansOf(x[m.ans]) === "yes"))
+      .map(x => ({sid: m.sid >= 0 ? x[m.sid] : "", name: m.name >= 0 ? x[m.name] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : ""}))
+      .filter(x => x.sid || x.email || x.name);
+    const how = m.sid >= 0 ? "Staff ID" : m.email >= 0 ? "email (the registration page will ask for it)" : "name";
+    const st = el("p", {class:"muted small", style:"margin:.3rem 0 0", text: lockInfo ? (lockInfo.count ? "🔒 ON: " + lockInfo.count + " staff on the allowed list." : "🔓 OFF: anyone with a UOC / MG / SMR staff ID can register.") : ""});
+    const on = el("button", {class:"btn primary mini", type:"button", text:"🔒 Only staff on this list can register (" + yes.length + ")", onclick:async () => {
+      if (!yes.length){ toast("No RSVP ‘yes’ rows to use."); return; }
+      if (!confirm("Only the " + yes.length + " staff who said yes can register on their phone, matched by " + how + ". The registration desk can still register walk-ins. Continue?")) return;
+      on.disabled = true; try{ lockInfo = await call("apiSaveStaffList", PIN.get(), yes); toast("🔒 Registration now checks the RSVP list."); paintRsvp(); }catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); on.disabled = false; } }});
+    const off = el("button", {class:"btn mini", type:"button", text:"🔓 Turn off", onclick:async () => {
+      if (!confirm("Turn off the RSVP check? Anyone with a UOC / MG / SMR staff ID can register.")) return;
+      try{ lockInfo = await call("apiSaveStaffList", PIN.get(), []); toast("🔓 RSVP check is off."); paintRsvp(); }catch(e){ toast(errText(e)); } }});
+    return el("div", {class:"rs-lock"}, el("h3", {text:"Stop fake registrations"}),
+      el("p", {class:"muted small", text:"Use this list so only staff who RSVP’d (matched by " + how + ") can get a lucky number. Someone with a second phone or a made-up staff ID is turned away."}),
+      el("div", {class:"row"}, on, off), st);
   }
   const rsvpCard = el("details", {class:"card db-settings", id:"rsvp"},
     el("summary", null, el("span", {text:"📋 RSVP Check"}), el("small", {class:"muted", text:"Upload the RSVP list and see who has registered by QR"})), rsvpBody);
@@ -4138,7 +4248,7 @@ function viewDashboard(){
     const word = el("input", {type:"text", placeholder:"Type CLEAR", autocapitalize:"characters", style:"max-width:12rem", "aria-label":"Type CLEAR to confirm"});
     upperAsYouType(word);
     const msg = el("p", {class:"msg", role:"status"});
-    const go = el("button", {class:"btn danger", type:"button", text:"🧹 Clear selected data", onclick:async () => {
+    const go = el("button", {class:"btn danger", type:"button", text:"♻ Reset selected data", onclick:async () => {
       const o = {}; opts.querySelectorAll("input").forEach(c => { if (c.checked) o[c.dataset.k] = true; });
       if (!Object.keys(o).length){ msg.textContent = "Tick what to clear first."; return; }
       if (word.value.trim() !== "CLEAR"){ msg.textContent = "Type CLEAR in the box to confirm."; word.focus(); return; }
@@ -4169,8 +4279,15 @@ function viewDashboard(){
     qb("🏅", "Long Service", () => openSet("lsa"), "gold"),
     qb("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
     qb("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"),
-    qb("🧹", "Clear Test Data", () => openSet("clear"), "orange"),
+    qb("♻", "Reset All Data", () => openSet("clear"), "orange"),
     qb("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"));
+  /* side menu (☰ MENU opens / closes it); a group opens its own small list */
+  const sideGroup = (icon, text, items) => {
+    const kids = el("div", {class:"sb-kids"}, items);
+    const head = el("button", {class:"sb-item sb-group", type:"button", title:text, "aria-expanded":"false", onclick:() => { const on = head.getAttribute("aria-expanded") !== "true"; head.setAttribute("aria-expanded", String(on)); kids.classList.toggle("open", on); }},
+      el("span", {class:"sb-i", "aria-hidden":"true", text:icon}), el("span", {class:"sb-t", text:text}), el("span", {class:"sb-car", "aria-hidden":"true", text:"▾"}));
+    return [head, kids];
+  };
   /* side menu (☰ MENU opens / closes it) */
   const sideItem = (icon, text, act, tone) => { const isLink = typeof act === "string";   /* "" = the staff registration page */
     const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { act(); if (innerWidth < 900) setSide(false); }},
@@ -4188,15 +4305,16 @@ function viewDashboard(){
       sideItem("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
       el("p", {class:"sb-sec", text:"Big screens"}),
       sideItem("🎰", "Lucky Draw", "draw"),
-      sideItem("🤴", "King", "awards&award=KING"),
-      sideItem("👸", "Queen", "awards&award=QUEEN"),
-      sideItem("👑", "King & Queen Stage", "stage"),
+      sideGroup("👑", "Best Dress", [
+        sideItem("🤴", "King", "awards&award=KING"),
+        sideItem("👸", "Queen", "awards&award=QUEEN"),
+        sideItem("✨", "King & Queen Stage", "stage"),
+        sideItem("📺", "Voting Screen", "awards")]),
       sideItem("🏅", "Long Service", "lsa"),
       el("p", {class:"sb-sec", text:"Voting"}),
       sideItem("📸", "Add Nominees", "nominate"),
       sideItem("🗳", "Voting Page", "vote"),
       sideItem("🔳", "Voting QR", "vote-poster"),
-      sideItem("📺", "Voting Screen", "awards"),
       el("p", {class:"sb-sec", text:"Settings"}),
       sideItem("⚙", "Registration", () => openSet("reg")),
       sideItem("🍽", "Tables", () => openSet("tables")),
@@ -4204,7 +4322,7 @@ function viewDashboard(){
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("🗳", "Voting", () => openSet("vote")),
       sideItem("🏅", "Long Service", () => openSet("lsa")),
-      sideItem("🧹", "Clear Test Data", () => openSet("clear")),
+      sideItem("♻", "Reset All Data", () => openSet("clear")),
       sideItem("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); })));
   side.querySelector(".sb-item").classList.add("on");
   const sideBack = el("div", {class:"sb-back", onclick:() => setSide(false)});
@@ -4275,7 +4393,7 @@ function viewDashboard(){
     null);
   const danger = el("section", {class:"db-tools db-danger-row"},
     el("div", {class:"card db-tool danger"}, el("h3", {text:"⚠ Danger Zone"}),
-      el("div", {class:"db-tool-row"}, toolBtn("Reset Lucky Draw", () => dangerReset("draw"), "danger"), toolBtn("Reset Votes", () => dangerReset("votes"), "danger"), toolBtn("Clear Test Data", () => openSet("clear"), "danger")),
+      el("div", {class:"db-tool-row"}, toolBtn("Reset Lucky Draw", () => dangerReset("draw"), "danger"), toolBtn("Reset Votes", () => dangerReset("votes"), "danger"), toolBtn("Reset All Data", () => openSet("clear"), "danger")),
       el("p", {class:"muted small db-tool-note", text:"These cannot be undone. Use them after the rehearsal, before the event."})));
   async function loadDraw(){
     try{ const S = await call("apiDrawState", PIN.get());
@@ -4788,6 +4906,7 @@ const MUSIC = (function(){
     isFile,
     play(u, label, vol, loop){
       u = String(u || "").trim();
+      try{ if (window.frameElement && !window.frameElement.classList.contains("on")) return Promise.resolve(false); }catch(e){}   /* a page waiting hidden in the viewer stays silent */
       if (isFile(u)){
         Array.from(playing).forEach(kill);   /* only one song at a time */
         const pm = window.__PREVIEW_MP3 && window.__PREVIEW_MP3[u.split("#")[0]];
@@ -5014,253 +5133,97 @@ function viewRoyalStage(pin){
 
 /* ---------- public voting page (what the voting QR opens) ---------- */
 function viewVote(){
-  clear();
-  app.append(el("div", {class:"card center"}, el("p", {class:"muted", text:"Loading…"})));
+  /* scan → list straight away: King = men, Queen = women. Voters are known by their lucky draw number
+     (taken from this phone's registration, or typed once if they registered on another phone). */
+  clear(); app.append(el("div", {class:"card center vote-card"}, el("p", {class:"muted", text:"Loading…"})));
   const vkey = "ghg-voted";
-  const votedLocal = () => { try{ return JSON.parse(localStorage.getItem(vkey)) || {}; }catch(e){ return {}; } };
-  let cfg = null, voter = null;
   const devId = () => { let d = ""; try{ d = localStorage.getItem("ghg-device") || ""; if (!d){ d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem("ghg-device", d); } }catch(e){} return d; };
-  /* keep the first screen in step with the settings: if the committee switches guests on/off or opens/closes voting, it updates by itself (unless someone is typing) */
-  let onStep1 = false;
-  const watch = setInterval(() => {
-    if (!document.body.contains(app) || !onStep1) return;
-    call("apiVoteConfig").then(c => {
-      const changed = !cfg || c.open !== cfg.open || (c.guestsVote !== false) !== (cfg.guestsVote !== false) || c.check !== cfg.check || c.nominees.length !== cfg.nominees.length;
-      const typed = Array.prototype.some.call(app.querySelectorAll("input"), i => i.value.trim() && !i.defaultValue);
-      cfg = c; if (changed && onStep1 && !typed) step1();
-    }).catch(() => {});
-  }, 15000);
-  /* the phone used to register: check the voter at the same time as loading the voting settings */
-  let preMem = null; try{ preMem = JSON.parse(localStorage.getItem("ghg-simple-reg-v1")); }catch(e){}
-  const prePh = preMem && preMem.phone ? String(preMem.phone).replace(/\D/g, "").slice(-4) : "";
-  let preCheck = preMem && preMem.staffId ? apiPost("apiVoteCheck", [{staffId:preMem.staffId, phone4:prePh, deviceId:devId()}]).catch(() => null) : null;
-  window.__preVote = (sid, ph) => { const p = preCheck; preCheck = null; return p && preMem && sid === preMem.staffId && ph === prePh ? p : null; };
-  call("apiVoteConfig").then(c => { cfg = c; step1(); }).catch(e => { clear(); app.append(el("div", {class:"card center"}, el("p", {class:"msg", text:errText(e)}))); });
-  function closedCard(t, sub){ clear(); app.append(el("div", {class:"card center vote-card"}, royalPair("vote-crowns"), el("h2", {text:t}), bdTag(), el("p", {class:"muted", text:sub}))); }
-  function step1(){
-    if (!cfg.open) return closedCard("Best Dressed voting", "Voting isn’t open right now. Please check back when the emcee announces it.");
-    if (!cfg.allStaff && !cfg.nominees.length) return closedCard("Best Dressed voting", "The nominees haven’t been announced yet. Please check back soon.");
-    /* no "already voted" from this phone's memory: the server decides after the staff ID (so a test vote before a reset doesn't block the real vote) */
-    onStep1 = true;
-    if (cfg.check === "OPEN"){
-      clear(); app.append(el("div", {class:"card center"}, el("p", {class:"muted", text:"Loading…"})));
-      call("apiVoteCheck", {deviceId:devId()}).then(r => { voter = {staffId:"", phone4:"", name:"", voted:r.voted, candidates:r.candidates, nomineeMode:r.nomineeMode, nominees:r.nominees}; if (r.voted.QUEEN && r.voted.KING) return thanks("", true); step2(); })
-        .catch(err => { clear(); app.append(el("div", {class:"card center"}, el("p", {class:"msg", text:errText(err)}))); });
-      return;
-    }
-    clear();
-    let mem = null; try{ mem = JSON.parse(localStorage.getItem("ghg-simple-reg-v1")); }catch(e){}
-    const gv = false;   /* staff only */
-    /* Staff vote with their staff ID; guests (no staff ID) vote with their phone number */
-    let who = (gv && mem && mem.org === "Guest" && !mem.staffId) ? "guest" : "staff";
-    const sid = el("input", {type:"text", id:"vsid", autocapitalize:"characters", autocomplete:"off", placeholder:"e.g. UOC1234 or MG1234", value:(mem && mem.staffId) || ""});
-    upperAsYouType(sid);
-    const gph = el("input", {type:"tel", id:"vgph", inputmode:"tel", autocomplete:"tel", placeholder:"e.g. 012-345 6789", value:(mem && mem.org === "Guest" && mem.phone) || ""});
-    const ph = el("input", {type:"tel", id:"vph", inputmode:"numeric", maxlength:"4", autocomplete:"off", placeholder:"e.g. 6789", value:(mem && mem.phone ? String(mem.phone).replace(/\D/g, "").slice(-4) : "")});
-    const msg = el("p", {class:"msg", role:"status"});
-    const btn = el("button", {class:"btn primary big", type:"submit", text:"Continue"});
-    const phLabel = el("label", {class:"f", for:"vph", text:"Last 4 digits of your registered phone number"});
-    const askPh = cfg.check === "FULL" || cfg.check === "AUTO";
-    const staffBits = [el("label", {class:"f", for:"vsid", text:"Staff ID"}), sid, askPh ? phLabel : null, askPh ? ph : null].filter(Boolean);
-    if (cfg.check === "AUTO"){ phLabel.hidden = true; ph.hidden = true; }
-    const guestBits = [el("label", {class:"f", for:"vgph", text:"Phone Number"}), gph];
-    const seg = gv ? el("div", {class:"who-seg", role:"radiogroup", "aria-label":"Who is voting"},
-      el("button", {type:"button", role:"radio", text:"Staff"}), el("button", {type:"button", role:"radio", text:"Guest"})) : null;
-    function setWho(w){ who = w; if (seg) seg.querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-checked", String(i === (w === "guest" ? 1 : 0))));
-      staffBits.forEach(n => n.hidden = w === "guest"); guestBits.forEach(n => n.hidden = w !== "guest"); msg.textContent = ""; }
-    if (seg) seg.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => { setWho(i ? "guest" : "staff"); (i ? gph : sid).focus(); }));
-    const f = el("form", {novalidate:true}, seg, staffBits, gv ? guestBits : null, msg, btn);
-    setWho(who);
-    /* the phone used to register: go straight to the list */
-    if (mem && mem.staffId && (cfg.check !== "FULL" || ph.value.length === 4)) setTimeout(() => { if (f.isConnected && !btn.disabled) f.requestSubmit ? f.requestSubmit() : btn.click(); }, 50);
-    f.addEventListener("submit", async e => { e.preventDefault(); msg.textContent = "";
-      const idv = who === "guest" ? gph.value.trim() : sid.value.trim();
-      if (!idv){ msg.textContent = who === "guest" ? "Please enter your phone number." : "Please enter your staff ID."; (who === "guest" ? gph : sid).focus(); return; }
-      if (who === "guest" && idv.replace(/\D/g, "").length < 9){ msg.textContent = "Please check your phone number."; gph.focus(); return; }
-      btn.disabled = true; btn.textContent = "Checking…";
-      try{ const r = (await (window.__preVote && window.__preVote(idv, ph.value))) || await call("apiVoteCheck", {staffId:idv, phone4:ph.value, deviceId:devId()}); voter = {staffId:idv, phone4:ph.value, name:r.name, voted:r.voted, candidates:r.candidates, nomineeMode:r.nomineeMode, nominees:r.nominees};
-        if (r.voted.QUEEN && r.voted.KING) return thanks(r.name, true); step2(); }
-      catch(err){ msg.textContent = errText(err); btn.disabled = false; btn.textContent = "Continue";
-        if (cfg.check === "AUTO" && /last 4 digits/i.test(msg.textContent) && ph.hidden){ phLabel.hidden = false; ph.hidden = false; ph.focus(); } } });
-    app.append(el("div", {class:"card vote-card"}, royalPair("vote-crowns"),
-      el("h2", {class:"center", text:"Vote for King & Queen"}), bdTag(),
-      el("p", {class:"muted small center", text:"One vote per person for each award."}), f));
+  let mem = null; try{ mem = JSON.parse(localStorage.getItem("ghg-simple-reg-v1")); }catch(e){}
+  const myNo = mem && mem.luckyNo ? String(mem.luckyNo) : "";
+  let L = null, timer = null, building = false;
+  const card = (...kids) => el("div", {class:"card center vote-card"}, royalPair("vote-crowns"), ...kids);
+  function thanks(name, already){
+    clearInterval(timer); clear();
+    app.append(card(el("h2", {text: already ? "You’ve already voted" : "Thank you for voting!"}), name ? el("p", {style:"font-weight:700;margin:.2rem 0", text:name}) : null,
+      el("p", {class:"muted", text:"The King and Queen of the Night will be announced on stage. Stay tuned!"})));
   }
-  /* the list of everyone registered, by department: tap a name for King, then for Queen */
-  function step2Staff(){
-    onStep1 = false; clear();
-    const people = voter.candidates || [], byId = {}; people.forEach(p => byId[p.id] = p);
-    const open = CAT_ORDER.filter(c => !voter.voted[c]);
-    const pick = {}; let cur = open[0];
+  function load(){
+    return call("apiVoteList", {luckyNo:myNo}).then(r => { L = r; render(); })
+      .catch(e => { if (!L){ clear(); app.append(card(el("p", {class:"msg", text:errText(e)}), el("button", {class:"btn primary", type:"button", text:"Try again", onclick:load}))); } });
+  }
+  function render(){
+    if (!L.open){
+      building = false; clear(); app.append(card(el("h2", {text:"Vote for King & Queen"}), bdTag(), el("p", {class:"muted", text:"Voting isn’t open yet. This page opens by itself when the emcee starts the voting."})));
+      clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(); }, 6000); return;
+    }
+    clearInterval(timer);
+    if (L.me && L.me.voted.KING && L.me.voted.QUEEN) return thanks(L.me.name, true);
+    if (building) return; building = true; clear();
+    const lists = {KING:L.kings || [], QUEEN:L.queens || []}, byId = {};
+    CAT_ORDER.forEach(c => lists[c].forEach(x => byId[x.id] = x));
+    const pick = {}; let cur = "KING";
     const tabs = el("div", {class:"vt-tabs", role:"tablist", "aria-label":"Awards"});
-    const search = el("input", {type:"text", inputmode:"search", enterkeyhint:"search", class:"vt-search", placeholder:"🔍 Search name, staff ID or department", "aria-label":"Search staff", autocomplete:"off"});
+    const search = el("input", {type:"text", inputmode:"search", enterkeyhint:"search", class:"vt-search", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", "aria-label":"Search staff"});
     const list = el("div", {class:"vt-list", role:"radiogroup"});
     const sum = el("p", {class:"vt-sum", "aria-live":"polite"});
     const msg = el("p", {class:"msg", role:"status"});
-    const submit = el("button", {class:"btn primary big", type:"button", text:"Submit my vote", disabled:true});
+    const noIn = el("input", {type:"tel", inputmode:"numeric", class:"vt-no", placeholder:"Your lucky draw number", "aria-label":"Your lucky draw number", maxlength:"5"});
+    const noBox = myNo ? null : el("div", {class:"vt-nobox"}, el("label", {class:"f", text:"Your lucky draw number"}), noIn);
+    const send = el("button", {class:"btn primary big", type:"button", text:"Send my vote", disabled:true});
+    const label = c => (L.labels && L.labels[c]) || (c === "KING" ? "King of the Night" : "Queen of the Night");
     function paintTabs(){
       tabs.innerHTML = "";
-      CAT_ORDER.forEach(c => { const done = voter.voted[c], p = byId[pick[c]];
-        tabs.append(el("button", {type:"button", role:"tab", class:"vt-tab " + c.toLowerCase() + (p ? " picked" : ""), "aria-selected":String(c === cur), disabled:!!done,
-            onclick:() => { cur = c; paintTabs(); paintList(); }},
-          royalIcon(c, "sm"), el("span", {class:"vt-tab-t"}, el("b", {text:cfg.labels[c]}), el("small", {text: done ? "✓ Already voted" : p ? "✓ " + p.name : "Tap a name below"})))); });
+      CAT_ORDER.forEach(c => { const p = byId[pick[c]];
+        tabs.append(el("button", {type:"button", role:"tab", class:"vt-tab " + c.toLowerCase() + (p ? " picked" : ""), "aria-selected":String(c === cur), onclick:() => { cur = c; search.value = ""; paintTabs(); paintList(); }},
+          royalIcon(c, "sm"), el("span", {class:"vt-tab-t"}, el("b", {text:label(c)}), el("small", {text: p ? "✓ " + p.name : "Tap a name below"})))); });
     }
     function paintList(){
       const q = search.value.trim().toLowerCase(); list.innerHTML = "";
-      const groups = {}; people.forEach(p => { if (q && (p.name + " " + p.dept + " " + (p.staffId || "")).toLowerCase().indexOf(q) < 0) return; (groups[p.dept] = groups[p.dept] || []).push(p); });
-      const depts = Object.keys(groups).sort((a, b) => a.localeCompare(b));
-      if (!depts.length) list.append(el("p", {class:"muted small center", text: people.length ? "No one matches “" + search.value.trim() + "”." : "Nobody has registered yet."}));
-      depts.forEach(d => {
-        const det = el("details", {class:"vt-dept", open: (q || depts.length === 1 || groups[d].some(p => p.id === pick[cur])) ? true : null},
-          el("summary", null, el("span", {text:d}), el("small", {text:String(groups[d].length)})));
-        groups[d].forEach(p => { const on = pick[cur] === p.id, other = CAT_ORDER.find(c => c !== cur && pick[c] === p.id);
-          det.append(el("button", {type:"button", class:"vt-row", role:"radio", "aria-checked":String(on), onclick:() => choose(p)},
-            el("span", {class:"av " + (cur || "king").toLowerCase(), text:initials(p.name)}), el("span", {class:"vt-name"}, p.name, p.staffId ? el("small", {class:"vt-sid", text:p.staffId}) : null),
-            other ? el("small", {class:"vt-also", text:"your " + cfg.labels[other]}) : null,
-            el("span", {class:"nom-tick", "aria-hidden":"true", text:"✓"}))); });
-        list.append(det);
-      });
+      const people = lists[cur].filter(x => !q || (x.name + " " + x.dept + " " + (x.staffId || "")).toLowerCase().indexOf(q) >= 0);
+      if (!people.length){ list.append(el("p", {class:"muted small center", text: lists[cur].length ? "No one matches “" + search.value.trim() + "”." : "Nobody has registered yet."})); return; }
+      const frag = document.createDocumentFragment();
+      people.slice(0, 400).forEach(x => { const on = pick[cur] === x.id;
+        frag.append(el("button", {type:"button", class:"vt-row", role:"radio", "aria-checked":String(on), onclick:() => choose(x)},
+          el("span", {class:"av " + cur.toLowerCase(), text:initials(x.name)}),
+          el("span", {class:"vt-name"}, x.name, el("small", {class:"vt-sid", text:[x.staffId, x.dept].filter(Boolean).join(" · ")})),
+          el("span", {class:"nom-tick", "aria-hidden":"true", text:"✓"}))); });
+      list.append(frag);
+      if (people.length > 400) list.append(el("p", {class:"muted small center", text:"Type a name to find more people."}));
     }
     function paintSum(){
       sum.innerHTML = "";
-      open.forEach(c => sum.append(el("span", null, cfg.labels[c] + ": ", el("b", {text: byId[pick[c]] ? byId[pick[c]].name : "—"}))));
-      const full = open.every(c => pick[c]);   /* one King AND one Queen before sending */
-      submit.disabled = !full;
-      submit.textContent = full ? "Send my vote" : "Choose " + open.filter(c => !pick[c]).map(c => "a " + (c === "KING" ? "King" : "Queen")).join(" and ");
+      CAT_ORDER.forEach(c => sum.append(el("span", null, (c === "KING" ? "King: " : "Queen: "), el("b", {text: byId[pick[c]] ? byId[pick[c]].name : "—"}))));
+      const full = CAT_ORDER.every(c => pick[c]);
+      send.disabled = !full;
+      send.textContent = full ? "Send my vote" : "Choose " + CAT_ORDER.filter(c => !pick[c]).map(c => "a " + (c === "KING" ? "King" : "Queen")).join(" and ");
     }
-    function choose(p){
-      if (!cur) return;
-      if (pick[cur] === p.id) delete pick[cur]; else pick[cur] = p.id;
+    function choose(x){
+      pick[cur] = pick[cur] === x.id ? "" : x.id; if (!pick[cur]) delete pick[cur];
       paintTabs(); paintList(); paintSum();
-      const next = open.find(c => c !== cur && !pick[c]);
-      if (pick[cur] && next) setTimeout(() => { cur = next; search.value = ""; paintTabs(); paintList(); tabs.scrollIntoView({behavior:"smooth", block:"start"}); }, 450);
+      const next = CAT_ORDER.find(c => !pick[c]);
+      if (pick[cur] && next && next !== cur) setTimeout(() => { cur = next; search.value = ""; paintTabs(); paintList(); tabs.scrollIntoView({behavior:"smooth", block:"start"}); }, 350);
+      else if (CAT_ORDER.every(c => pick[c])) setTimeout(() => send.scrollIntoView({behavior:"smooth", block:"center"}), 150);
     }
-    search.addEventListener("input", paintList);
-    submit.addEventListener("click", async () => {
-      if (!Object.keys(pick).length) return;
-      submit.disabled = true; submit.textContent = "Sending your vote…"; msg.textContent = "";
+    let sTimer = null; search.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(paintList, 100); });
+    send.addEventListener("click", async () => {
+      const no = myNo || noIn.value.replace(/\D/g, "");
+      if (!no){ msg.textContent = "Please enter your lucky draw number."; noIn.focus(); return; }
+      send.disabled = true; send.textContent = "Sending your vote…"; msg.textContent = "";
       try{
-        const r = await call("apiVote", {staffId:voter.staffId, phone4:voter.phone4, queen:pick.QUEEN || "", king:pick.KING || "", deviceId:devId()});
-        const done = votedLocal(); done.name = r.name; CAT_ORDER.forEach(c => { if (r.result[c] || voter.voted[c]) done[c] = true; }); try{ localStorage.setItem(vkey, JSON.stringify(done)); }catch(e){}
-        thanks(r.name);
-      }catch(err){ msg.textContent = errText(err); submit.disabled = false; paintSum(); }
+        const r = await call("apiVote", {luckyNo:no, king:pick.KING, queen:pick.QUEEN, deviceId:devId()});
+        try{ localStorage.setItem(vkey, JSON.stringify({name:r.name, KING:true, QUEEN:true})); }catch(e){}
+        thanks(r.name, CAT_ORDER.every(c => r.result && r.result[c] === "already"));
+      }catch(err){ msg.textContent = errText(err); paintSum(); }
     });
     paintTabs(); paintList(); paintSum();
     app.append(el("div", {class:"card vote-card"},
-      voter.name ? el("p", {class:"muted small center", style:"margin:0", text:"Voting as"}) : el("h2", {class:"center", text:"Vote for King & Queen"}),
-      voter.name ? el("p", {class:"center", style:"margin:.1rem 0 .5rem;font-weight:800;font-size:1.1rem", text:voter.name}) : bdTag(),
-      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text:"Choose one person for each award: tap the award, then tap a name."}),
-      tabs, search, list, el("div", {class:"vt-bar"}, sum, msg, submit)));
+      el("h2", {class:"center", text:"Vote for King & Queen"}),
+      L.me ? el("p", {class:"muted small center", style:"margin:.1rem 0 .5rem", text:"Voting as " + L.me.name + " · Lucky No. " + L.me.luckyNo}) : null,
+      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text:"Choose one King and one Queen, then send. One vote per person."}),
+      tabs, search, list, el("div", {class:"vt-bar"}, sum, noBox, msg, send)));
   }
-  function step2(){
-    if (voter.nomineeMode) return step2Noms();
-    if (voter.candidates) return step2Staff();
-    onStep1 = false; clear();
-    const pick = {};
-    const submit = el("button", {class:"btn primary big", type:"button", text:"Submit my vote", disabled:true});
-    const msg = el("p", {class:"msg", role:"status"});
-    const sections = CAT_ORDER.map(cat => {
-      const list = cfg.nominees.filter(n => n.cat === cat);
-      const head = el("h3", {class:"vote-cat"}, royalIcon(cat, "sm"), el("span", {text:cfg.labels[cat]}));
-      if (voter.voted[cat]) return el("section", {class:"vote-sec"}, head, el("p", {class:"vote-done", text:"✓ You’ve already voted for this award."}));
-      if (!list.length) return el("section", {class:"vote-sec"}, head, el("p", {class:"muted small", text:"No nominees yet."}));
-      const grid = el("div", {class:"nom-grid", role:"radiogroup", "aria-label":cfg.labels[cat]});
-      list.forEach(n => {
-        const b = el("button", {class:"nom", type:"button", role:"radio", "aria-checked":"false"},
-          el("span", {class:"av " + cat.toLowerCase(), text:initials(n.name)}),
-          el("span", {class:"nom-txt"}, el("b", {text:n.name}), n.dept ? el("small", {text:n.dept}) : null),
-          el("span", {class:"nom-tick", "aria-hidden":"true", text:"✓"}));
-        b.addEventListener("click", () => { pick[cat] = n.id; grid.querySelectorAll(".nom").forEach(x => x.setAttribute("aria-checked", x === b)); submit.disabled = !Object.keys(pick).length; });
-        grid.append(b);
-      });
-      return el("section", {class:"vote-sec"}, head, grid);
-    });
-    submit.addEventListener("click", async () => {
-      if (!Object.keys(pick).length) return;
-      submit.disabled = true; submit.textContent = "Sending your vote…"; msg.textContent = "";
-      try{
-        const dev = devId();
-        const r = await call("apiVote", {staffId:voter.staffId, phone4:voter.phone4, queen:pick.QUEEN || "", king:pick.KING || "", deviceId:dev});
-        const done = votedLocal(); done.name = r.name; CAT_ORDER.forEach(c => { if (r.result[c] || voter.voted[c]) done[c] = true; }); try{ localStorage.setItem(vkey, JSON.stringify(done)); }catch(e){}
-        thanks(r.name);
-      }catch(err){ msg.textContent = errText(err); submit.disabled = false; submit.textContent = "Submit my vote"; }
-    });
-    app.append(el("div", {class:"card vote-card"},
-      voter.name ? el("p", {class:"muted small center", style:"margin:0", text:"Voting as"}) : el("h2", {class:"center", text:"Vote for King & Queen"}),
-      voter.name ? el("p", {class:"center", style:"margin:.1rem 0 .6rem;font-weight:800;font-size:1.1rem", text:voter.name}) : bdTag(),
-      sections, msg, submit));
-  }
-  function step2Noms(){
-    onStep1 = false; clear(); document.body.classList.add("wide");   /* room for more nominee cards on tablets / laptops */
-    const all = voter.nominees || [];
-    const open = CAT_ORDER.filter(c => !voter.voted[c]);
-    const pick = {}; let cur = open[0] || CAT_ORDER[0];
-    const tabs = el("div", {class:"vt-tabs", role:"tablist", "aria-label":"Awards"});
-    const q = el("input", {type:"text", inputmode:"search", class:"vt-search", placeholder:"🔍 Search name or department", autocomplete:"off"});
-    const grid = el("div", {class:"vn-grid"});
-    const msg = el("p", {class:"msg", role:"status"});
-    const sum = el("p", {class:"vt-sum"});
-    const send = el("button", {class:"btn primary big", type:"button", text:"Send my vote", disabled:true});
-    const byId = id => all.find(n => n.id === id);
-    function paintTabs(){
-      tabs.innerHTML = "";
-      CAT_ORDER.forEach(c => { const p = byId(pick[c]);
-        tabs.append(el("button", {type:"button", role:"tab", class:"vt-tab " + c.toLowerCase() + (voter.voted[c] || p ? " picked" : ""), "aria-selected":String(c === cur), disabled: voter.voted[c] || null, onclick:() => { cur = c; q.value = ""; paintTabs(); paintGrid(); }},
-          royalIcon(c, "sm"), el("span", {class:"vt-tab-t"}, el("b", {text:cfg.labels[c]}), el("small", {text: voter.voted[c] ? "✓ Already voted" : p ? "✓ " + p.name : "Tap your pick"})))); });
-    }
-    function paintSum(){
-      sum.innerHTML = "";
-      open.forEach(c => sum.append(el("span", null, (c === "KING" ? "King: " : "Queen: "), el("b", {text: byId(pick[c]) ? byId(pick[c]).name : "—"}))));
-      const full = open.every(c => pick[c]);
-      send.disabled = !full;
-      send.textContent = full ? "Send my vote" : "Choose " + open.filter(c => !pick[c]).map(c => "a " + (c === "KING" ? "King" : "Queen")).join(" and ");
-    }
-    function paintGrid(){
-      const t = q.value.trim().toLowerCase(); grid.innerHTML = "";
-      const list = all.filter(n => n.cat === cur && (!t || (n.name + " " + (n.dept || "") + " " + (n.org || "") + " " + (n.staffId || "")).toLowerCase().indexOf(t) >= 0));
-      if (!list.length) grid.append(el("p", {class:"muted small center", text: all.some(n => n.cat === cur) ? "No one matches." : "No nominees for this award yet."}));
-      list.forEach(n => { const on = pick[cur] === n.id;
-        grid.append(el("button", {type:"button", class:"vn-card " + cur.toLowerCase() + (on ? " on" : ""), "aria-pressed":String(on), onclick:() => choose(n)},
-          el("div", {class:"vn-pic"}, n.photo ? el("img", {src:n.photo, alt:"", loading:"lazy"}) : el("span", {text:initials(n.name)})),
-          el("b", {class:"vn-name", text:n.name}),
-          el("small", {class:"vn-meta", text:[n.staffId, n.dept].filter(Boolean).join(" · ")}),
-          n.org ? el("small", {class:"vn-org", text:n.org}) : null,
-          el("span", {class:"vn-vote" + (on ? " on" : ""), text: on ? "✓ Chosen" : "👑 Choose"}))); });
-    }
-    function choose(n){
-      if (voter.voted[cur]) return;
-      pick[cur] = pick[cur] === n.id ? "" : n.id; if (!pick[cur]) delete pick[cur];
-      paintTabs(); paintGrid(); paintSum();
-      const next = open.find(c => !pick[c]);
-      if (pick[cur] && next && next !== cur) setTimeout(() => { cur = next; q.value = ""; paintTabs(); paintGrid(); tabs.scrollIntoView({behavior:"smooth", block:"start"}); }, 450);
-      else if (open.every(c => pick[c])) setTimeout(() => send.scrollIntoView({behavior:"smooth", block:"center"}), 200);
-    }
-    send.addEventListener("click", async () => {
-      if (!open.every(c => pick[c])) return;
-      send.disabled = true; send.textContent = "Sending your vote…"; msg.textContent = "";
-      try{
-        const r = await call("apiVote", {staffId:voter.staffId, phone4:voter.phone4, queen:pick.QUEEN || "", king:pick.KING || "", deviceId:devId()});
-        const done = votedLocal(); done.name = r.name; CAT_ORDER.forEach(c => done[c] = true); try{ localStorage.setItem(vkey, JSON.stringify(done)); }catch(e){}
-        thanks(r.name);
-      }catch(err){ msg.textContent = errText(err); paintSum(); }
-    });
-    q.addEventListener("input", paintGrid);
-    paintTabs(); paintGrid(); paintSum();
-    app.append(el("div", {class:"card vote-card"},
-      voter.name ? el("p", {class:"muted small center", style:"margin:0", text:"Voting as"}) : el("h2", {class:"center", text:"Vote for King & Queen"}),
-      voter.name ? el("p", {class:"center", style:"margin:.1rem 0 .5rem;font-weight:800;font-size:1.1rem", text:voter.name}) : bdTag(),
-      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text:"Choose one King and one Queen, then send your vote. You can vote only once."}),
-      tabs, all.length > 6 ? q : null, grid, el("div", {class:"vt-bar"}, sum, msg, send)));
-  }
-  function thanks(name, already){
-    onStep1 = false; clear();
-    app.append(el("div", {class:"card center vote-card"}, royalPair("vote-crowns big"),
-      el("h2", {text: already ? "You’ve already voted" : "Thank you for voting!"}),
-      name ? el("p", {style:"font-weight:700;margin:.2rem 0", text:name}) : null,
-      el("p", {class:"muted", text:"The King and Queen of the Night will be announced on stage. Stay tuned!"})));
-  }
+  load();
 }
-
 
 /* ---------- blinking sparkles for the King & Queen screens ---------- */
 function twinkles(cat, n){
@@ -5711,7 +5674,7 @@ function viewNominate(pin){
     const snap = async () => { const f = await cameraShot(); if (f === undefined){ pick.click(); return; } if (f){ file = f; paint(); } };
     const left = el("div", {class:"nm-form"}), right = el("div", {class:"nm-side"});
     card.append(el("h2", {class:"center", text:"📸 Best Dressed Nominees"}),
-      el("p", {class:"muted small center", text:"Works on a laptop (webcam), phone, iPad or tablet. Choose King or Queen, find the staff member, take a photo, then save."}),
+
       el("div", {class:"nm-wrap"}, left, right));
     left.append(
       el("div", {class:"nm-segs"}, segBtn("KING", "King nominee"), segBtn("QUEEN", "Queen nominee")),
@@ -6945,7 +6908,7 @@ async function qrPoster(kind, size){
   rr(bx, by, box, box, 40 * k); g.fill(); g.shadowBlur = 0; g.lineWidth = 8 * k; g.strokeStyle = "#F2CF73"; g.stroke();
   g.fillStyle = "#1a0b3d"; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) g.fillRect(qx + cc * cell, qy + r * cell, cell, cell);
   center(kind === "vote" ? "SCAN TO VOTE" : "SCAN TO REGISTER", by + box + 88 * k, "800 " + 56 * k + "px " + disp, gold(by + box + 40 * k, by + box + 95 * k), 6 * k);
-  const steps = kind === "vote" ? ["1  Scan the QR code", "2  Pick one King and one Queen", "3  Send your vote"] : ["1  Scan the QR code", "2  Fill in your details and photo", "3  Get your Lucky Number & Table No."];
+  const steps = kind === "vote" ? [] : ["1  Scan the QR code", "2  Fill in your details and photo", "3  Get your Lucky Number & Table No."];
   steps.forEach((t, i) => center(t, by + box + 160 * k + i * 50 * k, "600 " + 32 * k + "px " + disp, "#E9DEFF"));
   center("Friday, 29 January 2027  •  Mövenpick Hotel & Convention Centre KLIA", H - 125 * k, "700 " + 28 * k + "px " + disp, "#FFE08A");
   center(url.replace(/^https?:\/\//, ""), H - 85 * k, "500 " + 22 * k + "px " + disp, "rgba(233,222,255,.75)");
@@ -6982,9 +6945,9 @@ function posterView(o){
     o.tag ? bdTag(o.tag) : el("p", {class:"p2-motto", text:"United by Diversity, Connected by Excellence"}),
     el("div", {class:"p2-qrwrap"}, el("img", {class:"p2-qr", src:qrCanvas(o.url), alt:o.alt})),
     el("p", {class:"p2-cta", text:o.cta}),
-    el("ol", {class:"p2-steps"}, o.steps.map((s, i) => el("li", null, el("b", {text:String(i + 1)}),
+    !o.steps.length ? null : el("ol", {class:"p2-steps"}, o.steps.map((s, i) => el("li", null, el("b", {text:String(i + 1)}),
       Array.isArray(s) ? el("span", {class:"li2"}, s[0], el("small", {text:s[1]})) : el("span", {text:s})))),
-    el("p", {class:"p2-fine", text:o.fine})));
+    o.fine ? el("p", {class:"p2-fine", text:o.fine}) : null));
 }
 function viewPoster(){
   posterView({tone:"gala", badge:"", top:galaPair("poster-crowns"), title:["Staff", "Registration"], tag:"Lucky Draw & Table Seating", url:B.appUrl, alt:"QR code for staff registration",
@@ -6996,7 +6959,7 @@ function viewGuestPoster(){
 }
 function viewVotePoster(){
   posterView({tone:"royal", badge:"Best Dressed", top:royalPair("poster-crowns"), title:["Vote for", "King & Queen"], tag:"Best Dressed of the Evening", url:pageUrl("vote"), alt:"QR code to vote for King and Queen",
-    cta:"Scan to vote", steps:["Scan QR Code", "Enter your Staff ID", "Pick your King & Queen"], fine:"One vote per person for each award."});
+    cta:"Scan to vote", steps:[], fine:""});
 }
 
 if (B.view === "dashboard") viewDashboard();
@@ -7014,7 +6977,7 @@ else if (B.view === "lsa") staffGate("Long Service Award", "Enter the staff PIN 
 else viewForm();
 /* page bar: staff pages always; public pages only when opened from the dashboard */
 const STAGE_VIEWS = ["draw", "awards", "lsa", "stage"];
-if (["draw", "awards", "lsa", "stage", "kiosk", "nominate", "poster", "vote-poster", "guest-poster"].indexOf(B.view) >= 0 || (IN_VIEWER && B.view !== "dashboard")) pageBar({stage: STAGE_VIEWS.indexOf(B.view) >= 0});
+if (["draw", "awards", "lsa", "stage", "kiosk", "nominate", "poster", "vote-poster", "guest-poster"].indexOf(B.view) >= 0 || (IN_VIEWER && ["dashboard", "form", "vote", "guest"].indexOf(B.view) < 0)) pageBar({stage: STAGE_VIEWS.indexOf(B.view) >= 0});
 };
 </script>
 <script>

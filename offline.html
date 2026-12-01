@@ -1197,6 +1197,49 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .nm-acts{display:flex;gap:.3rem;margin-top:.2rem}
 .vt-row .av.ph{padding:0;overflow:hidden;width:58px!important;height:72px!important;border-radius:12px!important;flex:none;border:2px solid #F2CF73}
 .vt-row .av.ph img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+/* menu: brighter, icon chips, registration switch */
+.sb-sec{color:#FFE08A!important;font-size:.5rem!important;letter-spacing:.18em!important;background:linear-gradient(90deg,rgba(242,207,115,.12),rgba(255,156,203,.12));text-shadow:0 0 8px rgba(242,207,115,.45)}
+.sb-item{color:#FFFFFF!important;font-weight:700}
+.sb-i{display:grid!important;place-items:center;width:28px;height:28px;border-radius:9px;font-size:.92rem!important;background:linear-gradient(145deg,rgba(181,123,255,.45),rgba(255,61,154,.32));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.3)}
+.sb-kids .sb-i{width:24px;height:24px;font-size:.8rem!important;background:linear-gradient(145deg,rgba(45,212,191,.35),rgba(127,178,255,.3))}
+.sb-reg{background:linear-gradient(180deg,rgba(46,204,113,.35),rgba(46,204,113,.15))!important;color:#D8FFE8!important}
+.sb-reg.off{background:linear-gradient(180deg,rgba(255,77,109,.4),rgba(255,77,109,.15))!important;color:#FFE0E6!important}
+.sb-reg .sb-i{background:rgba(0,0,0,.25)!important}
+.sb-item.t-danger{color:#FFB3C6!important}
+.sb-item.t-danger .sb-i{background:linear-gradient(145deg,rgba(255,77,109,.55),rgba(255,61,154,.3))}
+/* nominee manual entry */
+.nm-add{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem;border-radius:12px;border:1px dashed rgba(242,207,115,.5);background:rgba(242,207,115,.05);margin-bottom:.4rem}
+.nm-new{width:84px!important;flex:none}
+.nm-new img{width:100%;height:100%;object-fit:cover}
+.nm-fields{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem;align-items:center}
+.nm-fields input,.nm-fields select{padding:.42rem .6rem;font-size:.8rem;min-height:0;border-radius:9px}
+.ld-label.ld-ready{color:#4ADE80!important;text-shadow:0 0 12px rgba(74,222,128,.55)}
+.ld-bottom .ld-name{font-size:clamp(1rem,1.9vw,1.9rem)!important;line-height:1.15!important;overflow-wrap:anywhere}
+.ld-bottom .ld-meta{font-size:clamp(.7rem,.95vw,.95rem)!important}
+.ld-hint{display:none!important}
+/* CONGRATULATIONS: no ring, photo and details balanced in the middle */
+.cele .cele-ring{display:none!important}
+.cele-win{width:min(1300px,92vw);margin-left:auto!important;margin-right:auto!important;justify-content:center!important}
+.cele.has-photo .cele-info{flex:0 1 auto;max-width:46vw}
+/* Best Dress screens */
+.aw-stopm{position:fixed;right:12px;bottom:12px;z-index:31;display:inline-flex;align-items:center;gap:.3rem;padding:.28rem .65rem;border-radius:999px;border:1px solid rgba(242,207,115,.45);background:rgba(20,10,48,.75);color:#FFE08A;font:inherit;font-size:.66rem;font-weight:800;cursor:pointer;opacity:.55}
+.aw-stopm:hover{opacity:1}
+.aw-next{right:7.4rem!important;bottom:12px!important}
+.aw-card.has-noms .aw-orb{display:none!important}
+.aw-noms{display:none}
+.aw-card.has-noms .aw-noms{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2vw;width:100%;margin-top:1vh}
+.aw-nom{width:min(30%,15vw);display:flex;flex-direction:column;align-items:center;text-align:center;animation:rsIn .9s cubic-bezier(.2,1.3,.4,1) both}
+.aw-nom-pic{width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:3px solid #F2CF73;background:radial-gradient(circle at 50% 35%,#3a2380,#140a33);display:grid;place-items:center;box-shadow:0 0 26px rgba(242,207,115,.35)}
+.aw-nom-pic img{width:100%;height:100%;object-fit:cover}
+.aw-nom-pic span{font-family:var(--display);font-size:clamp(1.6rem,4vh,3rem);color:#F2CF73}
+.aw-nom b{margin-top:.6vh;font-size:clamp(.85rem,1.4vw,1.4rem);color:#FFF3C4;line-height:1.15}
+.aw-nom small{font-size:clamp(.62rem,.9vw,.9rem);color:#E9DEFF}
+.aw-card.has-noms .aw-noms{flex-wrap:nowrap!important;align-items:flex-start}
+.aw-nom{flex:1 1 0;min-width:0;max-width:15vw}
+.aw-nom-pic{max-height:34vh}
+.sb-sec{letter-spacing:.06em!important;font-size:.46rem!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.nm-add{align-items:center}
+.nm-new{width:64px!important}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -2580,7 +2623,7 @@ function apiRegisterRow_(form) {
   if (!name) throw new Error('Please enter your name.');
   if (!sid) throw new Error('Please enter your staff ID.');
   const gender = gender_(form.gender);   /* Male / Female: puts them in the King or the Queen list */
-  if (!gender) throw new Error('Please choose Male or Female.');
+  /* gender is no longer asked: Best Dress nominees are chosen by the committee */
   if (!phone && guest && !desk) throw new Error('Please enter your phone number. You’ll also use it to vote for King & Queen.');
   const email = guest ? '' : String(form.email || '').trim().toLowerCase();
   if (!guest && email){ const em = emailCheck_(email, s); if (em) throw new Error(em); }   /* email is no longer asked */
@@ -3104,7 +3147,7 @@ function thumbs_() {
 /** Who can be voted for in one award: the nominees picked at the counter, or (if there are none) everyone registered. */
 /** Who staff vote for: every registered staff member (default), or only the counter nominees when Settings "Vote from" = Nominees. */
 /* Best Dress: once the committee adds nominees (with photos), staff vote only for them; "ALL STAFF ONLY" keeps the whole staff list */
-function nomMode_() { return !/ALL STAFF ONLY/i.test(String(settings_()['Vote from'] || '')) && nominees_().length > 0; }
+function nomMode_() { return !/ALL STAFF ONLY/i.test(String(settings_()['Vote from'] || '')); }   /* staff vote only for the nominees the committee added */
 /** Staff: who staff vote for. mode = 'NOMINEES' or 'ALL STAFF ONLY'. */
 function apiSetVoteFrom(pin, mode) { apiCheckPin(pin); setSetting_('Vote from', /ALL/i.test(String(mode)) ? 'ALL STAFF ONLY' : 'NOMINEES'); SpreadsheetApp.flush(); return { voteFrom: nomMode_() ? 'NOMINEES' : 'ALL STAFF', nominees: nominees_().length }; }
 function pool_(cat, exceptSid) {
@@ -3112,7 +3155,7 @@ function pool_(cat, exceptSid) {
   const noms = nominees_();
   const reg = {}; rows_(ss_().getSheetByName(SHEET)).forEach(x => { if (idKey_(x[C.SID])) reg[idKey_(x[C.SID])] = x; });
   return noms.filter(n => n.cat === cat).map(n => { const r = reg[idKey_(n.staffId)];
-    return { id: n.id, cat: n.cat, name: r ? String(r[C.NAME]).trim() : n.name, dept: (r ? String(r[C.DEPT] || '') : n.dept) || '', org: (r ? String(r[C.ORG] || '') : n.org) || '', sid: idKey_(n.staffId) }; });
+    return { id: n.id, cat: n.cat, name: n.name || (r ? String(r[C.NAME]).trim() : ''), dept: n.dept || (r ? String(r[C.DEPT] || '') : '') || '', org: (r ? String(r[C.ORG] || '') : n.org) || '', sid: idKey_(n.staffId) }; });
 }
 /** Everyone registered (with a staff ID) can be voted for, listed by department. */
 /* a person's vote key: their staff ID, or (rows typed into the sheet without one) their lucky number */
@@ -3387,7 +3430,7 @@ function apiNominees(pin) {
   const th = thumbs_(), reg = {};
   rows_(ss_().getSheetByName(SHEET)).forEach(x => { if (idKey_(x[C.SID])) reg[idKey_(x[C.SID])] = x; });
   return nominees_().map(n => { const r = reg[idKey_(n.staffId)];
-    return { id: n.id, cat: n.cat, name: r ? String(r[C.NAME]).trim() : n.name, staffId: n.staffId, dept: r ? String(r[C.DEPT] || '') : n.dept, org: r ? String(r[C.ORG] || '') : n.org, photo: th[n.id] || '' }; });
+    return { id: n.id, cat: n.cat, name: n.name || (r ? String(r[C.NAME]).trim() : ''), staffId: n.staffId, dept: n.dept || (r ? String(r[C.DEPT] || '') : ''), org: r ? String(r[C.ORG] || '') : n.org, photo: th[n.id] || '' }; });
 }
 /** Counter staff: add (or update) a nominee from the registrations, with the photo taken at the counter. */
 function apiAddNominee(pin, o) {
@@ -3395,8 +3438,8 @@ function apiAddNominee(pin, o) {
   const cat = String(o.cat || '').toUpperCase(); if (CATS.indexOf(cat) < 0) throw new Error('Choose King or Queen.');
   const sid = idKey_(o.staffId);
   const r = sid ? rows_(ss_().getSheetByName(SHEET)).find(x => idKey_(x[C.SID]) === sid && String(x[C.NAME]).trim()) : null;
-  if (sid && !r) throw new Error('That staff ID hasn’t registered yet. Register them first.');
-  const name = r ? String(r[C.NAME]).trim() : clean_(o.name); if (!name) throw new Error('Choose the staff member.');
+  if (sid && !r && !o.manual) throw new Error('That staff ID hasn’t registered yet. Register them first.');
+  const name = clean_(o.name) && o.manual ? clean_(o.name) : r ? String(r[C.NAME]).trim() : clean_(o.name); if (!name) throw new Error('Type the nominee’s name.');
   const id = sid ? cid_(sid) : Utilities.getUuid().slice(0, 8);
   const lock = lockOrFail_();
   try {
@@ -3404,7 +3447,7 @@ function apiAddNominee(pin, o) {
     if (typeof ns.getLastColumn === 'function' && ns.getLastColumn() < N_HEAD.length) ns.getRange(1, N_HEAD.length).setValue('Organisation').setFontWeight('bold');
     const all = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues() : [];
     const i = all.findIndex(x => String(x[0]).trim() === id && String(x[1]).trim().toUpperCase() === cat);
-    const row = [id, cat, name, sid, r ? String(r[C.DEPT] || '') : clean_(o.dept), r ? String(r[C.ORG] || '') : clean_(o.org)];
+    const row = [id, cat, name, sid, (o.manual && clean_(o.dept)) || (r ? String(r[C.DEPT] || '') : clean_(o.dept)), r ? String(r[C.ORG] || '') : (clean_(o.org) || (typeof orgFromSid_ === 'function' ? orgFromSid_(sid) : ''))];
     if (i >= 0) ns.getRange(i + 2, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
     else ns.getRange(ns.getLastRow() + 1, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
     SpreadsheetApp.flush(); NOM_CACHE = null;
@@ -3719,7 +3762,6 @@ function viewForm(){
     el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, pickBtn), phMsg)), takeIn, pickIn];
   const form = el("form", {novalidate:true, class:"rg-form"},
     el("label", {class:"f", for:"name", text:"Name"}), name,
-    el("label", {class:"f", for:"gender", text:"Gender"}), gSeg,
     el("label", {class:"f", for:"sid", text:"Staff ID"}), sid,
     B.askEmail ? el("label", {class:"f", for:"email", text:"Staff email"}) : null, B.askEmail ? email : null,
     el("label", {class:"f", for:"dept", text:"Department"}), dept, other,
@@ -3733,13 +3775,14 @@ function viewForm(){
     if (!/^(UOC|MG|SMR)[A-Z0-9-]*\d/.test(sv)){ msg.textContent = "Staff ID starts with UOC (University of Cyberjaya or Cyberjaya College Central), MG (Cyberjaya Education Group) or SMR (SMR HR Group)."; sid.focus(); return; }
     const ev = email.value.trim().toLowerCase();
     if (B.askEmail && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }
-    const gender = gSeg.value;
-    if (!gender){ msg.textContent = "Please choose Male or Female."; gSeg.focus(); return; }
+    const gender = "";
     if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
     if (photoNeeded && !photo){ msg.textContent = "Please add your photo: take a selfie or choose a photo."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = "";
     try{
-      const r = await call("apiRegister", {name:n, staffId:sv, email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : "", photo, thumb});
+      const r = await call("apiRegister", {name:n, staffId:sv, email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
+      /* the lucky number shows at once; the photo uploads in the background */
+      if (photo && r && r.staffId){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
       if (thumb) r.thumb = thumb;
       remember(r);
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
@@ -4030,8 +4073,12 @@ function viewDashboard(){
             return el("tr", null, el("td", {text:d}), el("td", {text:String(counts[d] || 0)}), el("td", {class:"muted small", text: need ? need + " table" + (need > 1 ? "s" : "") : "–"}), el("td", null, i)); }));
           const suggest = el("button", {class:"btn", type:"button", text:"✨ Suggest tables from registrations", onclick:() => {
             let n = 1; const nextFree = () => { while (vipSet.indexOf(n) >= 0) n++; return n++; };
-            allDepts.slice().sort((a, b) => (counts[b] || 0) - (counts[a] || 0)).forEach(d => { const need = Math.ceil((counts[d] || 0) / (r.seats || 10));
-              const ts = []; for (let k = 0; k < need; k++) ts.push(nextFree()); inputs[d].value = ts.join(", "); });
+            const seats = r.seats || 10, open = [];   /* shared tables with free seats: {n, free} */
+            allDepts.slice().sort((a, b) => (counts[b] || 0) - (counts[a] || 0)).forEach(d => { const c = counts[d] || 0; if (!c){ inputs[d].value = ""; return; }
+              const ts = []; for (let k = 0; k < Math.floor(c / seats); k++) ts.push(nextFree());
+              const rest = c % seats;
+              if (rest){ let t = open.find(x => x.free >= rest); if (!t){ t = {n:nextFree(), free:seats}; open.push(t); } t.free -= rest; ts.push(t.n); }
+              inputs[d].value = ts.join(", "); });
             dirty = true; toast("Suggested. Check the numbers, then press “Save department tables”."); }});
           const saveD = el("button", {class:"btn primary", type:"button", text:"Save department tables", onclick:() => { dirty = false;
             const o = {}; allDepts.forEach(d => { if (inputs[d].value.trim()) o[d] = inputs[d].value; });
@@ -4043,7 +4090,8 @@ function viewDashboard(){
           const deptBox = el("div", {class:"dt-box", id:"deptTables"});
           setBox.insertBefore(deptBox, setBox.firstChild);
           deptBox.append(H3("🏷 Department → Table Numbers"),
-            note("Give each department its own tables (e.g. 5, 6). Leave empty to seat that department automatically. After saving, press “Re-seat everyone by department” so everyone gets the right table. You can also change one person’s table in the Seating Plan."),
+            note("Two small departments can share one table: give both the same table number (e.g. Finance: 7 and Library: 7). ✨ Suggest puts small departments together automatically.")
+            ,note("Give each department its own tables (e.g. 5, 6). Leave empty to seat that department automatically. After saving, press “Re-seat everyone by department” so everyone gets the right table. You can also change one person’s table in the Seating Plan."),
             el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["Department", "Registered", "Needs", "Tables"].map(h => el("th", {text:h})))), listBody)),
             el("div", {class:"row"}, suggest, saveD, saveSeat, clearD));
         }
@@ -4255,8 +4303,23 @@ function viewDashboard(){
       try{ const r = await call("apiSetVoteFrom", PIN.get(), v === "ALL" ? "ALL STAFF ONLY" : "NOMINEES"); voteFrom = v; toast(v === "ALL" ? "Staff vote for anyone registered." : r.nominees ? "Staff vote only for the nominees." : "Staff will vote for the nominees once you add them."); paintNoms(true); }
       catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } }});
     nomBody.append(el("div", {class:"nm-top"},
-      el("span", {class:"nm-mode"}, "Staff vote for: ", modeBtn("Nominees", "NOM"), modeBtn("All staff", "ALL")),
-      el("a", {class:"btn primary mini", href:pageUrl("nominate"), target:"_blank", rel:"noopener", text:"📸 Add nominee"})));
+      el("span", {class:"nm-mode", text:"Staff vote only for these nominees (top 3 King, top 3 Queen)."}),
+      el("a", {class:"btn mini", href:pageUrl("nominate"), target:"_blank", rel:"noopener", text:"📷 Camera page"})));
+    /* add a nominee: photo, name, staff ID, department */
+    let nPh = "", nTh = "";
+    const nCat = el("select", {"aria-label":"Award"}, el("option", {value:"KING", text:"King"}), el("option", {value:"QUEEN", text:"Queen"}));
+    const nName = el("input", {type:"text", placeholder:"Name"}), nSid = el("input", {type:"text", placeholder:"Staff ID", autocapitalize:"characters"}), nDept = el("input", {type:"text", placeholder:"Department", list:"nm-depts"});
+    const nDl = el("datalist", {id:"nm-depts"}, (B.departments || []).map(d => el("option", {value:d})));
+    nSid.addEventListener("change", () => { const v = nSid.value.trim().toUpperCase(); nSid.value = v; const r = rows.find(x => String(x.staffId || "").toUpperCase() === v); if (r){ if (!nName.value.trim()) nName.value = r.name; if (!nDept.value.trim()) nDept.value = r.dept || ""; } });
+    const nImg = el("img", {alt:"", hidden:true}), nPick = el("input", {type:"file", accept:"image/*", hidden:true});
+    const nBox = el("button", {type:"button", class:"nm-pic nm-new", title:"Photo", onclick:() => nPick.click()}, nImg, el("span", {text:"📷"}));
+    nPick.addEventListener("change", async () => { const f = nPick.files && nPick.files[0]; if (!f) return; try{ nPh = await regPhotoFile(f); nTh = await thumbFromFile(f); nImg.src = nPh; nImg.hidden = false; nBox.querySelector("span").hidden = true; }catch(e){ toast(errText(e)); } });
+    const nSave = el("button", {type:"button", class:"btn primary mini", text:"➕ Add nominee", onclick:async () => {
+      if (!nName.value.trim()){ toast("Type the nominee’s name."); nName.focus(); return; }
+      nSave.disabled = true;
+      try{ await call("apiAddNominee", PIN.get(), {cat:nCat.value, name:nName.value.trim(), staffId:nSid.value.trim(), dept:nDept.value.trim(), photo:nPh, thumb:nTh, manual:true}); toast("✓ Nominee added."); nomList = null; paintNoms(true); }
+      catch(e){ toast(errText(e)); nSave.disabled = false; } }});
+    nomBody.append(el("div", {class:"nm-add"}, nBox, nPick, el("div", {class:"nm-fields"}, nCat, nName, nSid, nDept, nDl, nSave)));
     CAT_ORDER.forEach(cat => {
       const list = nomList.filter(n => n.cat === cat);
       const grid = el("div", {class:"nm-grid"});
@@ -4335,7 +4398,7 @@ function viewDashboard(){
         : el("p", {class:"muted", text:"Nobody at this table yet."})),
       moveBox(g),
       el("div", {class:"row"},
-        el("button", {class:"btn primary", type:"button", text:"⬇ Download this table", onclick:() => saveCsv("Gala-table-" + (g.table || "none") + "-" + stamp() + ".csv", seatCsv([g]))}),
+        null,
         el("button", {class:"btn", type:"button", text:"Close", onclick:() => seatDlg.close()})));
     if (!seatDlg.open) seatDlg.showModal();
   }
@@ -4439,11 +4502,20 @@ function viewDashboard(){
     const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { act(); if (innerWidth < 900) setSide(false); }},
       el("span", {class:"sb-i", "aria-hidden":"true", text:icon}), el("span", {class:"sb-t", text:text}));
     if (tone) it.classList.add("t-" + tone); return it; };
+  /* registration open / closed, right in the menu */
+  let regOpen = B.open !== false;
+  const regSw = el("button", {class:"sb-item sb-reg", type:"button", title:"Open or close registration", onclick:async () => {
+    const next = !regOpen; if (!next && !confirm("Close registration? Staff who scan the QR will see “Registration is closed”.")) return;
+    paintReg(next); try{ await call("apiSaveRegSettings", PIN.get(), {open:next}); toast(next ? "🔓 Registration is OPEN." : "🔒 Registration is CLOSED."); }catch(e){ paintReg(!next); toast(errText(e)); } }});
+  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("span", {class:"sb-i", "aria-hidden":"true", text: on ? "🟢" : "🔴"}), el("span", {class:"sb-t", text: on ? "Registration OPEN" : "Registration CLOSED"})); }
+  paintReg(regOpen);
+  call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
   const side = el("aside", {class:"sb", "aria-label":"Menu"},
     el("button", {class:"sb-head", type:"button", "aria-expanded":"true", onclick:() => setSide(!document.body.classList.contains("sb-open"))}, el("span", {"aria-hidden":"true", text:"☰"}), el("b", {text:"MENU"})),
     el("nav", {class:"sb-list"},
       sideItem("🏠", "Dashboard", () => window.scrollTo({top:0, behavior:"smooth"})),
       el("p", {class:"sb-sec", text:"Registration"}),
+      regSw,
       sideItem("📝", "Staff Register", ""),
       sideItem("🔳", "Staff QR", "poster"),
       sideItem("🧾", "Reg. Desk", "kiosk"),
@@ -4466,8 +4538,8 @@ function viewDashboard(){
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("🗳", "Voting", () => openSet("vote")),
       sideItem("🏅", "Long Service", () => openSet("lsa")),
-      sideItem("♻", "Reset All Data", () => openSet("clear")),
-      sideItem("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); })));
+      sideItem("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("♻", "Reset All Data", () => openSet("clear"), "danger")));
   side.querySelector(".sb-item").classList.add("on");
   const sideBack = el("div", {class:"sb-back", onclick:() => setSide(false)});
   function setSide(on){ document.body.classList.toggle("sb-open", on); side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
@@ -4591,7 +4663,7 @@ function viewDashboard(){
       const d = cached || await call("apiDashboard", PIN.get());
       if (cached) setTimeout(load, 50);   /* shown at once from the last copy; fresh data right after */
       const sig = JSON.stringify(d);
-      if (sig === lastSig){ lastAt.textContent = "Live · updates every 4 seconds · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
+      if (sig === lastSig){ lastAt.textContent = "Live · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
       lastSig = sig;   /* nothing new → no redraw, so clicks never stutter */
       rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; paintSeats(); paintRsvp();
       const total = rows.length;
@@ -4628,12 +4700,12 @@ function viewDashboard(){
       const latest = rows.slice().reverse().slice(0, 12);
       if (!latest.length) feed.append(el("li", {class:"muted", text:"Nobody yet."}));
       latest.forEach(r => feed.append(el("li", null, el("span", {class:"n", text:String(r.luckyNo)}), el("span", null, el("b", {text:r.name}), el("div", {class:"sub", text:[r.staffId, r.dept, r.table ? "Table " + r.table : ""].filter(Boolean).join(" · ")})), el("span", {class:"sub", text:r.time}))));
-      lastAt.textContent = "Live · updates every 4 seconds · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
+      lastAt.textContent = "Live · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
       live.classList.remove("off");
     }catch(e){ live.classList.add("off"); if (/PIN/i.test(errText(e))){ PIN.del(); viewDashboard(); } }
   }
   let loading = false; const tick = () => { if (loading || document.documentElement.classList.contains("pv-open") || document.hidden) return; loading = true; Promise.resolve(load()).finally(() => loading = false); };
-  load(); setInterval(tick, 4000);
+  load(); setInterval(tick, 2000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   /* warm up: settings and Long Service data load quietly in the background, so they open at once when clicked */
   setTimeout(() => { const pn = PIN.get(); prefetch().catch(() => {}); call("apiLsaState", pn).catch(() => {});
@@ -4664,7 +4736,7 @@ function staffGate(title, sub, next){
    Tiers:  1 normal · 2 big prize · 3 grand prize                                                     */
 const Sound = (function(){
   let ctx = null, master, musicBus, musicGain, fxGain, noiseBuf, timer = null, nextT = 0, s16 = 0;
-  let song = null, mode = "wait", tier = 1, pendingStart = null, duckF = 1;
+  let song = null, mode = "intro", tier = 1, pendingStart = null, duckF = 1;   /* silent until a page asks for music */
   const get = (k, d) => { try{ const v = localStorage.getItem("ghg-" + k); return v === null ? d : v; }catch(e){ return d; } };
   const put = (k, v) => { try{ localStorage.setItem("ghg-" + k, String(v)); }catch(e){} };
   let musicOn = get("music", "1") === "1", fxOn = get("fx", "1") === "1";
@@ -5332,7 +5404,7 @@ function viewVote(){
     function paintList(){
       const q = search.value.trim().toLowerCase(); list.innerHTML = "";
       const people = lists[cur].filter(x => !q || (x.name + " " + x.dept + " " + (x.staffId || "")).toLowerCase().indexOf(q) >= 0);
-      if (!people.length){ list.append(el("p", {class:"muted small center", text: lists[cur].length ? "No one matches “" + search.value.trim() + "”." : "Nobody has registered yet."})); return; }
+      if (!people.length){ list.append(el("p", {class:"muted small center", text: lists[cur].length ? "No one matches “" + search.value.trim() + "”." : L.nominees ? "The nominees will appear here soon." : "Nobody has registered yet."})); return; }
       const frag = document.createDocumentFragment();
       people.slice(0, 400).forEach(x => { const on = pick[cur] === x.id;
         frag.append(el("button", {type:"button", class:"vt-row", role:"radio", "aria-checked":String(on), onclick:() => choose(x)},
@@ -5432,7 +5504,7 @@ function mp3Default(name){
   if (window.__PREVIEW_MP3) return (_mp3Found[name] = Promise.resolve(window.__PREVIEW_MP3[name] ? name : ""));
   if (!/^https?:/.test(location.protocol) || /script\.google/.test(location.host)) return (_mp3Found[name] = Promise.resolve(""));
   /* GitHub file names are case-sensitive: also try "Winner.mp3", and the names already uploaded (menang, Runaway, Award) */
-  const alias = {"winner.mp3":["menang.mp3"], "runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"]};
+  const alias = {"winner.mp3":["menang.mp3"], "runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"], "spin.mp3":["Spin.mp3", "SPIN.mp3"]};
   const cap = name.charAt(0).toUpperCase() + name.slice(1);
   const tries = [name, cap].concat(alias[name] || []).filter((x, i, a) => a.indexOf(x) === i);
   const head = n => fetch(n, {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? n : "").catch(() => "");
@@ -5865,12 +5937,19 @@ function viewAwards(pin){
   const autoAw = {runway:"", awards:""};
   mp3Default("runway.mp3").then(v => autoAw.runway = v); mp3Default("awards.mp3").then(v => autoAw.awards = v);
   mp3Default("finalists.mp3").then(v => autoAw.finalists = v); mp3Default("reveal.mp3").then(v => autoAw.reveal = v);
-  mp3Default("kingqueen.mp3").then(v => { autoAw.bg = v; if (bgOn && !A.bgMusic && v) waitMusic(); });
-  /* waiting-screen music: the MP3 from Settings (or kingqueen.mp3 on GitHub), otherwise the built-in music */
-  let bgOn = false;
-  function waitMusic(){   /* the voting / waiting screen stays quiet */
-    bgOn = true; try{ MUSIC.stop(800); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){}
+  mp3Default("kingqueen.mp3").then(v => { autoAw.bg = v; if (bgOn) stageMusic(); });
+  /* music per screen: voting QR (while staff vote) → kingqueen.mp3 · nominees on stage → finalists / Runaway.mp3 ·
+     Queen and King pages: their own call-up and award music · 🔇 small button bottom-right stops it */
+  let bgOn = false, stageTrack = "", musicHush = false;
+  function stageMusic(){
+    if (!A || showing || revealing) return;
+    const fin = !only && revealed.KING && revealed.QUEEN;
+    const want = musicHush ? "" : only === "QR" ? (A.open ? (A.bgMusic || autoAw.bg || "") : "") : (!only && !fin) ? (A.finalMusic || autoAw.finalists || autoAw.runway || "") : "";
+    if (want === stageTrack) return; stageTrack = want;
+    try{ MUSIC.stop(want ? 300 : 800); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){}
+    if (want) setTimeout(() => { if (stageTrack === want) MUSIC.play(want, only === "QR" ? "Voting music" : "Nominees music", 75, true); }, 350);
   }
+  function waitMusic(){ bgOn = true; stageTrack = ""; stageMusic(); }
   /* finalist photos (added after voting closes) */
   let photos = {};
   const loadPhotos = () => call("apiAwardPhotos", pin).then(m => { photos = m || {}; photosAt = Date.now(); render(); }).catch(() => {});
@@ -5935,11 +6014,11 @@ function viewAwards(pin){
     slow:() => { if (awStop) return; awSoft = !awSoft; awDuck(awSoft ? .22 : 1); awKeys.paint(awStop, awSoft); }});
   const awBody = el("section", {class:"aw-body"}, cards.KING.box, cards.QUEEN.box);
   const nextBtn = el("button", {class:"ld-btn gold aw-next", type:"button", onclick:() => nextStage()});
-  function setStage(c){ only = c || ""; render(); }
+  function setStage(c){ only = c || ""; musicHush = false; render(); stageMusic(); }
   /* N / Next: both awards → King page → Queen page → both */
-  function nextStage(){ if (locked) return; setStage(only === "QR" ? "" : only === "" ? "KING" : only === "KING" ? "QUEEN" : ""); }
+  function nextStage(){ if (locked) return; setStage(only === "QR" ? "" : only === "" ? "QUEEN" : only === "QUEEN" ? "KING" : ""); }
   /* ‹ Back goes one step back: Queen → King → nominees → voting QR, then out */
-  window.__stageBack = () => { if (locked || only === "QR") return false; setStage(only === "QUEEN" ? "KING" : only === "KING" ? "" : "QR"); return true; };
+  window.__stageBack = () => { if (locked || only === "QR") return false; setStage(only === "KING" ? "QUEEN" : only === "QUEEN" ? "" : "QR"); return true; };
   /* finale: shown on the "both awards" page once both winners are revealed */
   const finale = el("div", {class:"aw-finale", "aria-hidden":"true"});
   const congrats = el("div", {class:"aw-congrats"}, el("p", {class:"aw-congrats-kick", text:"Congratulations to our"}), el("h2", {class:"aw-congrats-title", text:"King & Queen of the Night"}));
@@ -5961,7 +6040,9 @@ function viewAwards(pin){
     el("div", {class:"awq-row"}, qrLeft, el("div", {class:"awq-qrwrap"}, qrBig), el("p", {class:"awq-side awq-right", text:"Scan to Vote"})),
     el("p", {class:"awq-cta", text:"Scan to vote"}), qrStatus);
   const awRoot = el("div", {class:"ld aw"}, finale, head, congrats, qrStage, awBody, strip);
-  app.append(awRoot, dock, dlg, awKeys.el, nextBtn);
+  const awStopBtn = el("button", {class:"aw-stopm", type:"button", title:"Stop the music", onclick:() => { musicHush = true; stageTrack = ""; try{ MUSIC.stop(500); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){} }}, "🔇", el("span", {text:"Stop music"}));
+  dock.style.display = "none"; awKeys.el.style.display = "none";
+  app.append(awRoot, dock, dlg, awKeys.el, nextBtn, awStopBtn);
 
   function fullscreen(){ Sound.unlock(); goFull(); }
   function leaders(cat){
@@ -5987,8 +6068,8 @@ function viewAwards(pin){
     const fin = !only && !!revealed.KING && !!revealed.QUEEN;
     awRoot.classList.toggle("final", fin); nextBtn.hidden = locked || (only === "" && revealed.KING && revealed.QUEEN); finaleFx(fin);   /* both-awards page: no next button (N / Space or the + menu still go on) */
     CAT_ORDER.forEach(cat => cards[cat].box.classList.toggle("on", only === cat));
-    nextBtn.textContent = only === "QR" ? "Next ›" : only === "" ? "King ›" : only === "KING" ? "Queen ›" : "Both ›";   /* short, so it sits beside the + button */
-    nextBtn.title = only === "QR" ? "Next: King & Queen" : only === "KING" ? "Next: " + A.labels.QUEEN : "Next: Both awards";
+    nextBtn.textContent = only === "QR" ? "Next ›" : only === "" ? "Queen ›" : only === "QUEEN" ? "King ›" : "Both ›";
+    nextBtn.title = only === "QR" ? "Next: the nominees" : only === "" ? "Next: " + A.labels.QUEEN : only === "QUEEN" ? "Next: " + A.labels.KING : "Next: both winners";
     CAT_ORDER.forEach(cat => {
       const c = cards[cat], L = leaders(cat);
       if (c.label.dataset.t !== A.labels[cat]){ c.label.dataset.t = A.labels[cat]; c.label.textContent = A.labels[cat]; c.label.append(glints(9)); }
@@ -5996,6 +6077,14 @@ function viewAwards(pin){
       const r = revealed[cat];
       if (r){ c.box.classList.add("done"); c.orb.innerHTML = ""; const pic = r.ids && r.ids.length === 1 ? photos[r.ids[0]] : null;
         c.orb.classList.toggle("photo", !!pic); c.orb.append(pic ? el("img", {src:pic, alt:""}) : el("span", {text:initials(r.names[0])})); c.name.textContent = r.names.join(" & "); c.meta.textContent = r.tie ? "It’s a tie! · " + r.votes + " votes each" : [r.staffId, r.dept, r.votes + " votes"].filter(Boolean).join(" · "); c.btn.textContent = "↺ Reveal again"; }
+      if (!c.strip){ c.strip = el("div", {class:"aw-noms"}); c.orb.after(c.strip); }
+      c.strip.innerHTML = "";
+      const showNoms = !only && !r && L.list.length;
+      c.box.classList.toggle("has-noms", !!showNoms);
+      if (showNoms) L.list.slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6).forEach((n, i) => c.strip.append(el("div", {class:"aw-nom", style:"animation-delay:" + (i * .15) + "s"},
+        el("div", {class:"aw-nom-pic"}, photos[n.id] ? el("img", {src:photos[n.id], alt:""}) : el("span", {text:initials(n.name)})),
+        el("b", {text:n.name}), el("small", {text:[n.staffId, n.dept].filter(Boolean).join(" · ")}))));
+      if (r){}
       else { c.box.classList.remove("done"); c.orb.classList.remove("photo"); c.orb.innerHTML = "<span>?</span>"; c.name.textContent = ""; c.meta.textContent = ""; c.btn.textContent = "👑 Reveal the " + (cat === "QUEEN" ? "Queen" : "King"); }
       c.btn.disabled = !L.winners.length;
       c.callBtn.disabled = !L.winners.length; c.callBtn.textContent = callText();
@@ -6009,7 +6098,7 @@ function viewAwards(pin){
     if (!qrImg.src){ const q = qrcode(0, "M"); q.addData(pageUrl("vote")); q.make(); qrImg.src = q.createDataURL(6, 2); }
     if (dlg.open) renderSettings();
   }
-  async function refresh(){ try{ A = await call("apiAwardsState", pin); lastSync = Date.now(); render(); }catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); } }
+  async function refresh(){ try{ A = await call("apiAwardsState", pin); lastSync = Date.now(); render(); stageMusic(); }catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); } }
 
   /* ----- call the nominees to the stage (no votes shown), then reveal from there ----- */
   let showing = false;
@@ -6514,6 +6603,7 @@ function viewDraw(pin){
     if (kind === "none"){ MUSIC.stop(0); Sound.mode("draw", tr); return; }
     /* waiting to draw: quiet (no background song); music only plays once a number is drawn and the winner is called */
     if (kind === "bg"){ MUSIC.stop(600); Sound.mode("draw", tr); return; }
+    if (!revealedJustNow){ MUSIC.stop(0); Sound.mode("draw", tr); return; }   /* opened / refreshed later: stay quiet */
     const wn = S && S.winners.find(x => x.id === id);
     const f = prizeSong(wn && wn.prize) || (S.settings && S.settings.winnerMusic) || autoMusic.winner || (tr >= 2 ? autoMusic.awards : autoMusic.runway);   /* winner MP3 (Winner.mp3 / menang.mp3) */
     MUSIC.stop(0); Sound.mode("draw", tr);
@@ -6854,18 +6944,18 @@ function viewDraw(pin){
       if (!busy){ num.className = "ld-num"; num.textContent = String(p.luckyNo); }
       winCard.append(el("p", {class:"ld-label", text:"Please come forward"}), el("p", {class:"ld-name", text:"No. " + p.luckyNo}),
         el("div", {class:"ld-calls"}, [1,2,3].map(i => el("i", {class: i <= p.calls ? "on" : ""})), el("span", {text:"Called " + p.calls + " of 3"})));
-      btns.append(el("button", {class:"ld-btn gold", type:"button", text:"Prize collected", onclick:() => { Sound.soft(); act(p.id, "collected"); }}));
+      btns.append(el("button", {class:"ld-btn gold", type:"button", text:"Prize collected", onclick:() => { musicOff(); act(p.id, "collected"); }}));
       if (p.calls < 3) btns.append(el("button", {class:"ld-btn", type:"button", text:"Call again (" + (p.calls + 1) + " of 3)", onclick:() => { Sound.chime(); act(p.id, "call"); }}));
       else btns.append(el("button", {class:"ld-btn redraw", type:"button", text:"Not present – redraw", onclick:() => act(p.id, "noshow", true)}));
     } else {
       pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
       line.textContent = cur ? "" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
       if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
-      winCard.append(el("p", {class:"ld-label", text:"Ready"}), el("p", {class:"ld-name", text: cur ? cur.name : "Thank you"}),
+      winCard.append(el("p", {class:"ld-label ld-ready", text:"Ready"}), el("p", {class:"ld-name", text: cur ? cur.name : "Thank you"}),
         el("p", {class:"ld-meta", text: cur ? (showCount(cur) ? cur.remaining + " of " + cur.qty + " still to give away" : "") : "Congratulations to every winner"}));
       const b = el("button", {class:"ld-btn gold", type:"button", text:"Draw winner", onclick:draw});
       b.disabled = busy || !cur || S.poolCount === 0;
-      btns.append(b, el("p", {class:"ld-hint", text:"Press Space to draw"}));
+      btns.append(b);
     }
     chips.innerHTML = "";
     drawnCount.textContent = "Already drawn (" + S.winners.length + ")";
@@ -6912,7 +7002,8 @@ function viewDraw(pin){
     line.textContent = (tr >= 3 ? "🏆 Drawing the GRAND PRIZE…" : "Drawing for " + cur.name + "…"); btns.innerHTML = ""; num.className = "ld-num spinning" + (tr >= 2 ? " hot" : ""); pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner", "grand");
     const src = S.poolSample.length ? S.poolSample : [0];
     const secs = reduce ? 1 : (S.settings.duration || 8), D = secs * 1000, start = performance.now();
-    Sound.roll(secs, tr);
+    let spinMp3 = false;
+    mp3Default("spin.mp3").then(f => { if (f && busy){ spinMp3 = true; MUSIC.play(f, "Spin", 90, true); } });
     const rank = rankOf(cur.name);
     const stopSpin0 = spinFx(tr, secs), stopStage = stageFx(rank, secs);
     const stopSpin = () => { stopSpin0(); stopStage(); };
@@ -6923,12 +7014,12 @@ function viewDraw(pin){
         if (err){ stopSpin(); busy = false; Sound.stop(); handle(err); refresh(); return; }
         const wonW = res.state.winners.find(w => w.status === "Called") || {}, won = wonW.luckyNo;
         winnerPhoto(wonW.staffId);   /* fetched while the digits lock in */
-        lockDigits(String(won), tr, () => { stopSpin(); busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
+        lockDigits(String(won), tr, () => { stopSpin(); try{ MUSIC.stop(250); }catch(e){} busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
           /* let everyone see the number explode first, then the CONGRATULATIONS screen */
           setTimeout(() => celebrate(pending(), tr), rank >= 4 ? 1300 : 900); });
         return;
       }
-      num.textContent = String(src[Math.floor(Math.random() * src.length)]); Sound.tick(tr);
+      num.textContent = String(src[Math.floor(Math.random() * src.length)]);
       setTimeout(step, 40 + 360 * Math.pow(Math.min(t, 1), 2.6));
     })();
   }
@@ -6940,7 +7031,7 @@ function viewDraw(pin){
     const spin = setInterval(() => { num.textContent = finalStr.split("").map((ch, i) => i < locked ? ch : String(Math.floor(Math.random() * 10))).join(""); }, 55);
     (function next(){
       setTimeout(() => {
-        locked++; Sound.lock(locked === finalStr.length, tr);
+        locked++; if (locked === finalStr.length) Sound.lock(true, tr);
         num.classList.remove("lockhit"); void num.offsetWidth; num.classList.add("lockhit");
         if (locked >= finalStr.length){ clearInterval(spin); num.textContent = finalStr; setTimeout(done, tr >= 3 ? 450 : 250); } else next();
       }, gap);

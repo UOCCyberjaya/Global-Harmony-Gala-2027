@@ -7,7 +7,7 @@
 <title>Global Harmony Gala · Offline backup (Lucky Draw · King &amp; Queen)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>/* offline: the QR library may not load; a blank stand-in keeps the pages working */ if (!window.qrcode) window.qrcode = function(){ const blank = "data:image/gif;base64,R0lGODlhAQABAAAAACw="; return {addData(){}, make(){}, getModuleCount(){ return 21; }, isDark(){ return false; }, createDataURL(){ return blank; }, createImgTag(){ return '<img alt="" src="' + blank + '">'; }, createSvgTag(){ return '<svg xmlns="http://www.w3.org/2000/svg"/>'; }}; };</script>
 <style>
@@ -1179,6 +1179,24 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .rs-fgrid{align-content:center!important}
 .aw-next{padding:.35rem .9rem!important;font-size:.72rem!important;min-height:0!important;letter-spacing:.1em!important;opacity:.6!important;right:4.6rem!important;bottom:1rem!important}
 .aw-next:hover{opacity:1!important}
+.cele .cele-rays{display:none!important}
+.cele-glow{position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(60% 50% at 50% 45%,rgba(242,207,115,.22),transparent 70%),radial-gradient(40% 35% at 20% 80%,rgba(255,156,203,.16),transparent 70%),radial-gradient(40% 35% at 80% 20%,rgba(134,214,255,.14),transparent 70%);animation:celeGlow 3s ease-in-out infinite alternate;will-change:opacity}
+@keyframes celeGlow{from{opacity:.55}to{opacity:1}}
+/* Best Dress nominees panel */
+.nm-top{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.nm-mode{display:flex;align-items:center;gap:.35rem;font-size:.8rem;font-weight:700}
+#noms .btn.mini{padding:.3rem .65rem!important;font-size:.72rem!important;min-height:0}
+.nm-h{display:flex;align-items:center;gap:.4rem;margin:.8rem 0 .4rem;font-size:.85rem;color:#FFE08A}
+.nm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
+.nm-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;padding:.6rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(127,178,255,.4)}
+.nm-card.queen{border-color:rgba(255,122,198,.45)}
+.nm-pic{width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:2px solid #F2CF73;background:rgba(10,4,30,.5);display:grid;place-items:center;cursor:pointer;padding:0;color:inherit;font-size:1.6rem}
+.nm-pic img{width:100%;height:100%;object-fit:cover}
+.nm-card b{font-size:.82rem;line-height:1.2}
+.nm-card small{font-size:.66rem;color:var(--muted)}
+.nm-acts{display:flex;gap:.3rem;margin-top:.2rem}
+.vt-row .av.ph{padding:0;overflow:hidden;width:58px!important;height:72px!important;border-radius:12px!important;flex:none;border:2px solid #F2CF73}
+.vt-row .av.ph img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -3010,7 +3028,8 @@ function apiConfig() {
     emailDomains: domList_(s['Staff email domains']), emailBlocked: domList_(s['Blocked email domains']),
     resetAt: String(s['Data reset at'] || ''),
     askEmail: askEmail_(s),
-    allowList: staffList_().size
+    allowList: staffList_().size,
+    voteFrom: /ALL STAFF ONLY/i.test(String(s['Vote from'] || '')) ? 'ALL' : 'NOM'
   };
 }
 /** Ask for email on the form: when Settings "Ask staff email" = YES, or the uploaded RSVP list matches people by email (no staff IDs on it). */
@@ -3084,7 +3103,10 @@ function thumbs_() {
 }
 /** Who can be voted for in one award: the nominees picked at the counter, or (if there are none) everyone registered. */
 /** Who staff vote for: every registered staff member (default), or only the counter nominees when Settings "Vote from" = Nominees. */
-function nomMode_() { return /NOMINEE/i.test(String(settings_()['Vote from'] || '')) && nominees_().length > 0; }
+/* Best Dress: once the committee adds nominees (with photos), staff vote only for them; "ALL STAFF ONLY" keeps the whole staff list */
+function nomMode_() { return !/ALL STAFF ONLY/i.test(String(settings_()['Vote from'] || '')) && nominees_().length > 0; }
+/** Staff: who staff vote for. mode = 'NOMINEES' or 'ALL STAFF ONLY'. */
+function apiSetVoteFrom(pin, mode) { apiCheckPin(pin); setSetting_('Vote from', /ALL/i.test(String(mode)) ? 'ALL STAFF ONLY' : 'NOMINEES'); SpreadsheetApp.flush(); return { voteFrom: nomMode_() ? 'NOMINEES' : 'ALL STAFF', nominees: nominees_().length }; }
 function pool_(cat, exceptSid) {
   if (!nomMode_()) return candidates_(exceptSid);
   const noms = nominees_();
@@ -3131,7 +3153,11 @@ function apiVoteList(form) {
   const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() && pkey_(x));
   const list = regs.map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', staffId: idKey_(x[C.SID]), g: genderOf_(x[C.NAME], x[C.GENDER]) }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const out = { open: true, labels: labels, kings: list.filter(p => p.g !== 'Female'), queens: list.filter(p => p.g !== 'Male') };
+  let out = { open: true, labels: labels, kings: list.filter(p => p.g !== 'Female'), queens: list.filter(p => p.g !== 'Male') };
+  if (nomMode_()) {   /* nominees chosen by the committee, with their photos */
+    const th = thumbs_(), one = cat => pool_(cat, '').slice(0, 40).map(n => ({ id: n.id, name: n.name, dept: n.dept || '', staffId: n.sid || '', photo: th[n.id] || '' }));
+    out = { open: true, labels: labels, nominees: true, kings: one('KING'), queens: one('QUEEN') };
+  }
   const no = parseInt(form && form.luckyNo, 10);
   if (no) { const me = regs.find(x => Number(x[C.NO]) === no);
     if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; } }
@@ -3435,7 +3461,7 @@ function doPost(e) {
     apiConfig: apiConfig, apiRegister: apiRegister, apiMyReg: apiMyReg, apiCheckPin: apiCheckPin, apiDashboard: apiDashboard,
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
-    apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
+    apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
     apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes
   };
   let out;
@@ -3677,7 +3703,7 @@ function viewForm(){
   async function usePhoto(f){
     if (!f) return; phMsg.textContent = "Preparing your photo…";
     try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
-      phMsg.textContent = "✓ Photo added"; takeBtn.querySelector("b").textContent = "Retake"; }
+      phMsg.textContent = "✓ Photo added"; pickBtn.querySelector("b").textContent = "Change photo"; }
     catch(e){ phMsg.textContent = errText(e); }
   }
   takeIn.addEventListener("change", () => usePhoto(takeIn.files && takeIn.files[0]));
@@ -3686,10 +3712,11 @@ function viewForm(){
   const takeBtn = el("button", {class:"btn rp-btn", type:"button", onclick:async () => {
     if (touch){ takeIn.click(); return; }
     const f = await cameraShot(); if (f === undefined) pickIn.click(); else if (f) usePhoto(f); }}, el("span", {"aria-hidden":"true", text:"🤳"}), el("b", {text:"Selfie"}));
-  const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"🖼"}), el("b", {text:"Choose a photo"}));
+  const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"📷"}), el("b", {text:"Add photo"}));
+  phBox.addEventListener("click", () => pickIn.click()); phBox.style.cursor = "pointer";
   const photoNeeded = B.view !== "kiosk";   /* everyone adds a photo; the registration desk may skip it */
   const photoBits = [el("label", {class:"f", text: photoNeeded ? "Photo" : "Photo (optional at the desk)"}),
-    el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
+    el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, pickBtn), phMsg)), takeIn, pickIn];
   const form = el("form", {novalidate:true, class:"rg-form"},
     el("label", {class:"f", for:"name", text:"Name"}), name,
     el("label", {class:"f", for:"gender", text:"Gender"}), gSeg,
@@ -4215,6 +4242,45 @@ function viewDashboard(){
     return el("div", {class:"rs-lockbar" + (locked ? " on" : "")},
       el("span", {class:"rs-lockst", text: !lockInfo ? "Checking…" : locked ? "🔒 LOCKED · only RSVP staff (" + lockInfo.count + ") can register" : "🔓 UNLOCKED · all staff can register"}), btn);
   }
+  /* ===== Best Dress nominees: the committee photographs the best-dressed staff; staff then vote only for them ===== */
+  const nomBody = el("div", {class:"nm-body"});
+  let nomList = null, voteFrom = null;
+  async function paintNoms(force){
+    if (!nomCard.open && !force) return;
+    if (!nomList) nomBody.innerHTML = '<p class="muted small">Loading…</p>';
+    try{ const r = await Promise.all([call("apiNominees", PIN.get()), call("apiConfig").catch(() => null)]); nomList = r[0] || []; if (r[1] && r[1].voteFrom && voteFrom === null) voteFrom = r[1].voteFrom; }catch(e){ nomBody.innerHTML = ""; nomBody.append(el("p", {class:"msg", text:errText(e)})); return; }
+    nomBody.innerHTML = "";
+    const useNoms = voteFrom !== "ALL";
+    const modeBtn = (t, v) => el("button", {type:"button", class:"btn mini" + ((v === "ALL") === !useNoms ? " primary" : ""), text:t, onclick:async () => {
+      try{ const r = await call("apiSetVoteFrom", PIN.get(), v === "ALL" ? "ALL STAFF ONLY" : "NOMINEES"); voteFrom = v; toast(v === "ALL" ? "Staff vote for anyone registered." : r.nominees ? "Staff vote only for the nominees." : "Staff will vote for the nominees once you add them."); paintNoms(true); }
+      catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } }});
+    nomBody.append(el("div", {class:"nm-top"},
+      el("span", {class:"nm-mode"}, "Staff vote for: ", modeBtn("Nominees", "NOM"), modeBtn("All staff", "ALL")),
+      el("a", {class:"btn primary mini", href:pageUrl("nominate"), target:"_blank", rel:"noopener", text:"📸 Add nominee"})));
+    CAT_ORDER.forEach(cat => {
+      const list = nomList.filter(n => n.cat === cat);
+      const grid = el("div", {class:"nm-grid"});
+      list.forEach(n => {
+        const inp = el("input", {type:"file", accept:"image/*", hidden:true});
+        inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; if (!f) return; toast("Uploading photo…");
+          try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f); await call("apiSaveAwardPhoto", PIN.get(), n.id, n.name, ph, th); toast("✓ Photo saved."); nomList = null; paintNoms(true); }catch(e){ toast(errText(e)); } });
+        grid.append(el("div", {class:"nm-card " + cat.toLowerCase()},
+          el("button", {type:"button", class:"nm-pic", title:"Upload photo", onclick:() => inp.click()}, n.photo ? el("img", {src:n.photo, alt:""}) : el("span", {text:"📷"})),
+          el("b", {text:n.name}), el("small", {text:[n.staffId, n.dept].filter(Boolean).join(" · ")}),
+          el("div", {class:"nm-acts"},
+            el("button", {type:"button", class:"btn mini", text: n.photo ? "Change photo" : "Upload photo", onclick:() => inp.click()}),
+            el("button", {type:"button", class:"btn mini", text:"✕", title:"Remove nominee", onclick:async () => { if (!confirm("Remove " + n.name + " from the " + (cat === "KING" ? "King" : "Queen") + " nominees?")) return;
+              try{ await call("apiRemoveNominee", PIN.get(), n.id, cat); nomList = null; paintNoms(true); }catch(e){ toast(errText(e)); } }})),
+          inp));
+      });
+      if (!list.length) grid.append(el("p", {class:"muted small", text:"No nominees yet. Tap 📸 Add nominee."}));
+      nomBody.append(el("h3", {class:"nm-h"}, royalIcon(cat, "sm"), el("span", {text:(cat === "KING" ? "King" : "Queen") + " nominees · " + list.length})), grid);
+    });
+    nomBody.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"Nominees and photos show on the Best Dress screens and on the staff voting page. Photos saved here replace the registration photo."}));
+  }
+  const nomCard = el("details", {class:"card db-settings", id:"noms"},
+    el("summary", null, el("span", {text:"📸 Best Dress Nominees"}), el("small", {class:"muted", text:"photos of the best-dressed staff · staff vote for them"})), nomBody);
+  nomCard.addEventListener("toggle", () => paintNoms());
   const rsvpCard = el("details", {class:"card db-settings", id:"rsvp"},
     el("summary", null, el("span", {text:"📋 RSVP Check"}), el("small", {class:"muted", text:"Jotform RSVP list · lock / unlock registration"})), rsvpBody);
   rsvpCard.addEventListener("toggle", paintRsvp);
@@ -4392,7 +4458,7 @@ function viewDashboard(){
         sideItem("📺", "Voting Screen", "awards")]),
       sideItem("🏅", "Long Service", "lsa"),
       el("p", {class:"sb-sec", text:"Voting"}),
-      sideItem("📸", "Add Nominees", "nominate"),
+      sideItem("📸", "Nominees", () => { nomCard.open = true; paintNoms(true); nomCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
       sideItem("🗳", "Voting Page", "vote"),
       el("p", {class:"sb-sec", text:"Settings"}),
       sideItem("⚙", "Registration", () => openSet("reg")),
@@ -4491,13 +4557,14 @@ function viewDashboard(){
     el("div", {class:"card db-vote"}, el("div", {class:"db-head"}, el("h2", {class:"vote-cat"}, royalPair("sm"), el("span", {text:"Best Dressed Results"})), el("button", {class:"btn vc-ref", type:"button", text:"↻", title:"Refresh", onclick:() => { load(); loadDraw(); toast("Updated."); }})), voteBox),
     el("h2", {class:"db-sec", text:"Staff Tools"}),
     tools,
+    nomCard,
     rsvpCard,
     seatCard,
     setCard,
     dlCard,
     danger);
   /* RSVP, Seating, Settings and Downloads open from the menu only */
-  [rsvpCard, seatCard, setCard, dlCard].forEach(c => c.classList.add("db-pop"));
+  [nomCard, rsvpCard, seatCard, setCard, dlCard].forEach(c => c.classList.add("db-pop"));
   function bump(node){ node.classList.remove("db-bump"); void node.offsetWidth; node.classList.add("db-bump"); }
   async function loadVotes(){
     try{
@@ -4524,7 +4591,7 @@ function viewDashboard(){
       const d = cached || await call("apiDashboard", PIN.get());
       if (cached) setTimeout(load, 50);   /* shown at once from the last copy; fresh data right after */
       const sig = JSON.stringify(d);
-      if (sig === lastSig){ lastAt.textContent = "Updates every 10 seconds · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
+      if (sig === lastSig){ lastAt.textContent = "Live · updates every 4 seconds · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
       lastSig = sig;   /* nothing new → no redraw, so clicks never stutter */
       rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; paintSeats(); paintRsvp();
       const total = rows.length;
@@ -4561,11 +4628,13 @@ function viewDashboard(){
       const latest = rows.slice().reverse().slice(0, 12);
       if (!latest.length) feed.append(el("li", {class:"muted", text:"Nobody yet."}));
       latest.forEach(r => feed.append(el("li", null, el("span", {class:"n", text:String(r.luckyNo)}), el("span", null, el("b", {text:r.name}), el("div", {class:"sub", text:[r.staffId, r.dept, r.table ? "Table " + r.table : ""].filter(Boolean).join(" · ")})), el("span", {class:"sub", text:r.time}))));
-      lastAt.textContent = "Updates every 10 seconds · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
+      lastAt.textContent = "Live · updates every 4 seconds · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
       live.classList.remove("off");
     }catch(e){ live.classList.add("off"); if (/PIN/i.test(errText(e))){ PIN.del(); viewDashboard(); } }
   }
-  load(); setInterval(() => { if (!document.documentElement.classList.contains("pv-open") && !document.hidden) load(); }, 10000);
+  let loading = false; const tick = () => { if (loading || document.documentElement.classList.contains("pv-open") || document.hidden) return; loading = true; Promise.resolve(load()).finally(() => loading = false); };
+  load(); setInterval(tick, 4000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   /* warm up: settings and Long Service data load quietly in the background, so they open at once when clicked */
   setTimeout(() => { const pn = PIN.get(); prefetch().catch(() => {}); call("apiLsaState", pn).catch(() => {});
     setTimeout(() => { call("apiDrawState", pn).catch(() => {}); call("apiAwardsState", pn).catch(() => {}); }, 1200);
@@ -5267,7 +5336,7 @@ function viewVote(){
       const frag = document.createDocumentFragment();
       people.slice(0, 400).forEach(x => { const on = pick[cur] === x.id;
         frag.append(el("button", {type:"button", class:"vt-row", role:"radio", "aria-checked":String(on), onclick:() => choose(x)},
-          el("span", {class:"av " + cur.toLowerCase(), text:initials(x.name)}),
+          x.photo ? el("span", {class:"av ph " + cur.toLowerCase()}, el("img", {src:x.photo, alt:""})) : el("span", {class:"av " + cur.toLowerCase(), text:initials(x.name)}),
           el("span", {class:"vt-name"}, x.name, el("small", {class:"vt-sid", text:[x.staffId, x.dept].filter(Boolean).join(" · ")})),
           el("span", {class:"nom-tick", "aria-hidden":"true", text:"✓"}))); });
       list.append(frag);
@@ -5302,8 +5371,8 @@ function viewVote(){
     app.append(el("div", {class:"card vote-card"},
       el("h2", {class:"center", text:"Vote for King & Queen"}),
       L.me ? el("p", {class:"muted small center", style:"margin:.1rem 0 .5rem", text:"Voting as " + L.me.name + " · Lucky No. " + L.me.luckyNo}) : null,
-      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text:"Choose one King and one Queen, then send. One vote per person."}),
-      tabs, search, list, el("div", {class:"vt-bar"}, sum, noBox, msg, send)));
+      el("p", {class:"muted small center", style:"margin:0 0 .6rem", text: L.nominees ? "Choose one King and one Queen from the nominees, then send. One vote per person." : "Choose one King and one Queen, then send. One vote per person."}),
+      tabs, (L.nominees && lists.KING.length + lists.QUEEN.length <= 16) ? null : search, list, el("div", {class:"vt-bar"}, sum, noBox, msg, send)));
   }
   load();
 }
@@ -6237,7 +6306,7 @@ function viewAwards(pin){
   const kickMusic = () => { if (bgOn) return; Sound.unlock(); waitMusic(); };
   document.addEventListener("pointerdown", kickMusic, {once:true}); document.addEventListener("keydown", kickMusic, {once:true});
   { const c = peek("apiAwardsState", pin), cp = peek("apiAwardPhotos", pin); if (cp) photos = cp; if (c){ A = c; render(); } }   /* instant first screen */
-  refresh(); loadPhotos(); setInterval(() => { if (!revealing && !showing && !dlg.open && !document.hidden) refresh(); }, 10000); setInterval(() => { if (!revealing && !showing && !dlg.open) loadPhotos(); }, 30000);
+  refresh(); loadPhotos(); setInterval(() => { if (!revealing && !showing && !dlg.open && !document.hidden) refresh(); }, 5000); setInterval(() => { if (!revealing && !showing && !dlg.open) loadPhotos(); }, 30000);
   call("apiDashboard", pin).then(d => { guests = d.rows.map(r => ({name:r.name, staffId:r.staffId, dept:r.dept})); }).catch(() => {});
 }
 
@@ -6595,7 +6664,7 @@ function viewDraw(pin){
             el("p", {class:"cele-name", text:w.name}),
             el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
             el("p", {class:"cele-prize", text:"🎁 " + w.prize})))),
-      el("div", {class:"cele-rays", "aria-hidden":"true"}), el("div", {class:"cele-stars", "aria-hidden":"true"}),
+      el("div", {class:"cele-stars", "aria-hidden":"true"}), el("div", {class:"cele-glow", "aria-hidden":"true"}),
       el("div", {class:"cele-actions"},
         el("button", {class:"intro-skip", type:"button", text:"Continue ›", onclick:close})));
     document.addEventListener("keydown", key, true);

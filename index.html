@@ -2019,7 +2019,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "75";
+const APP_BUILD = "76";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3905,7 +3905,12 @@ function mp3Default(name){
   if (_mp3Found[name]) return _mp3Found[name];
   if (window.__PREVIEW_MP3) return (_mp3Found[name] = Promise.resolve(window.__PREVIEW_MP3[name] ? name : ""));
   if (!/^https?:/.test(location.protocol) || /script\.google/.test(location.host)) return (_mp3Found[name] = Promise.resolve(""));
-  return (_mp3Found[name] = fetch(name, {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? name : "").catch(() => ""));
+  /* GitHub file names are case-sensitive: also try "Winner.mp3", and the names already uploaded (menang, Runaway, Award) */
+  const alias = {"winner.mp3":["menang.mp3"], "runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"]};
+  const cap = name.charAt(0).toUpperCase() + name.slice(1);
+  const tries = [name, cap].concat(alias[name] || []).filter((x, i, a) => a.indexOf(x) === i);
+  const head = n => fetch(n, {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? n : "").catch(() => "");
+  return (_mp3Found[name] = tries.reduce((pr, n) => pr.then(got => got || head(n)), Promise.resolve("")));
 }
 
 /* ---------- music controls for stage moments: S = stop / play, L = slow (softer), F = full screen ---------- */
@@ -4984,7 +4989,7 @@ function viewDraw(pin){
     /* waiting to draw: quiet (no background song); music only plays once a number is drawn and the winner is called */
     if (kind === "bg"){ MUSIC.stop(600); Sound.mode("draw", tr); return; }
     const wn = S && S.winners.find(x => x.id === id);
-    const f = prizeSong(wn && wn.prize) || (S.settings && S.settings.winnerMusic) || (tr >= 2 ? autoMusic.awards : autoMusic.runway) || autoMusic.winner;
+    const f = prizeSong(wn && wn.prize) || (S.settings && S.settings.winnerMusic) || autoMusic.winner || (tr >= 2 ? autoMusic.awards : autoMusic.runway);   /* winner MP3 (Winner.mp3 / menang.mp3) */
     MUSIC.stop(0); Sound.mode("draw", tr);
     walkTimer = setTimeout(() => {
       if (curTrack !== k) return;

@@ -1177,6 +1177,8 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .rs-btns{position:static!important;display:contents!important}
 .rs-fhead{font-size:clamp(.8rem,1.4vw,1.3rem)!important;white-space:nowrap}
 .rs-fgrid{align-content:center!important}
+.aw-next{padding:.35rem .9rem!important;font-size:.72rem!important;min-height:0!important;letter-spacing:.1em!important;opacity:.6!important;right:4.6rem!important;bottom:1rem!important}
+.aw-next:hover{opacity:1!important}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -2017,7 +2019,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "73";
+const APP_BUILD = "75";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2080,7 +2082,7 @@ function openPage(url, auto){
   /* ← Back: one page back; from the first page, back to this screen */
   window.__pvBack = () => { PV.trail.pop(); if (PV.trail.length) show(PV.trail[PV.trail.length - 1]); else close(); };
   window.__pvHome = close;
-  window.__pvNav = u => { PV.trail.push(u); show(u); };
+  window.__pvNav = u => { if (PV.trail[PV.trail.length - 1] !== u) PV.trail.push(u); show(u); };   /* the same page twice in a row counts once */
   pvQuiet(0); ov.classList.remove("pv-off"); document.documentElement.classList.add("pv-open");
   window.__pvNav(url);
 }
@@ -2100,6 +2102,7 @@ if (!window.__bKey){ window.__bKey = true;
   document.addEventListener("keydown", e => {
     if (e.key !== "b" && e.key !== "B") return;
     const tag = (e.target.tagName || "").toLowerCase(); if (["input","textarea","select"].includes(tag) || document.querySelector("dialog[open]")) return;
+    try{ if (window.__stageBack && window.__stageBack()){ e.preventDefault(); return; } }catch(_){}
     let fn = null; try{ fn = IN_VIEWER ? window.top.__pvBack : window.__pvBack; }catch(_){}
     if (fn){ e.preventDefault(); e.stopPropagation(); fn(); }
   }, true);
@@ -2934,7 +2937,6 @@ function viewDashboard(){
       el("p", {class:"sb-sec", text:"Voting"}),
       sideItem("📸", "Add Nominees", "nominate"),
       sideItem("🗳", "Voting Page", "vote"),
-      sideItem("🔳", "Voting QR", "vote-poster"),
       el("p", {class:"sb-sec", text:"Settings"}),
       sideItem("⚙", "Registration", () => openSet("reg")),
       sideItem("🍽", "Tables", () => openSet("tables")),
@@ -3326,6 +3328,8 @@ const Sound = (function(){
   function songFor(){ return mode === "wait" ? (tier >= 3 ? "wait_epic" : "wait") : mode === "win" ? (tier >= 3 ? "win_epic" : "win") : mode === "runway" ? "runway" : null; }
   function apply(delay){
     if (!ctx) return;
+    /* a page waiting hidden inside the dashboard viewer never plays music */
+    try{ if (window.frameElement && !window.frameElement.classList.contains("on")){ clearTimeout(pendingStart); stopSong(.2); song = null; return; } }catch(e){}
     const want = songFor();
     if (!want){ stopSong(.35); song = null; return; }
     if (want === song && timer) return;
@@ -3866,6 +3870,7 @@ function goHome(){
   location.href = pageUrl("dashboard");
 }
 function goBack(){
+  try{ if (window.__stageBack && window.__stageBack()) return; }catch(e){}   /* a page with steps goes one step back first */
   try{ if (IN_VIEWER && window.top.__pvBack){ window.top.__pvBack(); return; } }catch(e){}
   let same = false; try{ same = !!document.referrer && new URL(document.referrer).origin === location.origin; }catch(e){}
   if (same && history.length > 1) history.back(); else goHome();
@@ -4402,6 +4407,8 @@ function viewAwards(pin){
   function setStage(c){ only = c || ""; render(); }
   /* N / Next: both awards → King page → Queen page → both */
   function nextStage(){ if (locked) return; setStage(only === "QR" ? "" : only === "" ? "KING" : only === "KING" ? "QUEEN" : ""); }
+  /* ‹ Back goes one step back: Queen → King → nominees → voting QR, then out */
+  window.__stageBack = () => { if (locked || only === "QR") return false; setStage(only === "QUEEN" ? "KING" : only === "KING" ? "" : "QR"); return true; };
   /* finale: shown on the "both awards" page once both winners are revealed */
   const finale = el("div", {class:"aw-finale", "aria-hidden":"true"});
   const congrats = el("div", {class:"aw-congrats"}, el("p", {class:"aw-congrats-kick", text:"Congratulations to our"}), el("h2", {class:"aw-congrats-title", text:"King & Queen of the Night"}));
@@ -4447,9 +4454,9 @@ function viewAwards(pin){
     qrLeft.textContent = A.open ? "Voting is OPEN now" : "Voting is closed"; qrLeft.classList.toggle("closed", !A.open);
     qrStatus.innerHTML = ""; qrStatus.append(A.open ? el("span", {class:"aw-live"}, el("i"), "Voting is OPEN") : el("span", {class:"aw-closed", text:"Voting is closed"}), el("span", {text:" · " + A.voters + " staff voted"}));
     const fin = !only && !!revealed.KING && !!revealed.QUEEN;
-    awRoot.classList.toggle("final", fin); nextBtn.hidden = only === "" || locked; finaleFx(fin);   /* both-awards page: no next button (N / Space or the + menu still go on) */
+    awRoot.classList.toggle("final", fin); nextBtn.hidden = locked || (only === "" && revealed.KING && revealed.QUEEN); finaleFx(fin);   /* both-awards page: no next button (N / Space or the + menu still go on) */
     CAT_ORDER.forEach(cat => cards[cat].box.classList.toggle("on", only === cat));
-    nextBtn.textContent = only === "QR" ? "Next ›" : only === "KING" ? "Queen ›" : "Both ›";   /* short, so it sits beside the + button */
+    nextBtn.textContent = only === "QR" ? "Next ›" : only === "" ? "King ›" : only === "KING" ? "Queen ›" : "Both ›";   /* short, so it sits beside the + button */
     nextBtn.title = only === "QR" ? "Next: King & Queen" : only === "KING" ? "Next: " + A.labels.QUEEN : "Next: Both awards";
     CAT_ORDER.forEach(cat => {
       const c = cards[cat], L = leaders(cat);
@@ -4712,8 +4719,7 @@ function viewAwards(pin){
       el("h3", {text:"Voting link and poster"}),
       el("p", {class:"small", style:"word-break:break-all", text:link}),
       el("div", {class:"row"},
-        el("button", {class:"btn", type:"button", text:"Copy link", onclick:() => { try{ navigator.clipboard.writeText(link).then(() => toast("Link copied.")); }catch(e){ toast(link); } }}),
-        el("a", {class:"btn", href:pageUrl("vote-poster"), target:"_blank", rel:"noopener", text:"Open voting poster"})));
+        el("button", {class:"btn", type:"button", text:"Copy link", onclick:() => { try{ navigator.clipboard.writeText(link).then(() => toast("Link copied.")); }catch(e){ toast(link); } }})));
   }
   function musicPane(){
     const q = el("input", {type:"text", value:A.labels.QUEEN, "aria-label":"Queen award name"});
@@ -4803,7 +4809,6 @@ function viewDraw(pin){
       el("a", {class:"ld-tool", href:pageUrl("dashboard"), target:"_blank", rel:"noopener", text:"📊 Dashboard", onclick:() => setDock(false)}),
       el("a", {class:"ld-tool", href:pageUrl("awards"), target:"_blank", rel:"noopener", text:"👑 King & Queen", onclick:() => setDock(false)}),
       el("a", {class:"ld-tool", href:pageUrl("vote"), target:"_blank", rel:"noopener", text:"🗳 Vote King & Queen", onclick:() => setDock(false)}),
-      el("a", {class:"ld-tool", href:pageUrl("vote-poster"), target:"_blank", rel:"noopener", text:"▦ QR to vote", onclick:() => setDock(false)}),
       el("p", {class:"ld-keys", text:"Keys: Space draw · C prize collected · S stop / play music · L slow · F full screen"})),
     dockBtn);
   function setDock(open){ dock.classList.toggle("open", open); dockBtn.setAttribute("aria-expanded", open); dockBtn.setAttribute("aria-label", open ? "Hide controls" : "Show controls"); }

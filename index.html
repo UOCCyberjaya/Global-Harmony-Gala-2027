@@ -1026,6 +1026,12 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 .ld-name.pz .pz-item{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.35em;font-family:var(--body,inherit);font-size:.6em;font-weight:700;letter-spacing:.02em;line-height:1.2;-webkit-text-fill-color:#F3E9FF;color:#F3E9FF;opacity:.92}
 .ld-bottom .ld-card:has(.ld-ready){display:flex;flex-direction:column;justify-content:center}
 .ld-ready{margin-bottom:.5vh!important}
+/* Ready box: label, prize name, item and count always fit the box (sizes follow the box height; nothing is cut off) */
+.ld-bottom .ld-card:has(.ld-ready) .ld-label{font-size:clamp(.6rem,1.5vh,.95rem)!important;margin-bottom:.4vh!important}
+.ld-bottom .ld-name.pz{flex-shrink:0;font-size:clamp(.9rem,2.8vh,1.6rem)!important;line-height:1.1!important}
+.ld-bottom .ld-name.pz.long{font-size:clamp(.8rem,2.4vh,1.4rem)!important}
+.ld-name.pz .pz-item{margin-top:.2em}
+.ld-bottom .ld-card:has(.ld-ready) .ld-meta{font-size:clamp(.65rem,1.5vh,.95rem)!important;margin-top:.4vh!important}
 /* winner screen without a photo: the winner's initials in the photo frame */
 .cele-photo.ini{display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2380,#140a33)}
 .cele-photo.ini span{font-family:var(--display);font-weight:800;font-size:clamp(3rem,13vh,8rem);color:#F2CF73;text-shadow:0 0 30px rgba(242,207,115,.5)}
@@ -1570,7 +1576,7 @@ html body .awn .awn-grid.many .awn-av{width:clamp(6.5rem,17vh,9.5rem)!important}
 /* ===== Lucky Draw page: bigger title, bigger "Now drawing", clear prize name, lively "Already drawn" ===== */
 html body .ld:not(.aw) .ld-title{font-size:clamp(1rem,2vw,2.1rem)!important;letter-spacing:.2em!important;white-space:nowrap}
 .ld:not(.aw) .ld-top .ld-label{font-size:clamp(1rem,1.6vw,1.6rem)!important;letter-spacing:.3em;color:#FFE08A;text-shadow:0 0 14px rgba(242,207,115,.6)}
-.ld:not(.aw) .ld-top .ld-select{font-size:clamp(1.05rem,1.6vw,1.7rem)!important;padding:.6rem 2.8rem .6rem 1.2rem!important;width:min(100%,38rem)!important}
+.ld:not(.aw) .ld-top .ld-select{font-size:clamp(1rem,1.45vw,1.55rem)!important;padding:.6rem 2.8rem .6rem 1.2rem!important;width:min(100%,50rem)!important}
 .ld:not(.aw) .ld-name{background:linear-gradient(90deg,#FFF3C4,#FFE08A 35%,#FF9AD0 65%,#FFF3C4);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.6));animation:shimmer 5s linear infinite}
 .ld:not(.aw) .ld-drawn .ld-label{background:linear-gradient(90deg,#FFE08A,#ffffff,#FF9AD0,#FFE08A);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
@@ -2331,7 +2337,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "99";
+const APP_BUILD = "100";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -5926,7 +5932,7 @@ function viewDraw(pin){
     revealedJustNow = false;
     panel.classList.toggle("grand", !!p && tierOf(p.prize) >= 3);
     sel.innerHTML = "";
-    S.prizes.forEach(x => { const o = el("option", {value:x.name, text:x.name + (showCount(x) ? " (" + x.remaining + " of " + x.qty + " left)" : x.remaining <= 0 ? " (drawn)" : "")});   /* counts only for the consolation prize */ if (x.remaining <= 0) o.disabled = true; sel.append(o); });
+    S.prizes.forEach(x => { const o = el("option", {value:x.name, text:x.name + (x.remaining <= 0 ? " (drawn)" : "")});   /* the prize name only; the count shows in the Ready box */ if (x.remaining <= 0) o.disabled = true; sel.append(o); });
     if (p) sel.value = p.prize; else if (cur) sel.value = cur.name;
     sel.disabled = !!p || busy;
     const st = S.settings;

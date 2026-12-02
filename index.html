@@ -2100,6 +2100,14 @@ body.dashmode .bgart{position:fixed}
 .seat-dlg .vip-badge{font-size:.7rem;letter-spacing:.14em;padding:.2rem .6rem;border-radius:999px;background:linear-gradient(90deg,#FFF3C4,#F2CF73);color:#2b1250}
 .seat-dlg ol{padding-left:1.4rem;line-height:1.55}
 .seat-dlg ol small{color:var(--muted)}
+/* lucky draw sessions: the session bar above "Now drawing", and the session line on the opening screen */
+.ld-sess{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center;width:100%;margin:0 0 .5vh}
+.ld-sess[hidden]{display:none}
+.ld-sess button{font:inherit;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(.62rem,.85vw,.9rem);padding:.35rem 1rem;border-radius:999px;border:1px solid rgba(242,207,115,.35);background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.ld-sess button:hover{border-color:#F2CF73;color:#FFE08A}
+.ld-sess button.on{background:linear-gradient(90deg,#FFF3C4,#F2CF73);color:#2b1250;border-color:#F2CF73;box-shadow:0 0 16px -2px rgba(242,207,115,.6)}
+.ld-sess button.done:not(.on){text-decoration:line-through;opacity:.55}
+.ld-start-sess{margin:-.6vh 0 .8vh;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#FFE08A;font-size:clamp(.9rem,1.5vw,1.5rem);text-shadow:0 0 14px rgba(242,207,115,.6)}
 /* seating plan: which department a table is kept for, and the box to set it */
 .seat-for{margin:-.2rem 0 .4rem;font-size:.78rem;font-weight:700;color:#FFE08A;background:rgba(242,207,115,.12);border:1px solid rgba(242,207,115,.35);border-radius:999px;padding:.15rem .6rem;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat-add{display:inline-flex;gap:.4rem;align-items:center;margin-left:auto}
@@ -2348,7 +2356,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "101";
+const APP_BUILD = "102";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2661,6 +2669,13 @@ function viewResult(r, headline, fresh){
   }
 }
 
+/* ===== lucky draw sessions (up to 4 during the night): a prize's session is kept at the front of its name in the
+   Prizes sheet, e.g. "Session 2 · Consolation Prize – …"; the screens show the name without it ===== */
+const SESS_RE = /^\s*(?:session|sesi)\s*([1-9])\s*[·:\-–—]\s*/i;
+const sessionOf = name => { const m = SESS_RE.exec(String(name || "")); return m ? Number(m[1]) : 0; };
+const prizeLabel = name => String(name || "").replace(SESS_RE, "");
+const withSession = (label, s) => (Number(s) > 0 ? "Session " + Number(s) + " · " : "") + prizeLabel(label).trim();
+const SESSION_OPTIONS = [["", "–"], ["1", "Session 1"], ["2", "Session 2"], ["3", "Session 3"], ["4", "Session 4"]];
 /* ---------- dashboard (staff PIN) ---------- */
 function viewDashboard(){
   const saved = PIN.get();
@@ -2810,24 +2825,27 @@ function viewDashboard(){
       if (setTab === "prizes"){
         const D = cache.draw;
         const pmus = (D.settings && D.settings.prizeMusic) || {};
-        const list = D.prizes.map(p => ({name:p.name, qty:p.qty, level:p.level || "", won:p.qty - p.remaining, music:pmus[p.name] || ""}));
+        const list = D.prizes.map(p => ({name:p.name, label:prizeLabel(p.name), session:sessionOf(p.name), qty:p.qty, level:p.level || "", won:p.qty - p.remaining, music:pmus[p.name] || ""}));
+        const finalize = () => list.forEach(p => { p.name = withSession(p.label, p.session); });   /* the session goes back into the saved name */
         const autoHint = (i, n) => { const t = String(n || "").toLowerCase(), g = list.length - 1;
           const k = /grand|utama/.test(t) ? "grand" : /first|1st|pertama/.test(t) ? "first" : /second|2nd|kedua/.test(t) ? "second" : /third|3rd|ketiga/.test(t) ? "third" : i === g ? "grand" : i === g - 1 ? "first" : i === g - 2 ? "second" : i === g - 3 && i > 0 ? "third" : "";
           return k ? "auto: " + k + ".mp3" : "auto: runway.mp3"; };
         const tb = el("tbody");
         const paint = () => { tb.innerHTML = ""; list.forEach((p, i) => {
-          const n = el("input", {type:"text", value:p.name, "aria-label":"Prize name"}); n.addEventListener("input", () => p.name = n.value);
+          const n = el("input", {type:"text", value:p.label, "aria-label":"Prize name"}); n.addEventListener("input", () => p.label = n.value);
           const q = el("input", {type:"number", min:"1", value:String(p.qty), style:"width:5rem", "aria-label":"Quantity"}); q.addEventListener("input", () => p.qty = q.value);
+          const se = el("select", {"aria-label":"Session", style:"width:auto", title: p.won ? "This prize already has winners: its session can’t be changed" : "Which lucky draw session this prize is drawn in"}, SESSION_OPTIONS.map(([v, t]) => el("option", {value:v, text:t})));
+          se.value = p.session ? String(p.session) : ""; se.disabled = p.won > 0; se.addEventListener("change", () => p.session = Number(se.value) || 0);
           const lv = el("select", {"aria-label":"Level", style:"width:auto"}, [["", "Auto"], ["NORMAL", "Normal"], ["BIG", "Big prize"], ["GRAND", "Grand prize"]].map(([v, t]) => el("option", {value:v, text:t})));
           lv.value = p.level; lv.addEventListener("change", () => p.level = lv.value);
-          const mu = el("input", {type:"text", value:p.music || "", placeholder:autoHint(i, p.name), style:"min-width:10rem", "aria-label":"Music for this prize"}); mu.addEventListener("input", () => p.music = mu.value);
-          tb.append(el("tr", null, el("td", {text:String(i + 1)}), el("td", null, n), el("td", null, q), el("td", null, lv), el("td", null, mu), el("td", {class:"muted small", text:p.won ? p.won + " drawn" : ""}),
+          const mu = el("input", {type:"text", value:p.music || "", placeholder:autoHint(i, p.label), style:"min-width:10rem", "aria-label":"Music for this prize"}); mu.addEventListener("input", () => p.music = mu.value);
+          tb.append(el("tr", null, el("td", {text:String(i + 1)}), el("td", null, n), el("td", null, q), el("td", null, se), el("td", null, lv), el("td", null, mu), el("td", {class:"muted small", text:p.won ? p.won + " drawn" : ""}),
             el("td", {class:"nowrap"}, el("button", {class:"btn mini", type:"button", text:"↑", disabled:i === 0, onclick:() => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; paint(); }}),
               el("button", {class:"btn mini", type:"button", text:"↓", disabled:i === list.length - 1, onclick:() => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; paint(); }}),
               el("button", {class:"btn mini", type:"button", text:"✕", onclick:() => { list.splice(i, 1); paint(); }})))); }); };
         paint();
         const save = el("button", {class:"btn primary", type:"button", text:"Save Prizes"});
-        const doSave = () => { if (save.disabled) return; dirty = false;
+        const doSave = () => { if (save.disabled) return; dirty = false; finalize();
           const mus = {}; list.forEach(p => { if (p.name && String(p.music || "").trim()) mus[p.name.trim()] = String(p.music).trim(); });
           save.disabled = true; save.textContent = "Saving…";
           return bg(call("apiSavePrizes", pin, list, mus).then(r => r && r.musicSaved ? r : call("apiSavePrizeMusic", pin, mus)), r => { cache.draw = r; save.textContent = "Saved ✓"; toast("✓ Prizes saved."); })
@@ -2836,16 +2854,17 @@ function viewDashboard(){
         /* sample prizes for testing (consolation first, grand prize last) */
         const sample = el("button", {class:"btn", type:"button", text:"✨ Sample prizes", title:"Fill in example prizes for testing", onclick:() => {
           list.length = 0;
-          [["Consolation Prize – Touch ’n Go eWallet RM100", 30], ["Special Prize – Philips Air Fryer XXL", 10], ["Super Prize – JBL Charge 5 Speaker", 5],
-           ["Third Prize – Dyson Supersonic Hair Dryer", 3], ["Second Prize – Samsung Galaxy Tab S10", 2], ["First Prize – iPhone 17 Pro Max", 1],
-           ["Grand Prize – Holiday to Tokyo for 2", 1]].forEach(([name, qty]) => list.push({name, qty, level:"", won:0, music:""}));
+          [["Consolation Prize – Touch ’n Go eWallet RM100", 30, 1], ["Special Prize – Philips Air Fryer XXL", 10, 2], ["Super Prize – JBL Charge 5 Speaker", 5, 2],
+           ["Third Prize – Dyson Supersonic Hair Dryer", 3, 3], ["Second Prize – Samsung Galaxy Tab S10", 2, 3], ["First Prize – iPhone 17 Pro Max", 1, 4],
+           ["Grand Prize – Holiday to Tokyo for 2", 1, 4]].forEach(([label, qty, session]) => list.push({name:"", label, session, qty, level:"", won:0, music:""}));
           paint(); doSave(); }});
         tb.addEventListener("input", () => dirty = true); tb.addEventListener("click", () => dirty = true);
         setBox.innerHTML = "";
         setBox.append(note("Drawn from top to bottom, grand prize last. Level: Auto makes the last prize Grand and the two before it Big."),
-          el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["#", "Prize", "Quantity", "Level", "Music (MP3)", "", ""].map(h => el("th", {text:h})))), tb)),
+          note("Session: the lucky draw can run in up to 4 sessions during the night. The big screen shows one session at a time and offers “Start Session 2” when Session 1 is done. “–” = drawn in any session. Set the sessions before the draw starts."),
+          el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["#", "Prize", "Quantity", "Session", "Level", "Music (MP3)", "", ""].map(h => el("th", {text:h})))), tb)),
           note("Music (MP3): the song played when this prize’s winner is called, e.g. first.mp3 (a file next to index.html on GitHub) or a YouTube link. Leave empty to use the automatic file shown in grey."),
-          el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"+ Add prize", onclick:() => { list.push({name:"", qty:1, level:"", won:0}); paint(); }}), sample, save));
+          el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"+ Add prize", onclick:() => { list.push({name:"", label:"", session:0, qty:1, level:"", won:0}); paint(); }}), sample, save));
       }
       if (setTab === "vote"){
         const V = cache.awards;
@@ -5452,6 +5471,27 @@ function viewDraw(pin){
   document.body.classList.add("drawmode"); clear(); liteOnBigScreen();
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let S = null, busy = false, chosen = "";
+  /* sessions: which of the (up to 4) lucky draw sessions this screen is on; remembered on this laptop */
+  let sessNow = 0;
+  const sessions = () => S ? Array.from(new Set(S.prizes.map(p => sessionOf(p.name)).filter(Boolean))).sort((a, b) => a - b) : [];
+  const sessLeft = s => !!S && S.prizes.some(p => sessionOf(p.name) === s && p.remaining > 0);
+  function activeSession(){
+    const ss = sessions(); if (!ss.length) return 0;
+    if (ss.indexOf(sessNow) >= 0) return sessNow;
+    let saved = 0; try{ saved = Number(localStorage.getItem("ghg-draw-session")) || 0; }catch(e){}
+    if (ss.indexOf(saved) >= 0) return sessNow = saved;
+    return sessNow = ss.find(sessLeft) || ss[ss.length - 1];   /* first session with prizes left */
+  }
+  const inSession = p => { const a = activeSession(), s = sessionOf(p.name); return !a || !s || s === a; };   /* no session on a prize = any session */
+  const nextSession = () => { const a = activeSession(); return a ? sessions().find(s => s > a && sessLeft(s)) || 0 : 0; };
+  function setSession(s){ sessNow = s; try{ localStorage.setItem("ghg-draw-session", String(s)); }catch(e){} chosen = ""; render(); }
+  const sessBar = el("div", {class:"ld-sess", role:"group", "aria-label":"Lucky draw sessions", hidden:true});
+  let startSessEl = null;
+  function paintSessions(){
+    const ss = sessions(), a = activeSession(); sessBar.hidden = !ss.length; sessBar.innerHTML = "";
+    if (startSessEl){ startSessEl.hidden = !a; startSessEl.textContent = a ? "Session " + a + " of " + ss.length : ""; }
+    ss.forEach(s => sessBar.append(el("button", {type:"button", class:(s === a ? "on" : "") + (sessLeft(s) ? "" : " done"), "aria-pressed": s === a, text:"Session " + s, title: sessLeft(s) ? "Show Session " + s : "Session " + s + " is complete", onclick:() => { if (busy) return; setSession(s); }})));
+  }
   const sel = el("select", {class:"ld-select", "aria-label":"Prize being drawn"});
   const line = el("p", {class:"ld-line"});
   const num = el("p", {class:"ld-num idle", "aria-live":"assertive", text:"000"});
@@ -5505,7 +5545,7 @@ function viewDraw(pin){
     const p = call("apiStaffPhoto", pin, sid).then(x => { if (!x) delete photoCache[sid]; return x || ""; }, () => { delete photoCache[sid]; return ""; });
     return (photoCache[sid] = p); };
   const body = el("section", {class:"ld-body"},
-    el("div", {class:"ld-top"}, el("p", {class:"ld-label", text:"Now drawing"}), sel, staffOnly),
+    el("div", {class:"ld-top"}, sessBar, el("p", {class:"ld-label", text:"Now drawing"}), sel, staffOnly),
     panel,
     el("div", {class:"ld-bottom"}, winCard, btns,
       el("div", {class:"ld-card ld-drawn"}, drawnCount, chips)));
@@ -5527,17 +5567,19 @@ function viewDraw(pin){
     dlg.append(el("div", {class:"ld-dlg-head"}, el("h2", {text:"Lucky draw settings"}), el("button", {class:"btn", type:"button", text:"Close", onclick:() => dlg.close()})), nav, pane);
   }
   function prizesPane(){
-    const list = S.prizes.map(p => ({name:p.name, qty:p.qty, level:p.level || "", won:p.qty - p.remaining}));
+    const list = S.prizes.map(p => ({name:p.name, label:prizeLabel(p.name), session:sessionOf(p.name), qty:p.qty, level:p.level || "", won:p.qty - p.remaining}));
     const tb = el("tbody");
     function paint(){
       tb.innerHTML = "";
       list.forEach((p, i) => {
-        const n = el("input", {type:"text", value:p.name, "aria-label":"Prize name", placeholder:"Prize name"}); n.addEventListener("input", () => p.name = n.value);
+        const n = el("input", {type:"text", value:p.label, "aria-label":"Prize name", placeholder:"Prize name"}); n.addEventListener("input", () => p.label = n.value);
         const q = el("input", {type:"number", min:"1", max:"999", value:String(p.qty), "aria-label":"Quantity", style:"width:5.5rem"}); q.addEventListener("input", () => p.qty = q.value);
+        const se = el("select", {"aria-label":"Session", style:"width:auto;font-size:.85rem;padding:.4rem .5rem", title: p.won ? "This prize already has winners: its session can’t be changed" : "Which session this prize is drawn in"}, SESSION_OPTIONS.map(([v, t]) => el("option", {value:v, text:t})));
+        se.value = p.session ? String(p.session) : ""; se.disabled = p.won > 0; se.addEventListener("change", () => p.session = Number(se.value) || 0);
         const lv = el("select", {"aria-label":"Level", style:"width:auto;font-size:.85rem;padding:.4rem .5rem"},
           [["", "Auto"], ["NORMAL", "Normal"], ["BIG", "Big prize"], ["GRAND", "Grand prize"]].map(([v, t]) => el("option", {value:v, text:t})));
         lv.value = p.level || ""; lv.addEventListener("change", () => p.level = lv.value);
-        tb.append(el("tr", null, el("td", {text:String(i + 1)}), el("td", null, n), el("td", null, q), el("td", null, lv), el("td", {class:"muted small", text: p.won ? p.won + " drawn" : ""}),
+        tb.append(el("tr", null, el("td", {text:String(i + 1)}), el("td", null, n), el("td", null, q), el("td", null, se), el("td", null, lv), el("td", {class:"muted small", text: p.won ? p.won + " drawn" : ""}),
           el("td", {class:"nowrap"},
             el("button", {class:"btn mini", type:"button", text:"↑", "aria-label":"Move up", disabled: i === 0, onclick:() => { [list[i-1], list[i]] = [list[i], list[i-1]]; paint(); }}),
             el("button", {class:"btn mini", type:"button", text:"↓", "aria-label":"Move down", disabled: i === list.length - 1, onclick:() => { [list[i+1], list[i]] = [list[i], list[i+1]]; paint(); }}),
@@ -5546,11 +5588,12 @@ function viewDraw(pin){
     }
     paint();
     const save = el("button", {class:"btn primary", type:"button", text:"Save prizes"});
-    save.addEventListener("click", async () => { save.disabled = true; try{ S = await call("apiSavePrizes", pin, list); render(); toast("Prizes saved."); renderSettings(); }catch(e){ toast(errText(e)); save.disabled = false; } });
+    save.addEventListener("click", async () => { save.disabled = true; list.forEach(p => { p.name = withSession(p.label, p.session); }); try{ S = await call("apiSavePrizes", pin, list); render(); toast("Prizes saved."); renderSettings(); }catch(e){ toast(errText(e)); save.disabled = false; } });
     return el("div", null,
       el("p", {class:"muted small", text:"Prizes are drawn from top to bottom, so put the grand prize last. The quantity is how many winners that prize has. Level sets how big the music and effects are: Auto makes the last prize Grand and the two before it Big."}),
-      el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["#","Prize","Quantity","Level","",""].map(h => el("th", {text:h})))), tb)),
-      el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"+ Add prize", onclick:() => { list.push({name:"", qty:1, level:"", won:0}); paint(); tb.querySelector("tr:last-child input").focus(); }}), save));
+      el("p", {class:"muted small", text:"Session: up to 4 lucky draw sessions during the night. This screen shows one session at a time; “–” means the prize can be drawn in any session."}),
+      el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["#","Prize","Quantity","Session","Level","",""].map(h => el("th", {text:h})))), tb)),
+      el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"+ Add prize", onclick:() => { list.push({name:"", label:"", session:0, qty:1, level:"", won:0}); paint(); tb.querySelector("tr:last-child input").focus(); }}), save));
   }
   function drawPane(){
     const st = S.settings;
@@ -5677,12 +5720,12 @@ function viewDraw(pin){
   const showCount = x => !!x && x.qty > 1 && (/consol|saguhati/i.test(x.name) || (S && S.prizes[0] && S.prizes[0].name === x.name));
   /* "Consolation Prize – Touch ’n Go RM100": prize level on top, the item smaller underneath, always inside the box */
   function prizeTitle(name){
-    const m = String(name || "").split(/\s+[–—-]\s+/), head = m[0], item = m.slice(1).join(" – ");
+    const m = prizeLabel(name).split(/\s+[–—-]\s+/), head = m[0], item = m.slice(1).join(" – ");
     const p = el("p", {class:"ld-name pz" + (head.length > 18 ? " long" : ""), title:name}, el("span", {class:"pz-head", text:head}));
     if (item) p.append(el("span", {class:"pz-item", text:item}));
     return p;
   }
-  function currentPrize(){ if (!S) return null; const open = S.prizes.filter(p => p.remaining > 0); return open.find(p => p.name === chosen) || open[0] || null; }
+  function currentPrize(){ if (!S) return null; const open = S.prizes.filter(p => p.remaining > 0 && inSession(p)); return open.find(p => p.name === chosen) || open[0] || null; }
   /* ===== opening screen: shown when the lucky draw page opens, so the intro plays before the main display ===== */
   let startOn = false;
   /* standby: the screen waits quietly; when the emcee announces the lucky draw, press Enter (or Space) for the countdown */
@@ -5703,7 +5746,7 @@ function viewDraw(pin){
       el("div", {class:"intro-beams", "aria-hidden":"true"}), el("div", {class:"intro-glow", "aria-hidden":"true"}),
       el("div", {class:"ld-start-stage"},
         el("img", {class:"intro-logos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
-        el("p", {class:"intro-kick", text:"Annual Dinner 2027 · Global Harmony Gala"})),
+        el("p", {class:"intro-kick", text:"Annual Dinner 2027 · Global Harmony Gala" + (activeSession() ? " · Lucky Draw Session " + activeSession() : "")})),
       el("p", {class:"ld-standby-hint", text:"Enter = countdown · Esc = skip · F = full screen"}));
     sb.addEventListener("click", () => go(true));
     document.addEventListener("keydown", key, true);
@@ -5728,11 +5771,13 @@ function viewDraw(pin){
         el("img", {class:"intro-logos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
         el("p", {class:"intro-kick", text:"Annual Dinner 2027 · Global Harmony Gala"}),
         el("h1", {class:"ld-start-title", text:"Lucky Draw"}),
+        (startSessEl = el("p", {class:"ld-start-sess", hidden:true})),   /* "Session 2 of 4": filled in as soon as the prize list is known */
         el("p", {class:"ld-start-when"}, "Friday, 29 January 2027", el("span", {class:"sep", text:"•"}), "Mövenpick Hotel & Convention Centre KLIA"),
         el("div", {class:"ld-start-btns"},
           el("button", {class:"ld-btn gold ld-start-go", type:"button", text:"▶ Start the lucky draw", onclick:() => go()}))));
     document.addEventListener("keydown", key, true);
     document.body.append(st);
+    paintSessions();   /* "Session 2 of 4" on the opening screen straight away */
   }
   /* prize level → 1 normal, 2 big, 3 grand */
   function tierOf(name){
@@ -5811,7 +5856,7 @@ function viewDraw(pin){
             el("div", {class:"cele-num"}, el("span", {text:String(w.luckyNo)})),
             el("p", {class:"cele-name", text:w.name}),
             el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
-            el("p", {class:"cele-prize", text:"🎁 " + w.prize})))),
+            el("p", {class:"cele-prize", text:"🎁 " + prizeLabel(w.prize)})))),
       el("div", {class:"cele-stars", "aria-hidden":"true"}), el("div", {class:"cele-glow", "aria-hidden":"true"}),
       el("div", {class:"cele-rise", "aria-hidden":"true"}, Array.from({length:26}, (_, k) => el("i", {style:"left:" + (Math.random() * 100).toFixed(1) + "%;animation-delay:-" + (Math.random() * 6).toFixed(2) + "s;animation-duration:" + (4 + Math.random() * 4).toFixed(2) + "s;--s:" + (0.5 + Math.random()).toFixed(2)}))),
       el("div", {class:"cele-burst", "aria-hidden":"true"}, el("i"), el("i"), el("i")),
@@ -5994,14 +6039,15 @@ function viewDraw(pin){
     revealedJustNow = false;
     panel.classList.toggle("grand", !!p && tierOf(p.prize) >= 3);
     sel.innerHTML = "";
-    S.prizes.forEach(x => { const o = el("option", {value:x.name, text:x.name + (x.remaining <= 0 ? " (drawn)" : "")});   /* the prize name only; the count shows in the Ready box */ if (x.remaining <= 0) o.disabled = true; sel.append(o); });
+    paintSessions();
+    S.prizes.filter(inSession).forEach(x => { const o = el("option", {value:x.name, text:prizeLabel(x.name) + (x.remaining <= 0 ? " (drawn)" : "")});   /* this session's prizes; the count shows in the Ready box */ if (x.remaining <= 0) o.disabled = true; sel.append(o); });
     if (p) sel.value = p.prize; else if (cur) sel.value = cur.name;
     sel.disabled = !!p || busy;
     const st = S.settings;
     sub.textContent = S.poolCount + " numbers left in the draw" + (st.source === "RANGE" ? " (" + st.from + "–" + st.to + ")" : " (from " + S.registered + " registered)") + " · " + st.duration + "-second draw";
     winCard.innerHTML = ""; btns.innerHTML = "";
     if (p){
-      line.textContent = tierOf(p.prize) >= 3 ? "🏆 GRAND PRIZE WINNER! 🏆" : "🎉 Winner for " + p.prize + "! 🎉";
+      line.textContent = tierOf(p.prize) >= 3 ? "🏆 GRAND PRIZE WINNER! 🏆" : "🎉 Winner for " + prizeLabel(p.prize) + "! 🎉";
       pname.textContent = p.name; pmeta.textContent = [p.staffId, p.dept].filter(Boolean).join(" · ");
       winnerPhoto(p.staffId).then(src => { const still = pending(); if (still && still.id === p.id && src){ pphoto.src = src; pphoto.hidden = false; } else if (!src) pphoto.hidden = true; });
       panel.classList.add("has-winner");
@@ -6013,17 +6059,24 @@ function viewDraw(pin){
       else btns.append(el("button", {class:"ld-btn redraw", type:"button", text:"Not present – redraw", onclick:() => act(p.id, "noshow", true)}));
     } else {
       pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
-      line.textContent = cur ? "" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
+      const sNow = activeSession(), sNext = cur ? 0 : nextSession();
+      line.textContent = cur ? "" : sNext ? "Session " + sNow + " is complete" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
       if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
-      winCard.append(el("p", {class:"ld-label ld-ready", text:"Ready"}), prizeTitle(cur ? cur.name : "Thank you"),
-        el("p", {class:"ld-meta", text: cur ? (showCount(cur) ? cur.remaining + " of " + cur.qty + " still to give away" : "") : "Congratulations to every winner"}));
-      const b = el("button", {class:"ld-btn gold", type:"button", text:"Draw winner", onclick:draw});
-      b.disabled = busy || !cur || S.poolCount === 0;
-      btns.append(b);
+      if (sNext){   /* this session's prizes are all drawn: hand over to the next session */
+        winCard.append(el("p", {class:"ld-label ld-ready", text:"Session " + sNow + " done"}), prizeTitle("See you in Session " + sNext),
+          el("p", {class:"ld-meta", text:"Press “Start Session " + sNext + "” when the emcee is ready"}));
+        btns.append(el("button", {class:"ld-btn gold", type:"button", text:"▶ Start Session " + sNext, onclick:() => { if (busy) return; setSession(sNext); curTrack = "none"; showStandby(); }}));
+      } else {
+        winCard.append(el("p", {class:"ld-label ld-ready", text: cur && sNow ? "Session " + sNow + " · Ready" : "Ready"}), prizeTitle(cur ? cur.name : "Thank you"),
+          el("p", {class:"ld-meta", text: cur ? (showCount(cur) ? cur.remaining + " of " + cur.qty + " still to give away" : "") : "Congratulations to every winner"}));
+        const b = el("button", {class:"ld-btn gold", type:"button", text:"Draw winner", onclick:draw});
+        b.disabled = busy || !cur || S.poolCount === 0;
+        btns.append(b);
+      }
     }
     chips.innerHTML = "";
     drawnCount.textContent = "Already drawn (" + S.winners.length + ")";
-    S.winners.forEach(w => chips.append(el("span", {class:"chip " + ({Collected:"collected", "No-show":"noshow", Removed:"removedc"}[w.status] || ""), title:w.status + (w.prize ? ", " + w.prize : ""), text:String(w.luckyNo)})));
+    S.winners.forEach(w => chips.append(el("span", {class:"chip " + ({Collected:"collected", "No-show":"noshow", Removed:"removedc"}[w.status] || ""), title:w.status + (w.prize ? ", " + prizeLabel(w.prize) + (sessionOf(w.prize) ? " (Session " + sessionOf(w.prize) + ")" : "") : ""), text:String(w.luckyNo)})));
   }
   async function refresh(){ try{ S = await call("apiDrawState", pin); render(); }catch(e){ handle(e); } }
   function handle(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); }
@@ -6127,7 +6180,7 @@ function viewDraw(pin){
   /* hidden keys to choose the prize: 5 consolation · 3 third · 2 second · 1 first · G grand (by name, else by position) */
   function pickPrize(k){
     if (!S || busy || sel.disabled || !S.prizes.length) return;
-    const P = S.prizes, n = P.length;
+    const P = S.prizes.filter(inSession), n = P.length; if (!n) return;
     const byName = {"5":/consol|saguhati/i, "3":/third|3rd|ketiga|\b3\b/i, "2":/second|2nd|kedua|\b2\b/i, "1":/first|1st|pertama|\b1\b/i, "G":/grand|utama/i}[k];
     let i = P.findIndex(x => byName.test(x.name) && !(k !== "G" && /grand|utama/i.test(x.name)) && !(k !== "5" && /consol|saguhati/i.test(x.name)));
     if (i < 0){

@@ -587,43 +587,10 @@ body.dashmode .card h2,body.dashmode .db-settings summary span:first-child{color
 .mv-list{display:grid;gap:.25rem;margin:.5rem 0;max-height:30vh;overflow:auto}
 .mv-row{display:flex;align-items:center;gap:.5rem;font-size:.9rem}
 .mv-row small{color:var(--muted)}
-/* ===== Long Service Award ===== */
-.lsa-ed .row span{min-width:4rem}
 .lsa-hits{display:grid;gap:.3rem;margin:.3rem 0 .8rem;max-width:40rem}
 .lsa-hit{display:grid;grid-template-columns:1fr auto;grid-template-areas:"n a" "s a";text-align:left;gap:0 .8rem;padding:.45rem .7rem;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;cursor:pointer}
 .lsa-hit b{grid-area:n}.lsa-hit small{grid-area:s;color:var(--muted)}.lsa-hit span{grid-area:a;align-self:center;color:#FFE08A;font-weight:800}
 .lsa-hit:disabled{opacity:.5;cursor:default}
-.lsa-thumb{width:3rem;height:3rem;border-radius:50%;overflow:hidden;border:2px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center;cursor:pointer;padding:0;font-size:1.2rem}
-.lsa-thumb img{width:100%;height:100%;object-fit:cover}
-.lsa-tbl td{vertical-align:middle}
-.lsa-dlg{width:min(70rem,96vw)}
-.lsa .lsa-stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.2vh;position:relative;z-index:1}
-.lsa-medal{font-size:clamp(4rem,14vh,9rem);line-height:1;filter:drop-shadow(0 0 30px rgba(242,207,115,.7));animation:float 2.6s ease-in-out infinite alternate}
-.lsa-title{margin:0;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.08em;line-height:1.02;font-size:clamp(2.6rem,9vh,6.4rem)}
-.lsa-title span,.lsa-name span,.lsa-all-t span{background:linear-gradient(90deg,#FFF3C4,#F2CF73 30%,#FFE08A 50%,#C98F2E 70%,#FFF3C4);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 0 1.5px #000) drop-shadow(0 0 18px rgba(242,207,115,.55));animation:shimmer 6s linear infinite}
-.lsa-sub{margin:0;color:#F3ECFF;font-weight:700;font-size:clamp(1rem,2.8vh,1.8rem)}
-.lsa-hint{margin:2vh 0 0;color:#FFE08A;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(.8rem,1.8vh,1.1rem);animation:labelBlink 1.6s ease-in-out infinite}
-.lsa-count{margin:0;color:#FFE08A;font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:clamp(.85rem,2vh,1.3rem)}
-.lsa-ring{width:clamp(5rem,12vh,7.5rem);aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFE08A,#9b6a1d 75%);border:3px solid #F2CF73;box-shadow:0 0 30px rgba(242,207,115,.45);color:#2b1250;font-weight:800;font-size:1.6rem}
-.lsa-ring img{width:100%;height:100%;object-fit:cover}
-.lsa-ring.big{width:clamp(11rem,36vh,21rem);border-width:6px;font-size:clamp(3rem,9vh,5rem);box-shadow:0 0 0 8px rgba(255,243,196,.18),0 0 90px rgba(242,207,115,.6);animation:photoIn 1s cubic-bezier(.2,1.4,.4,1) both}
-.lsa-name{margin:.6vh 0 0;font-family:var(--display);font-weight:800;line-height:1.05;font-size:clamp(2rem,7vh,4.8rem);animation:fadeUp .7s .25s both}
-.lsa-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;animation:fadeUp .7s .4s both}
-.lsa-chip{padding:.35rem 1rem;border-radius:999px;font-weight:800;font-size:clamp(.9rem,2.2vh,1.4rem);background:linear-gradient(90deg,#FFE08A,#F2CF73);color:#2b1250}
-.lsa-chip.lsa-cd{background:rgba(127,231,255,.14);color:#7FE7FF;border:1px solid rgba(127,231,255,.4)}
-.lsa-chip.lsa-co{background:rgba(255,179,222,.12);color:#FFB3DE;border:1px solid rgba(255,179,222,.35)}
-.lsa-years{margin:.8vh 0 0;display:inline-flex;align-items:baseline;gap:.6rem;padding:.5rem 1.6rem;border-radius:18px;border:2px solid #F2CF73;background:rgba(242,207,115,.1);animation:fadeUp .7s .55s both}
-.lsa-years b{font-family:var(--display);font-size:clamp(2.4rem,7vh,4.6rem);line-height:1;color:#FFE08A;text-shadow:0 0 20px rgba(242,207,115,.6)}
-.lsa-years span{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FFF3C4;font-size:clamp(.95rem,2.4vh,1.5rem)}
-.lsa-note{margin:0;color:#E9E0FF;font-style:italic;font-size:clamp(.95rem,2.2vh,1.3rem)}
-.lsa-all-t{margin:0;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(2rem,6vh,4rem)}
-.lsa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1.4vh 1.4vw;width:min(96vw,1500px);margin-top:1.2vh}
-.lsa-grid.many{grid-template-columns:repeat(7,1fr)}
-.lsa-cell{display:flex;flex-direction:column;align-items:center;gap:.3rem;text-align:center;animation:fadeUp .6s both}
-.lsa-cell b{font-size:clamp(.75rem,1.6vh,1rem);line-height:1.15}
-.lsa-cell small{color:#FFE08A;font-weight:700;font-size:clamp(.65rem,1.3vh,.85rem)}
-.lsa .ld-when{margin-bottom:0}
 .vn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.6rem 0}
 .vn-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:.2rem;padding:.8rem .5rem;border-radius:16px;border:1.5px solid var(--line);background:rgba(255,255,255,.05)}
 .vn-card.king{border-color:rgba(127,178,255,.55)}.vn-card.queen{border-color:rgba(255,122,198,.55)}
@@ -674,9 +641,6 @@ body.dashmode .db-settings summary{padding:.2rem 0}
 body.dashmode .db-link{border-radius:14px}
 body.dashmode section,body.dashmode details.card{margin-bottom:1rem}
 .dt-box{border:1px solid rgba(94,240,216,.45);border-radius:16px;padding:.4rem 1rem 1rem;margin-bottom:1.2rem;background:rgba(94,240,216,.06)}
-.lsa-ph{text-align:center}
-.lsa-ph .lsa-thumb{margin:0 auto .25rem}
-.lsa-up{white-space:nowrap;font-size:.72rem!important;padding:.2rem .5rem!important;min-height:28px!important}
 /* ===== side menu ===== */
 .sb{position:fixed;top:0;left:0;bottom:0;z-index:70;width:92px;display:flex;flex-direction:column;background:linear-gradient(180deg,#140a33,#0f0828);border-right:1px solid rgba(242,207,115,.35);box-shadow:6px 0 24px rgba(0,0,0,.35);transform:translateX(0);transition:transform .22s ease}
 .sb-head{display:flex;align-items:center;justify-content:center;gap:.4rem;height:48px;flex:none;border:0;border-bottom:1px solid rgba(242,207,115,.35);background:none;color:#FFE08A;font:inherit;cursor:pointer;letter-spacing:.12em}
@@ -1055,6 +1019,28 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 @keyframes ttlFlow2{0%{background-position:160% 0,0% 0}35%{background-position:-70% 0,105% 0}49.99%{background-position:-70% 0,150% 0}50%{background-position:160% 0,150% 0}85%{background-position:-70% 0,255% 0}100%{background-position:-70% 0,300% 0}}
 @keyframes ttlGlow2{0%,100%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 4px rgba(242,207,115,.18))}50%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(255,200,230,.35))}}
 @media (prefers-reduced-motion:reduce){ .brand .ttl,body.dashmode .brand .ttl,html.lite .brand .ttl{animation:ttlFlow2 16s linear infinite!important} }
+/* lucky draw: prize name in the Ready box, smaller and always inside */
+.ld-bottom .ld-name.pz{font-size:clamp(.95rem,1.55vw,1.65rem)!important;line-height:1.12!important;letter-spacing:.01em;overflow:hidden;max-width:100%}
+.ld-bottom .ld-name.pz.long{font-size:clamp(.85rem,1.3vw,1.4rem)!important}
+.ld-name.pz .pz-head{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ld-name.pz .pz-item{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.35em;font-family:var(--body,inherit);font-size:.6em;font-weight:700;letter-spacing:.02em;line-height:1.2;-webkit-text-fill-color:#F3E9FF;color:#F3E9FF;opacity:.92}
+.ld-bottom .ld-card:has(.ld-ready){display:flex;flex-direction:column;justify-content:center}
+.ld-ready{margin-bottom:.5vh!important}
+/* copy demo data window */
+.imp-ov{position:fixed;inset:0;z-index:200;background:rgba(5,2,15,.6);display:grid;place-items:center;padding:1rem}
+.imp-card{max-width:460px;width:100%;margin:0!important}
+.imp-card h3{margin:0 0 .3rem;color:#FFE08A}
+.imp-form input{width:100%;margin-bottom:.4rem}
+.imp-form .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.4rem}
+/* PIN screen: small and tidy */
+.card.pin-gate{max-width:400px!important;width:calc(100% - 2rem);margin:6vh auto 0!important;padding:1.4rem 1.5rem 1.3rem!important;text-align:center}
+.pin-gate .pg-lock{font-size:2rem;margin:0 0 .2rem;line-height:1}
+.pin-gate h2{font-size:1.15rem!important;margin:.1rem 0 .3rem!important;letter-spacing:.12em}
+.pin-gate .muted{font-size:.85rem;margin:0 0 .9rem}
+.pin-gate input{text-align:center;font-size:1.25rem!important;letter-spacing:.35em;padding:.6rem .8rem!important}
+.pin-gate input::placeholder{letter-spacing:.08em;font-size:.95rem}
+.pin-gate .btn{width:100%;margin-top:.5rem;padding:.65rem 1rem!important;font-size:.95rem!important}
+.pin-gate .msg{min-height:1.1em;margin:.45rem 0 0;font-size:.85rem}
 /* ===== side menu on a computer: icon rail that opens (with text) under the mouse ===== */
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
 body.dashmode.sb-open.sb-rail{padding-left:74px!important}
@@ -1368,6 +1354,24 @@ body.bdshow .brand{display:none!important}
 .bd-slide.title .bd-sub{animation:subUp .8s 1.1s ease-out both}
 @keyframes subUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){ .bd-fx,.bd-fx .ch,.bd-fx::after,.bd-spark,.bd-halo,.bd-slide.title *{animation:none!important} .bd-spark{display:none} }
+/* continuous effects layer + compact headings + countdown + music button */
+.bd-fxl{position:fixed;inset:0;pointer-events:none;z-index:1}
+.bd-fxl .fx-cv{width:100%;height:100%;display:block}
+.bd-heading.compact{margin:.5vh 0 .8vh}
+.bd-heading.compact .bd-h{font-size:clamp(1.2rem,3vw,3.2rem)}
+.bd-heading.compact .bd-tag{margin:.2vh 0 0}
+.bd-heading.compact .bd-hsub{margin:.2vh 0 0;font-size:clamp(.9rem,1.6vw,1.8rem)}
+.bd-slide.noms .bd-main,.bd-slide.rev.on .bd-main,.bd-slide.both .bd-main{justify-content:flex-start}
+.bd-wmeta{display:flex;align-items:center;justify-content:center;gap:.9rem;flex-wrap:wrap;margin:.6vh 0 0;color:#E9DEFF;font-size:clamp(.85rem,1.4vw,1.6rem)}
+.bd-wmeta .bd-votes{margin:0}
+.bd-cd{margin:2vh 0 0;height:clamp(80px,20vh,240px);font-family:var(--display);font-weight:800;font-size:clamp(70px,19vh,230px);line-height:1;color:transparent;background:linear-gradient(180deg,#FFF3C4,#F2CF73 55%,#FF9CCB);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.bd-cd.go{animation:cdPop .95s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cdPop{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:.15;transform:scale(.85)}}
+.bd-slide.rev.wait .bd-main{justify-content:center}
+.bd-stop{font-size:.95rem!important}
+.bd-stop.off{border-color:rgba(255,120,150,.7);color:#FFB3C6}
+.bd-ttl{font-size:clamp(2.2rem,5.6vw,8rem)!important}
+.bd-slide.back .bd-main{position:relative;z-index:2}
 /* the same letters effect for names and other lines (lighter: no colour flow) */
 .bd-fx.calm{animation:none}
 .bd-fx.calm::after{animation-duration:6s;animation-delay:2.4s}
@@ -1467,12 +1471,6 @@ body.bdshow .brand{display:none!important}
 .bd-dots i.on{background:#F2CF73}
 @media (prefers-reduced-motion: reduce){ .bd-fx,.bd-main,.bd-ncard,.bd-wcard,.bd-bcard{animation:none!important} }
 @media (max-width:820px){ .bd-ngrid{flex-wrap:wrap} .bd-lgrid,.bd-bgrid{grid-template-columns:1fr} .bd-qrrow{flex-direction:column} .bd-qside{width:auto} }
-.lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
-.lsa-manual input{min-width:0;width:100%}
-.lsa-mus{display:flex;gap:.3rem;align-items:center}
-.lsa-paste{margin:.4rem 0 1rem;border:1px solid var(--line);border-radius:12px;padding:.5rem .8rem}
-.lsa-paste summary{cursor:pointer;font-weight:700;color:#FFE08A}
-.lsa-paste textarea{margin:.5rem 0;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;font:inherit;box-sizing:border-box}
 /* ===== dashboard: clean and responsive ===== */
 body.dashmode #app{max-width:1180px;margin:0 auto}
 body.dashmode .card,body.dashmode details,.dt-box{scroll-margin-top:8rem}
@@ -1504,7 +1502,6 @@ body.dashmode .ld-tabs button{flex:none}
   .rs-tiles{grid-template-columns:1fr 1fr}
   .seat-grid{grid-template-columns:1fr}
   .db-link small{display:none}
-  .lsa-tbl input{min-width:5rem}
 }
 /* awards: lighter reveal */
 .awx-rays{position:fixed;left:50%;top:42%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;pointer-events:none;z-index:0;opacity:.55;will-change:transform;
@@ -2290,7 +2287,7 @@ async function apiPost1(fn, args){
 }
 /* speed: answers to "read" requests are remembered (this tab), so pages open at once with the last data
    and refresh in the background; the same request made twice at the same moment is sent only once */
-const READ_API = /^(apiAdminState|apiDashboard|apiLsaState|apiLsaPhotos|apiNominees|apiDrawState|apiAwardsState|apiAwardPhotos|apiRegSettings|apiVoteConfig)$/;
+const READ_API = /^(apiAdminState|apiDashboard|apiNominees|apiDrawState|apiAwardsState|apiAwardPhotos|apiRegSettings|apiVoteConfig)$/;
 const MEMO = {}, INFLIGHT = {};
 const memoKey = (fn, args) => fn + "|" + JSON.stringify(args || []);
 function peek(fn, ...args){
@@ -2314,13 +2311,36 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "93";
+const APP_BUILD = "96";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
    "← Back" returns. Inside that view, links stay in the same view. Otherwise it opens in a new tab as before. */
 const IN_VIEWER = window.self !== window.top;
 /* staff PIN: entered once, then remembered on this device (all tabs) until it changes or is wrong */
+/* the website was moved to another data server (e.g. Demo -> real): forget the old PIN and saved answers once */
+(function(){ try{ if (typeof API_URL === "undefined" || window.__PREVIEW) return; const was = localStorage.getItem("ghg-api");
+  if (was !== API_URL){ ["ghg-pin", "ghg-config", "ghg-epoch"].forEach(k => localStorage.removeItem(k));
+    Object.keys(sessionStorage).forEach(k => { if (/^ghg-/.test(k)) sessionStorage.removeItem(k); }); localStorage.setItem("ghg-api", API_URL); } }catch(e){} })();
+const isPinErr = e => /wrong staff pin/i.test(errText(e));
+function pinGateCard(title, sub, btnText, onPin){
+  document.body.classList.remove("wide", "dashmode", "sb-open", "sb-rail", "sb-pin");
+  document.querySelectorAll(".sb, .sb-back").forEach(x => x.remove());
+  clear();
+  const inp = el("input", {type:"password", inputmode:"numeric", autocomplete:"off", "aria-label":"Staff PIN", placeholder:"Staff PIN"});
+  let note = ""; try{ note = sessionStorage.getItem("ghg-pinmsg") || ""; sessionStorage.removeItem("ghg-pinmsg"); }catch(e){}
+  const msg = el("p", {class:"msg", role:"status", text:note});
+  const btn = el("button", {class:"btn primary", type:"submit", text:btnText});
+  const f = el("form", null, inp, msg, btn);
+  f.addEventListener("submit", e => { e.preventDefault(); const v = inp.value.trim(); if (!v){ inp.focus(); return; }
+    btn.disabled = true; btn.textContent = "Opening…";
+    /* open straight away; the PIN is checked at the same time (a wrong PIN comes back here with a message) */
+    PIN.set(v);
+    call("apiCheckPin", v).catch(err => { if (isPinErr(err)){ PIN.del(); try{ sessionStorage.setItem("ghg-pinmsg", "Wrong staff PIN. Please try again."); }catch(e2){} location.reload(); } });
+    onPin(v); });
+  app.append(el("div", {class:"card center pin-gate"}, el("p", {class:"pg-lock", "aria-hidden":"true", text:"🔐"}), el("h2", {text:title}), el("p", {class:"muted", text:sub}), f));
+  setTimeout(() => inp.focus(), 30);
+}
 const PIN = {
   get(){ try{ return sessionStorage.getItem("ghg-pin") || localStorage.getItem("ghg-pin"); }catch(e){ return null; } },
   set(v){ try{ sessionStorage.setItem("ghg-pin", v); localStorage.setItem("ghg-pin", v); }catch(e){} },
@@ -2389,7 +2409,7 @@ if (!IN_VIEWER && !window.__pvHover){ window.__pvHover = true;
   document.addEventListener("touchstart", e => { if (BOOT.view === "dashboard") pre(e); }, {passive:true});
 }
 window.__openPage = openPage;
-if (!IN_VIEWER && !window.__warm && ["dashboard", "draw", "awards", "lsa", "stage", "kiosk", "nominate"].indexOf(BOOT.view) >= 0){ window.__warm = true;
+if (!IN_VIEWER && !window.__warm && ["dashboard", "draw", "awards", "stage", "kiosk", "nominate"].indexOf(BOOT.view) >= 0){ window.__warm = true;
   setInterval(() => { if (document.visibilityState === "visible") try{ window.__apiPost("apiConfig", []).catch(() => {}); }catch(e){} }, 240000);
 }
 /* B = ← Back (also from inside the opened page) */
@@ -2607,18 +2627,7 @@ function viewResult(r, headline, fresh){
 /* ---------- dashboard (staff PIN) ---------- */
 function viewDashboard(){
   const saved = PIN.get();
-  if (!saved){
-    clear();
-    const inp = el("input", {type:"password", inputmode:"numeric", autocomplete:"off", "aria-label":"Staff PIN", placeholder:"Staff PIN"});
-    const msg = el("p", {class:"msg", role:"status"});
-    const btn = el("button", {class:"btn primary big", type:"submit", text:"Open dashboard"});
-    const f = el("form", null, inp, msg, btn);
-    f.addEventListener("submit", async e => { e.preventDefault(); btn.disabled = true;
-      try{ await call("apiCheckPin", inp.value); PIN.set(inp.value); viewDashboard(); }
-      catch(err){ msg.textContent = errText(err); btn.disabled = false; inp.select(); } });
-    app.append(el("div", {class:"card center"}, el("h2", {text:"Staff only"}), el("p", {class:"muted", text:"Enter the staff PIN to see registrations."}), f));
-    inp.focus(); return;
-  }
+  if (!saved){ pinGateCard("Staff only", "Enter the staff PIN to open the dashboard.", "Open dashboard", () => viewDashboard()); return; }
   document.body.classList.add("wide", "dashmode"); clear();
   const hues = ["--jade","--saffron","--rose","--lapis","--gold"];
   let rows = [], lastTotal = null, lastSig = "";
@@ -2700,9 +2709,7 @@ function viewDashboard(){
       go("🔳", "Staff QR", "poster", "Poster to print", "teal"),
       go("🧾", "Registration Desk", "kiosk", "Tablet at the counter", "orange"),
       el("a", {class:"db-link t-teal", href:"#seating", onclick:e => { e.preventDefault(); seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }},
-        el("span", {class:"db-link-i", "aria-hidden":"true", text:"🍽"}), el("span", {class:"db-link-t"}, el("b", {text:"Seating Plan"}), el("small", {text:"Tables and who sits there"}))),
-      el("a", {class:"db-link t-gold", href:"#vip", onclick:e => { e.preventDefault(); setCard.open = true; const b = Array.from(setTabs.children).find(x => x.textContent === "VIP Guests"); if (b) b.click(); setCard.scrollIntoView({behavior:"smooth", block:"start"}); }},
-        el("span", {class:"db-link-i", "aria-hidden":"true", text:"⭐"}), el("span", {class:"db-link-t"}, el("b", {text:"VIP Guests"}), el("small", {text:"Add VIPs and their tables"})))),
+        el("span", {class:"db-link-i", "aria-hidden":"true", text:"🍽"}), el("span", {class:"db-link-t"}, el("b", {text:"Seating Plan"}), el("small", {text:"Tables and who sits there"})))),
     group("Big Screens", "gold",
       go("🎰", "Lucky Draw", "draw", "Projector", "gold"),
       go("👑", "King & Queen", "awards", "Projector", "violet")),
@@ -2730,7 +2737,6 @@ function viewDashboard(){
   async function settingsTab(fromCache){
     const pin = pinNow();
     /* Long Service has its own data: open it at once, and don't rebuild it when other settings refresh */
-    if (setTab === "lsa"){ if (!setBox.querySelector(".lsa-ed")){ setBox.innerHTML = ""; setBox.append(lsaEditor(pin)); } return; }
     if (setTab === "clear"){ if (!setBox.querySelector(".clr")) { setBox.innerHTML = ""; setBox.append(clearPane(pin)); } return; }
     if (!cache){ const c = peek("apiAdminState", pin); if (c) cache = c; }
     if (!cache){ setBox.innerHTML = ""; setBox.append(el("p", {class:"muted small", text:"Loading…"})); await prefetch().catch(() => {}); }
@@ -2836,8 +2842,8 @@ function viewDashboard(){
         setBox.append(
           H3("Table Size"), el("div", {class:"row"}, el("span", {text:"Seats per table"}), seats, el("span", {text:"Number of tables"}), count),
           note("Staff of the same department sit together: each new person goes to a table of their department with a free seat, otherwise to the next empty table. 0 tables = not decided yet (tables are added as needed)."),
-          H3("VIP Tables"), el("div", {class:"row", style:"margin-top:0"}, resv),
-          note("Staff are never seated at these tables (kept for VIPs)."),
+          H3("Reserved Tables"), el("div", {class:"row", style:"margin-top:0"}, resv),
+          note("Staff are never seated at these tables (kept free for guests)."),
           el("div", {class:"row"}, saveT),
           H3("Show Table Number to Staff"), seg("ds-showt", [[true, "Show after registering"], [false, "Hide for now"]], r.showTable !== false, v => { r.showTable = v; bg(call("apiSaveRegSettings", pin, {showTable:v})); }),
           H3("Re-seat Everyone"), note("Use this after the number of seats or tables is confirmed. Staff see their new table when they open the registration page again."),
@@ -2877,34 +2883,6 @@ function viewDashboard(){
             el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["Department", "Registered", "Needs", "Tables"].map(h => el("th", {text:h})))), listBody)),
             el("div", {class:"row"}, suggest, saveD, saveSeat, clearD));
         }
-      }
-      if (setTab === "lsa"){ setBox.innerHTML = ""; setBox.append(lsaEditor(pin)); return; }
-      if (setTab === "vip"){
-        const r = cache.reg;
-        setBox.innerHTML = "";
-        if (!r.vips){ setBox.append(note("VIP guests need the new Code.gs. Update the Apps Script (Deploy > Manage deployments > Edit > New version), then reload this page.")); return; }
-        const list = r.vips.map(v => Object.assign({}, v));
-        const tb = el("tbody");
-        const inp = (v, ph, w, set, type) => { const i = el("input", {type:type || "text", value:v == null ? "" : String(v), placeholder:ph, style:w ? "width:" + w : null}); i.addEventListener("input", () => { set(i.value); dirty = true; }); return i; };
-        const paint = () => { tb.innerHTML = "";
-          if (!list.length) tb.append(el("tr", null, el("td", {colspan:"5", class:"muted small", text:"No VIP guests yet. Add them one by one, or paste a list below."})));
-          list.forEach((v, i) => tb.append(el("tr", null,
-            el("td", null, inp(v.name, "Name", null, x => v.name = x)), el("td", null, inp(v.title, "Title / organisation", null, x => v.title = x)),
-            el("td", null, inp(v.table, "Auto", "4.5rem", x => v.table = x, "number")), el("td", null, inp(v.notes, "Notes", null, x => v.notes = x)),
-            el("td", null, el("button", {class:"btn mini", type:"button", text:"✕", onclick:() => { list.splice(i, 1); dirty = true; paint(); }}))))); };
-        paint();
-        const save = el("button", {class:"btn primary", type:"button", text:"Save VIP Guests", onclick:() => { dirty = false; bg(call("apiSaveVips", pin, list), x => { cache.reg = x; settingsTab(true); load(); }); }});
-        const paste = el("textarea", {rows:"4", style:"width:100%", placeholder:"One VIP per line:  Name, Title / Organisation, Table (optional)\ne.g.  Dato’ Ahmad Ali, Guest of Honour, 1"});
-        const addPaste = el("button", {class:"btn", type:"button", text:"+ Add these to the list", onclick:() => {
-          const lines = paste.value.split(/\n+/).map(x => x.trim()).filter(Boolean); let n = 0;
-          lines.forEach(l => { const c = l.split(/\t|,/).map(x => x.trim()); if (!c[0] || /^name$/i.test(c[0])) return; list.push({name:c[0], title:c[1] || "", table:(c[2] || "").replace(/\D/g, ""), notes:c[3] || ""}); n++; });
-          paste.value = ""; dirty = true; paint(); toast(n + " VIP" + (n === 1 ? "" : "s") + " added. Press “Save VIP Guests” to keep them."); }});
-        setBox.append(
-          note("VIP guests are seated at the VIP tables (set them in the Tables tab: " + (r.reserved || "none yet") + "). Leave Table empty to seat a VIP automatically at a VIP table with a free seat. VIPs are not in the lucky draw or the King & Queen voting."),
-          el("div", {class:"tablewrap"}, el("table", {class:"tbl vip-tbl"}, el("thead", null, el("tr", null, ["Name", "Title / Organisation", "Table", "Notes", ""].map(h => el("th", {text:h})))), tb)),
-          el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"+ Add VIP", onclick:() => { list.push({name:"", title:"", table:"", notes:""}); paint(); }}), save),
-          H3("Add from a List"), note("Copy the rows from Excel or type them, one VIP per line: Name, Title / Organisation, Table. Then press “Save VIP Guests”."),
-          paste, el("div", {class:"row"}, addPaste));
       }
       if (setTab === "noms"){
         const V = cache.awards;
@@ -3221,7 +3199,7 @@ function viewDashboard(){
       dlItem("✅", "Staff Registered & Voted", "Who registered and who voted", dlRegVote, "pink"),
       dlItem("👑", "Best Dressed Votes", "King & Queen results and every vote", dlVotes, "violet"),
       dlItem("🎰", "Lucky Draw Winners", "Prize, number, name and status", dlDraw, "gold"),
-      dlItem("🍽", "Seating Plan", "Every table: VIPs and staff by department", async () => dlSeating(), "teal")));
+      dlItem("🍽", "Seating Plan", "Every table: staff by department", async () => dlSeating(), "teal")));
   /* quick access: every setting one click away */
   const openSet = k => { setCard.open = true; const b = Array.from(setTabs.children).find(x => x.dataset.k === k); if (b) b.click(); setTimeout(() => setCard.scrollIntoView({behavior:"smooth", block:"start"}), 60); };
   /* clear test data: everything from the rehearsal goes; settings, prizes and the PIN stay */
@@ -3262,7 +3240,6 @@ function viewDashboard(){
     qb("📝", "Registration", () => openSet("reg"), "teal"),
     qb("🍽", "Tables & Seats", () => openSet("tables"), "teal"),
     qb("🏷", "Department → Table", () => { openSet("tables"); setTimeout(() => { const d = document.getElementById("deptTables"); if (d) d.scrollIntoView({behavior:"smooth", block:"start"}); }, 900); }, "teal"),
-    qb("⭐", "VIP Guests", () => openSet("vip"), "gold"),
     qb("🎰", "Lucky Draw", () => openSet("draw"), "gold"),
     qb("🎁", "Prizes", () => openSet("prizes"), "orange"),
     qb("🗳", "Voting", () => openSet("vote"), "magenta"),
@@ -3311,7 +3288,34 @@ function viewDashboard(){
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("📊", "Voting", () => openSet("vote")),
       sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("🔁", "Copy Demo Data", () => importDemo()),
       sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")));
+  /* copy registrations from the Demo sheet: read them from the Demo link (AJAX), save them here */
+  function importDemo(){
+    const DEMO = "https://script.google.com/macros/s/AKfycbz-LqSpkU2MoQ6f_lpfujrstRI8NuJX8VXITolHSNSiU3nIiK0Az_Hj4nz5vJsXv53wRQ/exec";
+    const url = el("input", {type:"url", value:DEMO, "aria-label":"Demo link"}), dpin = el("input", {type:"password", inputmode:"numeric", value:PIN.get() || "", placeholder:"Demo staff PIN", "aria-label":"Demo staff PIN"});
+    const msg = el("p", {class:"msg", role:"status"}), go = el("button", {class:"btn primary", type:"submit", text:"Copy registrations"});
+    const close = () => ov.remove();
+    const f = el("form", {class:"imp-form"}, el("label", {class:"f", text:"Demo link (the old /exec link)"}), url, el("label", {class:"f", text:"Demo staff PIN"}), dpin, msg,
+      el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"Close", onclick:close}), go));
+    const ov = el("div", {class:"imp-ov", onclick:e => { if (e.target === ov) close(); }}, el("div", {class:"card imp-card"}, el("h3", {text:"🔁 Copy Demo Data"}),
+      el("p", {class:"muted small", text:"Copies everyone registered in the Demo sheet into this sheet, with the same lucky number and table. People already here are skipped. Photos are not copied (staff can add them again)."}), f));
+    f.addEventListener("submit", async e => { e.preventDefault(); go.disabled = true; msg.textContent = "Reading the Demo sheet…";
+      try{
+        const res = await fetch(url.value.trim(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"apiDashboard", args:[dpin.value.trim()]}), credentials:"omit", redirect:"follow"});
+        let j; try{ j = JSON.parse(await res.text()); }catch(x){ throw new Error("The Demo link didn’t answer. Check the link."); }
+        if (!j.ok) throw new Error(j.error || "The Demo sheet said no.");
+        const rows = (j.result && j.result.rows) || [];
+        if (!rows.length){ msg.textContent = "The Demo sheet has no registrations."; go.disabled = false; return; }
+        msg.textContent = "Saving " + rows.length + " registrations here…";
+        const r = await call("apiImportRegs", PIN.get(), rows);
+        msg.textContent = "✓ " + r.added + " copied" + (r.skipped ? " · " + r.skipped + " already here (skipped)" : "") + ".";
+        toast("✓ " + r.added + " registrations copied from Demo."); lastTotal = null; load();
+      }catch(err){ msg.textContent = /Unknown/i.test(errText(err)) ? "This needs the new Code.gs on this sheet (Deploy → New version)." : errText(err); }
+      go.disabled = false; });
+    document.body.append(ov); setTimeout(() => dpin.focus(), 30);
+    const esc = e => { if (e.key === "Escape"){ close(); document.removeEventListener("keydown", esc); } }; document.addEventListener("keydown", esc);
+  }
   /* one colour per menu section, so each group is easy to spot */
   { let tone = "reg"; side.querySelectorAll(".sb-list > *").forEach(n => {
       if (n.classList.contains("sb-sec")){ const t = n.textContent.toLowerCase(); tone = /screen|big/.test(t) ? "big" : /vot/.test(t) ? "vote" : /sett/.test(t) ? "set" : "reg"; }
@@ -3452,13 +3456,18 @@ function viewDashboard(){
       else voteBox.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"The full results (top 10, with Top 3 / Top 5 stage buttons) appear here as soon as voting is closed."}));
     }catch(e){}
   }
+  let lastVer = "", lastFull = 0, votesBusy = false, votesAt = 0;
   async function load(){
-    loadVotes();
+    if (!votesBusy && Date.now() - votesAt > 3800){ votesBusy = true; votesAt = Date.now(); Promise.resolve(loadVotes()).finally(() => votesBusy = false); }
     try{
       const first = lastTotal === null, cached = first ? peek("apiDashboard", PIN.get()) : null;
-      const d = cached || await call("apiDashboard", PIN.get());
+      /* full copy at the start and every 20 s; in between the server answers {same:true} when nothing changed */
+      const full = first || !lastVer || Date.now() - lastFull > 20000;
+      let d = cached || (first ? await call("apiDashboard", PIN.get()) : await (typeof apiPost === "function" ? apiPost("apiDashboard", [PIN.get(), full ? "" : lastVer]) : call("apiDashboard", PIN.get())));
       if (cached) setTimeout(load, 50);   /* shown at once from the last copy; fresh data right after */
-      const sig = JSON.stringify(d);
+      if (d && d.same){ lastAt.textContent = "Live · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
+      if (!cached){ lastVer = d.ver || ""; if (full) lastFull = Date.now(); }
+      const sig = d.ver || JSON.stringify(d);
       if (sig === lastSig){ lastAt.textContent = "Live · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
       lastSig = sig;   /* nothing new → no redraw, so clicks never stutter */
       rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; paintSeats(); paintRsvp();
@@ -3498,7 +3507,7 @@ function viewDashboard(){
       latest.forEach(r => feed.append(el("li", null, el("span", {class:"n", text:String(r.luckyNo)}), el("span", null, el("b", {text:r.name}), el("div", {class:"sub", text:[r.staffId, r.dept, r.table ? "Table " + r.table : ""].filter(Boolean).join(" · ")})), el("span", {class:"sub", text:r.time}))));
       lastAt.textContent = "Live · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
       live.classList.remove("off");
-    }catch(e){ live.classList.add("off"); if (/PIN/i.test(errText(e))){ PIN.del(); viewDashboard(); } }
+    }catch(e){ live.classList.add("off"); if (isPinErr(e)){ PIN.del(); try{ sessionStorage.setItem("ghg-pinmsg", "Please enter the staff PIN again."); }catch(e2){} location.reload(); } }
   }
   let loading = false; const tick = () => { if (loading || document.documentElement.classList.contains("pv-open") || document.hidden) return; loading = true; Promise.resolve(load()).finally(() => loading = false); };
   load(); setInterval(tick, 2000);
@@ -3513,16 +3522,7 @@ function viewDashboard(){
 function staffGate(title, sub, next){
   const saved = PIN.get();
   if (saved){ next(saved); return; }
-  clear();
-  const inp = el("input", {type:"password", inputmode:"numeric", autocomplete:"off", "aria-label":"Staff PIN", placeholder:"Staff PIN"});
-  const msg = el("p", {class:"msg", role:"status"});
-  const btn = el("button", {class:"btn primary big", type:"submit", text:"Open"});
-  const f = el("form", null, inp, msg, btn);
-  f.addEventListener("submit", async e => { e.preventDefault(); btn.disabled = true;
-    try{ await call("apiCheckPin", inp.value); PIN.set(inp.value); next(inp.value); }
-    catch(err){ msg.textContent = errText(err); btn.disabled = false; inp.select(); } });
-  app.append(el("div", {class:"card center"}, el("h2", {text:title}), el("p", {class:"muted", text:sub}), f));
-  inp.focus();
+  pinGateCard(title, sub, "Open", v => { clear(); next(v); });
 }
 
 /* ---------- sound: music for each moment + tiered draw effects (Web Audio, no files needed) ----------
@@ -4054,6 +4054,84 @@ function bdTag(text){ return el("p", {class:"bd-tag"}, el("span", {class:"bd-lin
 const CAT_ORDER = ["KING", "QUEEN"];   /* King on the left, Queen on the right */
 function initials(n){ return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase(); }
 
+/* ---------- Best Dress / backdrop: continuous effects on one light canvas (fireworks, smoke, petals, rising lights) ----------
+   mode "celebrate": fireworks + petals + smoke · "backdrop": rising golden lights, slow soft fireworks, drifting mist
+   mode "wait": smoke + sparks rising (countdown) · "" : off. Runs until the slide changes. */
+function showFx(host){
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cv = el("canvas", {class:"fx-cv", "aria-hidden":"true"}); host.append(cv);
+  const g = cv.getContext("2d");
+  let W = 0, H = 0, mode = "", raf = 0, last = 0, tFw = 0, tSmoke = 0, tPetal = 0, tBokeh = 0, cat = "QUEEN";
+  const P = [];   /* every particle: {k:kind, x,y,vx,vy,life,max,size,col,rot,vr} */
+  const COLS = {QUEEN:["#FFD36E","#FF7AC6","#FFB3D9","#C69BFF","#FFF3C4"], KING:["#FFD36E","#7FB2FF","#B57BFF","#9BE8CF","#FFF3C4"]};
+  function size(){ const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); addEventListener("resize", size);
+  /* soft round sprites drawn once (much faster than gradients every frame) */
+  const sprite = (r, stops) => { const c = document.createElement("canvas"); c.width = c.height = r * 2; const x = c.getContext("2d"), gr = x.createRadialGradient(r, r, 0, r, r, r);
+    stops.forEach(([o, col]) => gr.addColorStop(o, col)); x.fillStyle = gr; x.fillRect(0, 0, r * 2, r * 2); return c; };
+  const SMOKE = [sprite(128, [[0, "rgba(200,170,255,.20)"], [.5, "rgba(150,110,220,.09)"], [1, "rgba(120,80,200,0)"]]),
+                 sprite(128, [[0, "rgba(255,210,150,.16)"], [.5, "rgba(255,160,200,.07)"], [1, "rgba(255,140,200,0)"]])];
+  const GLOW = sprite(32, [[0, "rgba(255,245,210,1)"], [.25, "rgba(255,215,130,.6)"], [1, "rgba(255,200,120,0)"]]);
+  const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+  const count = k => { let n = 0; for (const p of P) if (p.k === k) n++; return n; };
+  function rocket(soft){ const x = rnd(W * .12, W * .88); P.push({k:"rk", x, y:H + 10, vx:rnd(-.4, .4), vy:-rnd(H * .0105, H * .013) * (soft ? .85 : 1), life:0, max:999, ty:rnd(H * .12, H * .42), soft, col:pick(COLS[cat])}); }
+  function burst(x, y, soft){
+    const cols = COLS[cat], n = soft ? 46 : rnd(70, 95) | 0, sp = soft ? 2.4 : rnd(3.2, 4.6), c1 = pick(cols), c2 = pick(cols);
+    for (let i = 0; i < n && P.length < 900; i++){ const a = (i / n) * Math.PI * 2 + rnd(-.05, .05), v = sp * rnd(.55, 1);
+      P.push({k:"sp", x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:0, max:rnd(55, 85), size:rnd(1.4, 2.4), col:i % 3 ? c1 : c2, tw:Math.random() < .3}); }
+    P.push({k:"fl", x, y, life:0, max:14, size:soft ? 70 : 120});
+  }
+  function petal(){ P.push({k:"pt", x:rnd(-20, W + 20), y:-20, vx:rnd(-.3, .6), vy:rnd(.6, 1.3), life:0, max:9999, size:rnd(6, 11), rot:rnd(0, 6.3), vr:rnd(-.04, .04), sw:rnd(0, 6.3), col:pick(cat === "KING" ? ["#FFE08A","#B9D4FF","#FFFFFF","#E3C9FF"] : ["#FFB3D9","#FF7AC6","#FFE08A","#FFFFFF"])}); }
+  function smoke(low){ P.push({k:"sm", x:rnd(-60, W + 60), y:low ? H + rnd(20, 80) : rnd(H * .55, H + 60), vx:rnd(-.25, .25), vy:-rnd(.15, .45), life:0, max:rnd(420, 640), size:rnd(180, 320), img:pick(SMOKE)}); }
+  function bokeh(){ P.push({k:"bk", x:rnd(0, W), y:H + 10, vx:rnd(-.2, .2), vy:-rnd(.35, .9), life:0, max:rnd(500, 900), size:rnd(3, 9), sw:rnd(0, 6.3)}); }
+  function step(t){
+    raf = requestAnimationFrame(step);
+    if (document.hidden) return;
+    const dt = Math.min(50, t - (last || t)); last = t; const f = dt / 16.7;
+    /* spawn by mode */
+    if (mode === "celebrate"){
+      if ((tFw -= dt) <= 0){ rocket(false); if (Math.random() < .45) setTimeout(() => mode === "celebrate" && rocket(false), 260); tFw = rnd(650, 1150); }
+      if ((tPetal -= dt) <= 0 && count("pt") < 46){ petal(); tPetal = rnd(90, 170); }
+      if ((tSmoke -= dt) <= 0 && count("sm") < 10){ smoke(true); tSmoke = rnd(700, 1200); }
+    } else if (mode === "backdrop"){
+      if ((tBokeh -= dt) <= 0 && count("bk") < 60){ bokeh(); tBokeh = rnd(70, 140); }
+      if ((tFw -= dt) <= 0){ rocket(true); tFw = rnd(2600, 4200); }
+      if ((tSmoke -= dt) <= 0 && count("sm") < 8){ smoke(true); tSmoke = rnd(1200, 2000); }
+    } else if (mode === "wait"){
+      if ((tSmoke -= dt) <= 0 && count("sm") < 12){ smoke(false); tSmoke = rnd(350, 600); }
+      if ((tBokeh -= dt) <= 0 && count("bk") < 70){ bokeh(); tBokeh = rnd(40, 80); }
+    }
+    g.clearRect(0, 0, W, H);
+    for (let i = P.length - 1; i >= 0; i--){
+      const p = P[i]; p.life += f;
+      if (p.k === "sm"){ p.x += p.vx * f; p.y += p.vy * f; const a = Math.sin(Math.min(1, p.life / p.max) * Math.PI); g.globalAlpha = a * .9; const s = p.size * (1 + p.life / p.max * .6); g.drawImage(p.img, p.x - s / 2, p.y - s / 2, s, s); }
+      else if (p.k === "bk"){ p.sw += .02 * f; p.x += (p.vx + Math.sin(p.sw) * .3) * f; p.y += p.vy * f; const a = Math.sin(Math.min(1, p.life / p.max) * Math.PI); g.globalAlpha = a * .8; const s = p.size * 4; g.drawImage(GLOW, p.x - s / 2, p.y - s / 2, s, s); }
+      else if (p.k === "pt"){ p.sw += .03 * f; p.rot += p.vr * f; p.x += (p.vx + Math.sin(p.sw) * .8) * f; p.y += p.vy * f;
+        g.globalAlpha = .85; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.scale(1, .55 + .45 * Math.abs(Math.sin(p.sw))); g.fillStyle = p.col; g.beginPath(); g.ellipse(0, 0, p.size, p.size * .55, 0, 0, Math.PI * 2); g.fill(); g.restore();
+        if (p.y > H + 30) p.life = p.max = 1; }
+      else if (p.k === "rk"){ p.x += p.vx * f; p.y += p.vy * f; p.vy *= .993; g.globalAlpha = 1; g.drawImage(GLOW, p.x - 8, p.y - 8, 16, 16);
+        if (Math.random() < .7) P.push({k:"tr", x:p.x + rnd(-1, 1), y:p.y + 4, vx:rnd(-.2, .2), vy:rnd(.4, 1), life:0, max:22, size:1.6});
+        if (p.y <= p.ty || p.vy > -1.2){ burst(p.x, p.y, p.soft); p.life = p.max; } }
+      else if (p.k === "tr"){ p.x += p.vx * f; p.y += p.vy * f; g.globalAlpha = (1 - p.life / p.max) * .7; g.fillStyle = "#FFE7B0"; g.fillRect(p.x, p.y, p.size, p.size); }
+      else if (p.k === "sp"){ p.vx *= .985; p.vy = p.vy * .985 + .045 * f; p.x += p.vx * f; p.y += p.vy * f; const a = 1 - p.life / p.max;
+        g.globalAlpha = p.tw ? a * (.4 + .6 * Math.abs(Math.sin(p.life * .5))) : a; g.fillStyle = p.col; g.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        if (a > .5){ g.globalAlpha = a * .35; g.drawImage(GLOW, p.x - 5, p.y - 5, 10, 10); } }
+      else if (p.k === "fl"){ g.globalAlpha = (1 - p.life / p.max) * .5; const s = p.size * (1 + p.life / p.max); g.drawImage(GLOW, p.x - s / 2, p.y - s / 2, s, s); }
+      if (p.life >= p.max) P.splice(i, 1);
+    }
+    g.globalAlpha = 1;
+  }
+  return {
+    mode(m, c){ if (reduce){ m = ""; } cat = c || cat; if (m === mode) return; mode = m; tFw = 300; tSmoke = 0; tPetal = 0; tBokeh = 0;
+      if (!m){ P.length = 0; g.clearRect(0, 0, W, H); cancelAnimationFrame(raf); raf = 0; return; }
+      if (!raf){ last = 0; raf = requestAnimationFrame(step); }
+      if (m === "celebrate"){ rocket(false); setTimeout(() => mode === "celebrate" && rocket(false), 200); setTimeout(() => mode === "celebrate" && rocket(false), 450); for (let k = 0; k < 6; k++) smoke(true); }
+      if (m === "backdrop"){ for (let k = 0; k < 25; k++){ bokeh(); const b = P[P.length - 1]; b.y = rnd(H * .2, H); b.life = rnd(0, b.max * .6); } for (let k = 0; k < 5; k++) smoke(true); }
+      if (m === "wait"){ for (let k = 0; k < 8; k++) smoke(false); } },
+    stop(){ this.mode(""); }
+  };
+}
+
 /* ---------- Best Dress show: slides for the LED screen (→ / Space / clicker = next, ← = back) ---------- */
 function viewBestDress(pin){
   document.body.classList.add("drawmode", "bdshow"); clear(); liteOnBigScreen();
@@ -4067,8 +4145,13 @@ function viewBestDress(pin){
   const dots = el("div", {class:"bd-dots", "aria-hidden":"true"});
   const prevB = el("button", {class:"bd-nav", type:"button", title:"Back (←)", text:"‹", onclick:() => back()});
   const nextB = el("button", {class:"bd-nav", type:"button", title:"Next (→ / Space)", text:"›", onclick:() => go(1)});
-  const stopB = el("button", {class:"bd-stop", type:"button", title:"Stop the music", onclick:() => { hush = true; track = ""; try{ MUSIC.stop(500); }catch(e){} }}, "🔇");
-  app.append(el("div", {class:"bd-show"}, sky, stage), el("div", {class:"bd-ctl"}, dots, stopB, prevB, nextB));
+  const stopB = el("button", {class:"bd-stop", type:"button", onclick:() => { hush = !hush; paintStop(); if (hush){ track = ""; try{ MUSIC.stop(500); }catch(e){} } else { track = ""; music(); } }});
+  function paintStop(){ stopB.textContent = hush ? "🔇" : "🔊"; stopB.title = hush ? "Music is OFF – click to play" : "Music is ON – click to stop"; stopB.classList.toggle("off", hush); }
+  paintStop();
+  const fxl = el("div", {class:"bd-fxl", "aria-hidden":"true"});
+  app.append(el("div", {class:"bd-show"}, fxl, sky, stage), el("div", {class:"bd-ctl"}, dots, stopB, prevB, nextB));
+  const FX = showFx(fxl);
+  let cdT = [], waitP = null;   /* countdown timers on the reveal slides */
   const label = c => (A && A.labels && A.labels[c]) || (c === "KING" ? "King of the Night" : "Queen of the Night");
   const noms = c => !A ? [] : A.nominees.filter(n => n.cat === c).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
   const winners = c => { if (!A) return []; const L = A.nominees.filter(n => n.cat === c).sort((a, b) => b.votes - a.votes); const top = L.length ? L[0].votes : 0; return top > 0 ? L.filter(n => n.votes === top) : []; };
@@ -4090,7 +4173,7 @@ function viewBestDress(pin){
     style:"left:" + (4 + (j * 37 % 92)) + "%;top:" + (j % 2 ? 78 + (j * 13 % 18) : -6 + (j * 17 % 20)) + "%;animation-delay:" + (1.2 + j * .45).toFixed(2) + "s;font-size:" + (18 + (j * 7 % 26)) + "px"})));
   const bigTitle = text => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text), sparks(9));
   const halo = () => el("div", {class:"bd-halo", "aria-hidden":"true"});
-  const heading = (t, sub) => el("div", {class:"bd-heading"}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
+  const heading = (t, sub, compact) => el("div", {class:"bd-heading" + (compact ? " compact" : "")}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
   const slide = (cls, kids) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids));
   /* music for each slide (MP3 files in the GitHub folder only; the QR slide is silent) */
   function music(){
@@ -4101,11 +4184,13 @@ function viewBestDress(pin){
       : k === "both" ? mp3["award2.mp3"] || (A && A.music) || mp3["awards.mp3"] : "";
     if ((want || "") === track) return; track = want || "";
     try{ MUSIC.stop(track ? 300 : 700); }catch(e){}
-    if (track){ const t = track, loop = !(k.indexOf("reveal") === 0 && !phase); setTimeout(() => { if (track === t) MUSIC.play(t, "Best Dress", 85, loop); }, 320); }
+    /* balanced volume: softer under the live results and nominees, full for the reveal */
+    const vol = k === "live" ? 38 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
+    if (track){ const t = track, loop = !(k.indexOf("reveal") === 0 && !phase); setTimeout(() => { if (track === t) MUSIC.play(t, "Best Dress", vol, loop); }, 320); }
   }
   function celebrate(cat, calm){
     if (reduce) return; sky.innerHTML = ""; const cv = el("canvas"); sky.append(cv);
-    try{ celebrationSky(sky, cv, calm ? 2 : 3, cat, !!calm); }catch(e){} confetti(); if (!calm) setTimeout(confetti, 1100); try{ burstFx(cat, true); }catch(e){}
+    cv.remove(); if (!calm) confetti();
   }
   /* photo height that fits n cards across the screen */
   const fitH = (n, h) => "height:min(" + h + "vh, calc((92vw - " + (n - 1) * 2.4 + "vw) / " + n + " * 1.333))";
@@ -4118,6 +4203,7 @@ function viewBestDress(pin){
   const liveList = cat => !A ? [] : A.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name)).slice(0, 6);
   function render(){
     const k = SL[i]; stage.innerHTML = ""; sky.innerHTML = ""; stage.className = "bd-stage s-" + k;
+    cdT.forEach(clearTimeout); cdT = [];
     { const cf = document.getElementById("confetti"); if (cf) cf.remove(); }
     dots.innerHTML = ""; SL.forEach((_, n) => dots.append(el("i", {class: n === i ? "on" : ""})));
     prevB.disabled = i === 0 && !phase; nextB.disabled = i === SL.length - 1;
@@ -4129,8 +4215,8 @@ function viewBestDress(pin){
       c = slide("title " + cat.toLowerCase(), [halo(), twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
     } else if (k === "kingNoms" || k === "queenNoms"){
       const cat = k === "kingNoms" ? "KING" : "QUEEN", L = noms(cat);
-      c = slide("noms " + cat.toLowerCase(), [heading(label(cat), L.length > 3 ? "Nominees" : "Top 3 Nominees"),
-        L.length ? el("div", {class:"bd-ngrid"}, L.map((n, j) => el("div", {class:"bd-ncard", style:"animation-delay:" + (j * .16) + "s"}, pic(n, "nom", fitH(L.length, 54)),
+      c = slide("noms " + cat.toLowerCase(), [heading(label(cat), L.length > 3 ? "Nominees" : "Top 3 Nominees", true),
+        L.length ? el("div", {class:"bd-ngrid"}, L.map((n, j) => el("div", {class:"bd-ncard", style:"animation-delay:" + (j * .16) + "s"}, pic(n, "nom", fitH(L.length, 59)),
           fx("b", "bd-nname", n.name, .4 + j * .15, true), el("small", {class:"bd-up", style:"animation-delay:" + (.9 + j * .15).toFixed(2) + "s", text:details(n)})))) : el("p", {class:"bd-empty", text:"Nominees will appear here once the committee adds them in the dashboard."})]);
     } else if (k === "qr"){
       c = slide("qr", [heading("Vote for King & Queen"),
@@ -4148,16 +4234,21 @@ function viewBestDress(pin){
     } else if (k === "revealKing" || k === "revealQueen"){
       const cat = k === "revealKing" ? "KING" : "QUEEN", W = winners(cat);
       if (!phase){
-        c = slide("rev wait " + cat.toLowerCase(), [heading(label(cat)), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("div", {class:"bd-and"}, fx("p", "bd-andt", "And the " + label(cat) + " is…", .4)))]);
+        const num = el("p", {class:"bd-cd", "aria-live":"polite"});
+        c = slide("rev wait " + cat.toLowerCase(), [heading(label(cat), null, true), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("div", {class:"bd-and"}, fx("p", "bd-andt", "And the " + label(cat) + " is…", .4)), num)]);
+        /* countdown in time with Countdown.mp3: 5 4 3 2 1, then the winner appears by itself on the big hit */
+        const t0 = 320; [5, 4, 3, 2, 1].forEach((n, j) => cdT.push(setTimeout(() => { num.textContent = String(n); num.classList.remove("go"); void num.offsetWidth; num.classList.add("go"); }, t0 + 4000 + j * 1000)));
+        cdT.push(setTimeout(() => { if (SL[i] === k && !phase) revealNow(); }, t0 + 9000));
+        waitP = prepReveal();
       } else {
-        c = slide("rev on " + cat.toLowerCase(), [heading(label(cat)),
-          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, pic(n, "big", fitH(W.length, 47)), fx("b", "bd-wname", n.name, .9),
-            el("small", {class:"bd-up", style:"animation-delay:1.6s", text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")})))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
+        c = slide("rev on " + cat.toLowerCase(), [heading(label(cat), null, true),
+          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, pic(n, "big", fitH(W.length, 55)), fx("b", "bd-wname", n.name, .9),
+            el("p", {class:"bd-wmeta bd-up", style:"animation-delay:1.5s"}, el("span", {text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")}))))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
       }
     } else if (k === "both"){
-      c = slide("both", [heading("King & Queen of the Night"),
+      c = slide("both", [heading("King & Queen of the Night", null, true),
         el("div", {class:"bd-bgrid"}, CAT_ORDER.map(cat => { const W = winners(cat); return el("div", {class:"bd-bcard " + cat.toLowerCase()}, el("p", {class:"bd-blabel"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
-          W.length ? [pic(W[0], "big", "height:43vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
+          W.length ? [pic(W[0], "big", "height:51vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
     } else {
       c = el("div", {class:"bd-slide back"}, el("header", {class:"bd-top big"}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"})),
         el("div", {class:"bd-main"}, el("p", {class:"bd-kick bd-up", style:"animation-delay:.2s", text:"Annual Dinner 2027"}), el("div", {class:"bd-tw"}, fx("h1", "bd-ttl", "Global Harmony Gala", .4), sparks(9)),
@@ -4167,6 +4258,7 @@ function viewBestDress(pin){
     stage.append(c);
     if ((k === "revealKing" || k === "revealQueen") && phase) celebrate(k === "revealKing" ? "KING" : "QUEEN");
     if (k === "both") celebrate("QUEEN", true);
+    FX.mode((k === "revealKing" || k === "revealQueen") ? (phase ? "celebrate" : "wait") : k === "both" ? "celebrate" : k === "backdrop" ? "backdrop" : "", k === "revealKing" ? "KING" : "QUEEN");
     music();
   }
   /* live votes: change the bars and numbers in place (no flashing, no re-drawing the photos) */
@@ -4178,14 +4270,16 @@ function viewBestDress(pin){
   }
   async function toggleVoting(){ if (!A) return; try{ A = await call("apiSetVoting", pin, !A.open); toast(A.open ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); if (SL[i] === "qr" || SL[i] === "live") render(); }catch(e){ toast(errText(e)); } }
   let moving = false;
+  function prepReveal(){ return (async () => { if (A && A.open){ try{ A = await call("apiSetVoting", pin, false); }catch(e){} } await load(true); })(); }
+  async function revealNow(){
+    if (moving) return; moving = true;
+    try{ await Promise.race([waitP || prepReveal(), new Promise(r => setTimeout(r, 2500))]); }finally{ moving = false; }
+    phase = 1; render();
+  }
   async function go(d){
     if (moving) return;
     const k = SL[i];
-    if (d > 0 && (k === "revealKing" || k === "revealQueen") && !phase){   /* first Next on a reveal slide: show the winner */
-      moving = true;
-      try{ if (A && A.open){ try{ A = await call("apiSetVoting", pin, false); }catch(e){} } await load(true); }finally{ moving = false; }
-      phase = 1; render(); return;
-    }
+    if (d > 0 && (k === "revealKing" || k === "revealQueen") && !phase){ revealNow(); return; }   /* Next during the countdown: show the winner now */
     const n = i + d; if (n < 0 || n >= SL.length) return;
     i = n; phase = 0; hush = false; render();
     try{ history.replaceState(null, "", location.href.replace(/([?&])slide=\d+/, "$1slide=" + i)); }catch(e){}
@@ -4229,7 +4323,7 @@ function viewBestDress(pin){
       const setChanged = !before || sigOf(before) !== sigOf(A);
       if (k === "live" || k === "qr"){ if (setChanged || before.open !== A.open || !updateLive()) render(); }
       else if ((k === "kingNoms" || k === "queenNoms") && (setChanged || phChanged)) render();
-    }catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } }
+    }catch(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } }
   }
   /* live: votes every 2 s on the QR / results slides, otherwise every 10 s; photos every 30 s */
   let busyL = false, lastL = 0, lastP = Date.now();
@@ -4314,7 +4408,7 @@ function viewRoyalStage(pin){
   { const c = peek("apiAwardsState", pin), cp = peek("apiAwardPhotos", pin); if (cp) photos = cp; if (c){ A = c; setTimeout(paint, 0); } }   /* instant first screen */
   async function load(){
     try{ const r = await Promise.all([call("apiAwardsState", pin), call("apiAwardPhotos", pin).catch(() => ({}))]); A = r[0]; photos = r[1] || {}; paint(); }
-    catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
+    catch(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); }
   }
   async function reveal(auto, oneByOne){
     if (topN){ setMode(0); return; }   /* from the finalists: Space goes to the winners screen */
@@ -4635,189 +4729,6 @@ function shrinkPhotoFile(file){
     img.src = url;
   });
 }
-/* Long Service Award: pick recipients from the registrations, add years and a photo */
-function lsaEditor(pin, onSaved){
-  const box = el("div", {class:"lsa-ed"});
-  let L = null, photos = {}, regs = [], dirtyL = false;
-  const keyOf = r => r.staffId || r.name;
-  const msg = el("p", {class:"msg", role:"status"});
-  async function load(){
-    const cL = peek("apiLsaState", pin), cR = peek("apiDashboard", pin), cP = peek("apiLsaPhotos", pin);
-    if (cL){ L = JSON.parse(JSON.stringify(cL)); regs = (cR && cR.rows) || []; photos = cP || {}; paint(); }   /* instant: last copy */
-    else { box.innerHTML = ""; box.append(el("p", {class:"muted", text:"Loading…"})); }
-    const pPhotos = call("apiLsaPhotos", pin).catch(() => ({})), pRegs = call("apiDashboard", pin).catch(() => null);
-    try{ const fresh = await call("apiLsaState", pin); if (!dirtyL) L = JSON.parse(JSON.stringify(fresh)); }
-    catch(e){ if (cL) return; box.innerHTML = ""; box.append(el("p", {class:"msg", text: /Unknown|not a function|apiLsa/i.test(errText(e)) ? "The Long Service Award needs the new Code.gs (Deploy > Manage deployments > Edit > New version)." : errText(e)})); return; }
-    const d = await pRegs; regs = (d && d.rows) || [];
-    if (!dirtyL && !box.contains(document.activeElement)) paint();   /* don't redraw under someone typing */
-    const ph = await pPhotos; photos = Object.assign({}, ph, photos);
-    if (!dirtyL && !box.contains(document.activeElement)) paint();
-  }
-  async function save(quiet){
-    if (!quiet) toast("Saving…");
-    try{ L = await call("apiSaveLsa", pin, {title:L.title, music:L.music, recipients:L.recipients}); dirtyL = false; if (!quiet) toast("✓ Long Service Award saved."); if (onSaved) onSaved(L); paint(); return true; }
-    catch(e){ toast(errText(e)); return false; }
-  }
-  function paint(){
-    box.innerHTML = "";
-    const title = el("input", {type:"text", value:L.title, "aria-label":"Award title", style:"max-width:24rem"}); title.addEventListener("input", () => { L.title = title.value; dirtyL = true; });
-    const music = el("input", {type:"text", value:L.music || "", placeholder:"longservice.mp3  or  https://www.youtube.com/watch?v=…", "aria-label":"Award music"}); music.addEventListener("input", () => { L.music = music.value; dirtyL = true; });
-    /* search the registrations */
-    const q = el("input", {type:"text", placeholder:"🔍 Find staff: name, staff ID or department", autocomplete:"off", style:"max-width:26rem"});
-    const hits = el("div", {class:"lsa-hits"});
-    q.addEventListener("input", () => { const t = q.value.trim().toLowerCase(); hits.innerHTML = ""; if (t.length < 2) return;
-      const have = new Set(L.recipients.map(keyOf));
-      regs.filter(r => (r.name + " " + (r.staffId || "") + " " + (r.dept || "")).toLowerCase().indexOf(t) >= 0).slice(0, 8).forEach(r => hits.append(
-        el("button", {type:"button", class:"lsa-hit", disabled: have.has(r.staffId || r.name) || null, onclick:() => { L.recipients.push({staffId:r.staffId || "", name:r.name, dept:r.dept || "", org:r.org || "", years:"", note:"", music:""}); dirtyL = true; q.value = ""; hits.innerHTML = ""; paint(); }},
-          el("b", {text:r.name}), el("small", {text:[r.staffId, r.dept, r.org].filter(Boolean).join(" · ")}), el("span", {text: have.has(r.staffId || r.name) ? "✓ added" : "+ Add"}))));
-      if (!hits.children.length) hits.append(el("p", {class:"muted small", text:"No registered staff match. Use “Add someone not registered”."})); });
-    const manual = el("button", {class:"btn", type:"button", text:"✏️ Add manually", onclick:() => { L.recipients.push({staffId:"", name:"", dept:"", org:"", years:"", note:"", music:""}); dirtyL = true; paint();
-      const rows = box.querySelectorAll(".lsa-tbl tbody tr"); const last = rows[rows.length - 1]; if (last){ last.scrollIntoView({block:"center"}); const i = last.querySelector("input"); if (i) i.focus(); } }});
-    /* paste a list: one person per line — Staff ID or name, years (optional) */
-    const paste = el("textarea", {rows:"4", style:"width:100%", placeholder:"Paste the list here, one person per line:\nUOC1234, 25\nSiti Aminah binti Ali, 20\n(Staff ID or full name, then years of service)"});
-    const addList = el("button", {class:"btn", type:"button", text:"+ Add the list", onclick:() => {
-      const norm = v => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), have = new Set(L.recipients.map(keyOf));
-      let found = 0, manualN = 0;
-      paste.value.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => {
-        const c = line.split(/\t|,|;/).map(x => x.trim()), who = c[0], yrs = (c.slice(1).find(x => /\d/.test(x)) || "").replace(/[^0-9]/g, "");
-        if (!who || /^(staff|name|nama)/i.test(who)) return;
-        const id = who.toUpperCase().replace(/[^A-Z0-9]/g, "");
-        const r = regs.find(x => String(x.staffId || "").toUpperCase().replace(/[^A-Z0-9]/g, "") === id) || regs.find(x => norm(x.name) === norm(who));
-        if (r){ if (have.has(r.staffId || r.name)) return; L.recipients.push({staffId:r.staffId || "", name:r.name, dept:r.dept || "", org:r.org || "", years:yrs, note:"", music:""}); have.add(r.staffId || r.name); found++; }
-        else { L.recipients.push({staffId:/[a-z]/i.test(who) && /\d/.test(who) && !/\s/.test(who) ? id : "", name:/[a-z]/i.test(who) && /\d/.test(who) && !/\s/.test(who) ? who : who, dept:"", org:"", years:yrs, note:"", music:""}); manualN++; }
-      });
-      paste.value = ""; dirtyL = true; paint();
-      toast(found + " found in the registrations" + (manualN ? ", " + manualN + " not registered (check their details)" : "") + ". Press “Save Long Service Award”."); }});
-    const testBtn = el("button", {class:"btn mini", type:"button", text:"▶ Test 10 s", onclick:() => { const f = (music.value || "").trim() || "longservice.mp3"; MUSIC.play(f, "Test", 70, false).then(ok => { if (!ok) toast("Couldn’t play " + f + ". Is the file on GitHub?"); }); setTimeout(() => MUSIC.stop(800), 10000); }});
-    /* the list */
-    const tb = el("tbody");
-    L.recipients.forEach((r, i) => {
-      const inp = (k, ph, w) => { const x = el("input", {type:"text", value:r[k] || "", placeholder:ph, style:w ? "width:" + w : null}); x.addEventListener("input", () => { r[k] = x.value; dirtyL = true; }); return x; };
-      const pick = el("input", {type:"file", accept:"image/*", hidden:true});
-      pick.addEventListener("change", async () => { const f = pick.files && pick.files[0]; if (!f) return;
-        if (dirtyL && !(await save(true))) return;
-        try{ const data = await shrinkPhotoFile(f); const k = keyOf(r), before = photos[k]; photos[k] = data; paint(); toast("Saving the photo…");
-          try{ await call("apiSaveLsaPhoto", pin, k, data); toast("✓ Photo saved for " + r.name + "."); }catch(e){ photos[k] = before; paint(); toast(errText(e)); } }catch(e){ toast(errText(e)); } });
-      const pic = photos[keyOf(r)];
-      tb.append(el("tr", null,
-        el("td", {text:String(i + 1)}),
-        el("td", {class:"lsa-ph"}, el("button", {type:"button", class:"lsa-thumb", title:"Upload photo", onclick:() => pick.click()}, pic ? el("img", {src:pic, alt:""}) : el("span", {text:"📷"})),
-          el("button", {type:"button", class:"btn mini lsa-up", text: pic ? "Change" : "Upload photo", onclick:() => pick.click()}), pick),
-        el("td", null, regs.some(x => x.staffId && x.staffId === r.staffId)
-          ? [el("b", {text:r.name}), el("div", {class:"muted small", text:[r.staffId, r.dept, r.org].filter(Boolean).join(" · ") + " · from registration"})]
-          : el("div", {class:"lsa-manual"}, inp("name", "Full name"), inp("staffId", "Staff ID"), inp("dept", "Department"), inp("org", "Organisation"))),
-        el("td", null, inp("years", "e.g. 25", "5rem")),
-        el("td", null, inp("note", "Optional note", "10rem")),
-        el("td", null, el("div", {class:"lsa-mus"}, inp("music", "own song (optional)", "9rem"),
-          el("button", {class:"btn mini", type:"button", text:"▶", title:"Test 10 seconds", onclick:() => { const f = (r.music || "").trim(); if (!f){ toast("Type the MP3 file name first, e.g. ahmad.mp3"); return; }
-            MUSIC.play(f, "Test", 70, false).then(ok => { if (!ok) toast("Couldn’t play " + f + ". Is the file on GitHub?"); }); setTimeout(() => MUSIC.stop(800), 10000); }}))),
-        el("td", {class:"nowrap"},
-          el("button", {class:"btn mini", type:"button", text:"↑", disabled:i === 0 || null, onclick:() => { [L.recipients[i - 1], L.recipients[i]] = [L.recipients[i], L.recipients[i - 1]]; dirtyL = true; paint(); }}),
-          el("button", {class:"btn mini", type:"button", text:"↓", disabled:i === L.recipients.length - 1 || null, onclick:() => { [L.recipients[i + 1], L.recipients[i]] = [L.recipients[i], L.recipients[i + 1]]; dirtyL = true; paint(); }}),
-          el("button", {class:"btn mini", type:"button", text:"✕", onclick:() => { if (!confirm("Remove " + r.name + "?")) return; L.recipients.splice(i, 1); dirtyL = true; paint(); }}))));
-    });
-    if (!L.recipients.length) tb.append(el("tr", null, el("td", {colspan:"7", class:"muted small", text:"No recipients yet. Find staff above or paste a list."})));
-    box.append(
-      el("div", {class:"row"}, el("span", {text:"Title"}), title),
-      el("div", {class:"row"}, el("span", {text:"Music"}), music, testBtn),
-      el("p", {class:"muted small", text:"Award music plays while the recipients come up: an MP3 file next to index.html on GitHub (e.g. longservice.mp3) or a YouTube link. Empty = longservice.mp3. A recipient can also have their own song (column Music): it plays while they are on screen."}),
-      el("h3", {text:"Recipients · " + L.recipients.length + (L.recipients.length !== 21 ? " (planned: 21)" : " ✓")}),
-      el("p", {class:"muted small", style:"margin:.2rem 0 .4rem", text:"Add recipients one of three ways: find a registered staff member, add manually, or paste a list."}),
-      el("div", {class:"row"}, q, manual), hits,
-      el("details", {class:"lsa-paste"}, el("summary", {text:"📋 Paste a list of names / staff IDs"}), paste, el("div", {class:"row"}, addList)),
-      el("div", {class:"tablewrap"}, el("table", {class:"tbl lsa-tbl"}, el("thead", null, el("tr", null, ["#", "Photo", "Recipient", "Years", "Note", "Music (MP3)", ""].map(h => el("th", {text:h})))), tb)),
-      el("p", {class:"muted small", text:"Registered staff: details come from the registration. Added manually: type the name, staff ID, department and organisation. “Upload photo” saves the picture straight away. Use ↑ ↓ for the order on stage, then press Save."}),
-      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Save Long Service Award", onclick:() => save(false)})), msg);
-  }
-  load();
-  return box;
-}
-/* Long Service Award on the big screen: title → each recipient → all recipients */
-function viewLsa(pin){
-  document.body.classList.add("drawmode"); clear(); liteOnBigScreen();
-  let L = null, photos = {}, idx = -1, started = false, stop = false, soft = false;
-  const autoSong = {f:""}; mp3Default("longservice.mp3").then(v => autoSong.f = v);
-  const head = el("header", {class:"ld-head"},
-    el("img", {class:"ld-logos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
-    el("p", {class:"ld-when"}, "Annual Dinner 2027", el("span", {class:"sep", text:"•"}), "Global Harmony Gala"));
-  const stage = el("section", {class:"lsa-stage"});
-  const nextBtn = el("button", {class:"ld-btn gold aw-next", type:"button", onclick:() => go(1)});
-  const dlg = el("dialog", {class:"ld-dlg lsa-dlg"});
-  const dockBtn = el("button", {class:"ld-dock-btn", type:"button", "aria-label":"Show controls", text:"+"});
-  const dock = el("div", {class:"ld-dock"}, el("div", {class:"ld-dock-panel"},
-    el("button", {class:"ld-tool", type:"button", text:"⚙ Award settings & photos", onclick:() => { dock.classList.remove("open"); openSettings(); }}),
-    el("button", {class:"ld-tool", type:"button", text:"▦ Show all recipients", onclick:() => { dock.classList.remove("open"); idx = L ? L.recipients.length : 0; paint(); }}),
-    el("a", {class:"ld-tool", href:pageUrl("dashboard"), target:"_blank", rel:"noopener", text:"📊 Dashboard", onclick:() => dock.classList.remove("open")}),
-    el("p", {class:"ld-keys", text:"Keys: Space / → next · ← back · A all recipients · S / L music · F full screen"})), dockBtn);
-  dockBtn.addEventListener("click", e => { e.stopPropagation(); Sound.unlock(); dock.classList.toggle("open"); });
-  document.addEventListener("click", e => { if (!dock.contains(e.target)) dock.classList.remove("open"); });
-  const duck = f => { Sound.duck(f); MUSIC.duck(f); };
-  const keys = stageKeys({fixed:true, stop:() => { stop = !stop; if (stop) soft = false; duck(stop ? 0 : 1); keys.paint(stop, soft); if (!stop && !started) music(); },
-    slow:() => { if (stop) return; soft = !soft; duck(soft ? .22 : 1); keys.paint(stop, soft); }});
-  app.append(el("div", {class:"ld aw lsa"}, head, stage), nextBtn, dock, dlg, keys.el);
-  let playingSong = "";
-  function song(f){ if (!f || f === playingSong || stop) return; playingSong = f; MUSIC.play(f, "Long Service Award", 70, true); }
-  function music(){
-    if (!L) return; if (!started){ started = true; Sound.unlock(); Sound.mode("draw", 1); }
-    const r = idx >= 0 && idx < L.recipients.length ? L.recipients[idx] : null;
-    song((r && r.music) || L.music || autoSong.f);   /* own song for this recipient, else the award music */
-  }
-  const photoOf = r => photos[r.staffId || r.name];
-  const ring = (r, big) => el("div", {class:"lsa-ring" + (big ? " big" : "")}, photoOf(r) ? el("img", {src:photoOf(r), alt:""}) : el("span", {text:initials(r.name)}));
-  function paint(){
-    if (!L) return;
-    const n = L.recipients.length;
-    stage.innerHTML = ""; stage.className = "lsa-stage";
-    if (idx < 0){
-      stage.classList.add("title");
-      stage.append(el("div", {class:"lsa-medal", "aria-hidden":"true", text:"🏅"}),
-        el("h1", {class:"lsa-title"}, el("span", {text:L.title})),
-        el("p", {class:"lsa-sub", text:"Honouring " + n + " colleague" + (n === 1 ? "" : "s") + " for their years of dedication"}),
-        el("p", {class:"lsa-hint", text:"Press Space to begin"}));
-    } else if (idx < n){
-      const r = L.recipients[idx];
-      stage.classList.add("one");
-      stage.append(...[el("p", {class:"lsa-count", text:L.title + " · " + (idx + 1) + " of " + n}), ring(r, true),
-        el("h2", {class:"lsa-name"}, el("span", {text:r.name})),
-        el("div", {class:"lsa-chips"}, r.staffId ? el("span", {class:"lsa-chip", text:"🪪 " + r.staffId}) : null, r.dept ? el("span", {class:"lsa-chip lsa-cd", text:r.dept}) : null, r.org ? el("span", {class:"lsa-chip lsa-co", text:r.org}) : null),
-        r.years ? el("p", {class:"lsa-years"}, el("b", {text:String(r.years).replace(/\s*(years?|tahun)\s*$/i, "")}), el("span", {text:" Years of Service"})) : null,
-        r.note ? el("p", {class:"lsa-note", text:r.note}) : null].filter(Boolean));
-      if (!isLite()) confetti();
-    } else {
-      stage.classList.add("all");
-      const grid = el("div", {class:"lsa-grid" + (n > 15 ? " many" : "")});
-      L.recipients.forEach((r, i) => grid.append(el("div", {class:"lsa-cell", style:"animation-delay:" + (i * .05) + "s"}, ring(r), el("b", {text:r.name}), el("small", {text:[r.years ? r.years + " years" : "", r.dept].filter(Boolean).join(" · ")}))));
-      stage.append(el("h2", {class:"lsa-all-t"}, el("span", {text:"Congratulations"})), el("p", {class:"lsa-sub", text:"to all " + n + " " + L.title + " recipients"}), grid);
-    }
-    nextBtn.hidden = idx >= n; nextBtn.textContent = idx < 0 ? "Start ›" : idx < n - 1 ? "Next ›" : "All ›";
-  }
-  function go(d){ if (!L) return; const n = L.recipients.length; idx = Math.max(-1, Math.min(n, idx + d)); paint(); music(); }
-  function openSettings(){
-    dlg.innerHTML = "";
-    dlg.append(el("div", {class:"db-head"}, el("h2", {text:"🏅 Long Service Award"}), el("button", {class:"btn", type:"button", text:"Close", onclick:() => dlg.close()})),
-      el("p", {class:"muted small", text:"Keep this window away from the projector while you edit."}),
-      lsaEditor(pin, x => { L = x; refreshPhotos(); paint(); }));
-    dlg.showModal();
-  }
-  async function refreshPhotos(){ try{ photos = await call("apiLsaPhotos", pin); paint(); }catch(e){} }
-  async function load(){
-    const cL = peek("apiLsaState", pin), cP = peek("apiLsaPhotos", pin);
-    if (cL){ L = cL; photos = cP || {}; paint(); }
-    try{ L = await call("apiLsaState", pin); }catch(e){ if (cL) return; stage.innerHTML = ""; stage.append(el("p", {class:"msg", text: /Unknown|not a function|apiLsa/i.test(errText(e)) ? "The Long Service Award needs the new Code.gs (Deploy > Manage deployments > Edit > New version)." : errText(e)})); return; }
-    paint(); refreshPhotos();
-  }
-  document.addEventListener("keydown", e => {
-    const tag = (e.target.tagName || "").toLowerCase(); if (["input","textarea","select"].includes(tag) || dlg.open) return;
-    if (tag === "button"){ if (!/^[ aAfFsSlLnN]$/.test(e.key) && !/Arrow/.test(e.key)) return; e.target.blur(); }
-    if (e.code === "Space" || e.key === "ArrowRight" || e.key === "n" || e.key === "N"){ e.preventDefault(); go(1); }
-    else if (e.key === "ArrowLeft"){ e.preventDefault(); go(-1); }
-    else if (e.key === "a" || e.key === "A"){ idx = L ? L.recipients.length : 0; paint(); music(); }
-    else if (e.key === "s" || e.key === "S"){ keys.el.querySelector(".skey").click(); }
-    else if (e.key === "l" || e.key === "L"){ keys.el.querySelectorAll(".skey")[1].click(); }
-    else if (e.key === "f" || e.key === "F") goFull();
-  });
-  load(); setInterval(() => { if (!dlg.open) call("apiLsaState", pin).then(x => { const changed = JSON.stringify(x) !== JSON.stringify(L); L = x; if (changed){ refreshPhotos(); paint(); } }).catch(() => {}); }, 30000);
-}
 /* take a photo with the device camera (laptop webcam, phone or tablet); resolves to a File, or null if cancelled */
 function cameraShot(){
   return new Promise(async resolve => {
@@ -5120,7 +5031,7 @@ function viewAwards(pin){
     if (!qrImg.src){ const q = qrcode(0, "M"); q.addData(pageUrl("vote")); q.make(); qrImg.src = q.createDataURL(6, 2); }
     if (dlg.open) renderSettings();
   }
-  async function refresh(){ try{ A = await call("apiAwardsState", pin); lastSync = Date.now(); render(); stageMusic(); }catch(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); } }
+  async function refresh(){ try{ A = await call("apiAwardsState", pin); lastSync = Date.now(); render(); stageMusic(); }catch(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); } }
 
   /* ----- call the nominees to the stage (no votes shown), then reveal from there ----- */
   let showing = false;
@@ -5647,6 +5558,13 @@ function viewDraw(pin){
   let ytFor = null, ytTimer = null, ytFailed = false, revealedJustNow = false;
   /* "x of y left" only for the consolation prize (the first prize in the list, or one named Consolation / Saguhati) */
   const showCount = x => !!x && x.qty > 1 && (/consol|saguhati/i.test(x.name) || (S && S.prizes[0] && S.prizes[0].name === x.name));
+  /* "Consolation Prize – Touch ’n Go RM100": prize level on top, the item smaller underneath, always inside the box */
+  function prizeTitle(name){
+    const m = String(name || "").split(/\s+[–—-]\s+/), head = m[0], item = m.slice(1).join(" – ");
+    const p = el("p", {class:"ld-name pz" + (head.length > 18 ? " long" : ""), title:name}, el("span", {class:"pz-head", text:head}));
+    if (item) p.append(el("span", {class:"pz-item", text:item}));
+    return p;
+  }
   function currentPrize(){ if (!S) return null; const open = S.prizes.filter(p => p.remaining > 0); return open.find(p => p.name === chosen) || open[0] || null; }
   /* ===== opening screen: shown when the lucky draw page opens, so the intro plays before the main display ===== */
   let startOn = false;
@@ -5976,7 +5894,7 @@ function viewDraw(pin){
       pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
       line.textContent = cur ? "" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
       if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
-      winCard.append(el("p", {class:"ld-label ld-ready", text:"Ready"}), el("p", {class:"ld-name", text: cur ? cur.name : "Thank you"}),
+      winCard.append(el("p", {class:"ld-label ld-ready", text:"Ready"}), prizeTitle(cur ? cur.name : "Thank you"),
         el("p", {class:"ld-meta", text: cur ? (showCount(cur) ? cur.remaining + " of " + cur.qty + " still to give away" : "") : "Congratulations to every winner"}));
       const b = el("button", {class:"ld-btn gold", type:"button", text:"Draw winner", onclick:draw});
       b.disabled = busy || !cur || S.poolCount === 0;
@@ -5987,7 +5905,7 @@ function viewDraw(pin){
     S.winners.forEach(w => chips.append(el("span", {class:"chip " + ({Collected:"collected", "No-show":"noshow", Removed:"removedc"}[w.status] || ""), title:w.status + (w.prize ? ", " + w.prize : ""), text:String(w.luckyNo)})));
   }
   async function refresh(){ try{ S = await call("apiDrawState", pin); render(); }catch(e){ handle(e); } }
-  function handle(e){ if (/PIN/i.test(errText(e))){ PIN.del(); location.reload(); } else toast(errText(e)); }
+  function handle(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); }
   let syncP = Promise.resolve();
   /* prize collected: silence and a clean "ready" screen straight away */
   /* stop the winner music (Continue on the CONGRATULATIONS screen, or Prize collected) */

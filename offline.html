@@ -1025,6 +1025,9 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 .ld-name.pz .pz-item{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.35em;font-family:var(--body,inherit);font-size:.6em;font-weight:700;letter-spacing:.02em;line-height:1.2;-webkit-text-fill-color:#F3E9FF;color:#F3E9FF;opacity:.92}
 .ld-bottom .ld-card:has(.ld-ready){display:flex;flex-direction:column;justify-content:center}
 .ld-ready{margin-bottom:.5vh!important}
+/* winner screen without a photo: the winner's initials in the photo frame */
+.cele-photo.ini{display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#3a2380,#140a33)}
+.cele-photo.ini span{font-family:var(--display);font-weight:800;font-size:clamp(3rem,13vh,8rem);color:#F2CF73;text-shadow:0 0 30px rgba(242,207,115,.5)}
 /* copy demo data window */
 .imp-ov{position:fixed;inset:0;z-index:200;background:rgba(5,2,15,.6);display:grid;place-items:center;padding:1rem}
 .imp-card{max-width:460px;width:100%;margin:0!important}
@@ -1364,8 +1367,12 @@ body.bdshow .brand{display:none!important}
 .bd-wmeta{display:flex;align-items:center;justify-content:center;gap:.9rem;flex-wrap:wrap;margin:.6vh 0 0;color:#E9DEFF;font-size:clamp(.85rem,1.4vw,1.6rem)}
 .bd-wmeta .bd-votes{margin:0}
 .bd-cd{margin:2vh 0 0;height:clamp(80px,20vh,240px);font-family:var(--display);font-weight:800;font-size:clamp(70px,19vh,230px);line-height:1;color:transparent;background:linear-gradient(180deg,#FFF3C4,#F2CF73 55%,#FF9CCB);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.bd-cd.go{animation:cdPop .95s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes cdPop{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:.15;transform:scale(.85)}}
+.bd-cd{filter:drop-shadow(0 0 26px rgba(242,207,115,.55))}
+.bd-cd.go{animation:cdPop .55s cubic-bezier(.2,1.5,.4,1) both}
+.bd-cd.one{background:linear-gradient(180deg,#FFFFFF,#FFE08A 45%,#FF7AC6);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 40px rgba(255,122,198,.75))}
+@keyframes cdPop{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+.bd-wait{max-width:94vw}
+.bd-andt{font-size:clamp(1.3rem,3.4vw,4rem)!important}
 .bd-slide.rev.wait .bd-main{justify-content:center}
 .bd-stop{font-size:.95rem!important}
 .bd-stop.off{border-color:rgba(255,120,150,.7);color:#FFB3C6}
@@ -4756,7 +4763,7 @@ function viewDashboard(){
     const f = el("form", {class:"imp-form"}, el("label", {class:"f", text:"Demo link (the old /exec link)"}), url, el("label", {class:"f", text:"Demo staff PIN"}), dpin, msg,
       el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"Close", onclick:close}), go));
     const ov = el("div", {class:"imp-ov", onclick:e => { if (e.target === ov) close(); }}, el("div", {class:"card imp-card"}, el("h3", {text:"🔁 Copy Demo Data"}),
-      el("p", {class:"muted small", text:"Copies everyone registered in the Demo sheet into this sheet, with the same lucky number and table. People already here are skipped. Photos are not copied (staff can add them again)."}), f));
+      el("p", {class:"muted small", text:"Copies everyone registered in the Demo sheet into this sheet, with the same lucky number, table and photo. People already here are skipped (their missing photos are still added), so it is safe to press again."}), f));
     f.addEventListener("submit", async e => { e.preventDefault(); go.disabled = true; msg.textContent = "Reading the Demo sheet…";
       try{
         const res = await fetch(url.value.trim(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"apiDashboard", args:[dpin.value.trim()]}), credentials:"omit", redirect:"follow"});
@@ -4764,10 +4771,22 @@ function viewDashboard(){
         if (!j.ok) throw new Error(j.error || "The Demo sheet said no.");
         const rows = (j.result && j.result.rows) || [];
         if (!rows.length){ msg.textContent = "The Demo sheet has no registrations."; go.disabled = false; return; }
+        /* photos from the Demo sheet (one at a time) */
+        const thumbOf = src => new Promise(ok => { const im = new Image(); im.onload = () => { const sd = Math.min(im.width, im.height), c = document.createElement("canvas"); c.width = c.height = 150;
+          c.getContext("2d").drawImage(im, (im.width - sd) / 2, Math.max(0, (im.height - sd) / 2.8), sd, sd, 0, 0, 150, 150); ok(c.toDataURL("image/jpeg", .7)); }; im.onerror = () => ok(""); im.src = src; });
+        let got = 0;
+        for (let k = 0; k < rows.length; k++){
+          msg.textContent = "Getting photos… " + (k + 1) + " / " + rows.length;
+          try{ const pr = await fetch(url.value.trim(), {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"apiStaffPhoto", args:[dpin.value.trim(), rows[k].staffId]}), credentials:"omit", redirect:"follow"});
+            const pj = JSON.parse(await pr.text());
+            if (pj.ok && /^data:image\//.test(String(pj.result || ""))){ rows[k].photo = pj.result; rows[k].thumb = await thumbOf(pj.result); got++; }
+            else if (!pj.ok && /Unknown/i.test(pj.error || "")) break; }catch(x){}
+        }
         msg.textContent = "Saving " + rows.length + " registrations here…";
-        const r = await call("apiImportRegs", PIN.get(), rows);
-        msg.textContent = "✓ " + r.added + " copied" + (r.skipped ? " · " + r.skipped + " already here (skipped)" : "") + ".";
-        toast("✓ " + r.added + " registrations copied from Demo."); lastTotal = null; load();
+        const tot = {added:0, skipped:0, photos:0};
+        for (let k = 0; k < rows.length; k += 15){ const r = await call("apiImportRegs", PIN.get(), rows.slice(k, k + 15)); tot.added += r.added || 0; tot.skipped += r.skipped || 0; tot.photos += r.photos || 0; }
+        msg.textContent = "✓ " + tot.added + " copied" + (tot.skipped ? " · " + tot.skipped + " already here" : "") + " · " + tot.photos + " photo" + (tot.photos === 1 ? "" : "s") + " added.";
+        toast("✓ Copied from Demo: " + tot.added + " people, " + tot.photos + " photos."); lastTotal = null; load();
       }catch(err){ msg.textContent = /Unknown/i.test(errText(err)) ? "This needs the new Code.gs on this sheet (Deploy → New version)." : errText(err); }
       go.disabled = false; });
     document.body.append(ov); setTimeout(() => dpin.focus(), 30);
@@ -5392,13 +5411,16 @@ const MUSIC = (function(){
         audio = a; playing.add(a);
         let pr; try{ pr = a.play(); }catch(e){ pr = Promise.reject(e); }
         a.onended = () => { if (!a.loop) kill(a); };
-        return (pr && pr.then ? pr : Promise.resolve()).then(() => { if (audio === a){ fade(a, base, 1200); MBTN.mp3(true); } else kill(a); return true; })
+        const quick = /^Countdown/.test(label || ""); if (quick) a.volume = base;   /* countdown: the first "ten" must be heard */
+        return (pr && pr.then ? pr : Promise.resolve()).then(() => { if (audio === a){ fade(a, base, quick ? 40 : 1200); MBTN.mp3(true); } else kill(a); return true; })
           .catch(() => { toast("Couldn’t play the music file “" + u + "”. Check the file name on GitHub. Using the built-in music instead."); return false; });
       }
       ytBase = vol || 85;
       return YTM.play(u, label, vol);
     },
     duck(f){ if (audio) fade(audio, Math.min(1, base * f), 500); YTM.setVol(ytBase * f); },
+    /* seconds into the song that is playing now (null when nothing plays): keeps the countdown on screen in time with the voice */
+    time(file){ try{ if (!audio || audio.paused || !(audio.currentTime > 0)) return null; if (file && decodeURIComponent(audio.src).indexOf(String(file).split("/").pop().replace(/\.mp3$/i, "")) < 0 && !window.__PREVIEW_MP3) return null; return audio.currentTime; }catch(e){ return null; } },
     stop(ms){
       /* a quick stop (Draw winner) silences everything at once, including music that was already fading out */
       if (!ms || ms <= 300){ Array.from(playing).forEach(kill); audio = null; YTM.stop(0); return; }
@@ -5643,7 +5665,8 @@ function viewBestDress(pin){
     try{ MUSIC.stop(track ? 300 : 700); }catch(e){}
     /* balanced volume: softer under the live results and nominees, full for the reveal */
     const vol = k === "live" ? 38 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
-    if (track){ const t = track, loop = !(k.indexOf("reveal") === 0 && !phase); setTimeout(() => { if (track === t) MUSIC.play(t, "Best Dress", vol, loop); }, 320); }
+    const isCd = k.indexOf("reveal") === 0 && !phase;
+    if (track){ const t = track, loop = !isCd; setTimeout(() => { if (track === t) MUSIC.play(t, isCd ? "Countdown" : "Best Dress", vol, loop); }, isCd ? 60 : 320); }
   }
   function celebrate(cat, calm){
     if (reduce) return; sky.innerHTML = ""; const cv = el("canvas"); sky.append(cv);
@@ -5660,7 +5683,7 @@ function viewBestDress(pin){
   const liveList = cat => !A ? [] : A.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name)).slice(0, 6);
   function render(){
     const k = SL[i]; stage.innerHTML = ""; sky.innerHTML = ""; stage.className = "bd-stage s-" + k;
-    cdT.forEach(clearTimeout); cdT = [];
+    cdT.forEach(x => { clearTimeout(x); cancelAnimationFrame(x); }); cdT = [];
     { const cf = document.getElementById("confetti"); if (cf) cf.remove(); }
     dots.innerHTML = ""; SL.forEach((_, n) => dots.append(el("i", {class: n === i ? "on" : ""})));
     prevB.disabled = i === 0 && !phase; nextB.disabled = i === SL.length - 1;
@@ -5693,9 +5716,19 @@ function viewBestDress(pin){
       if (!phase){
         const num = el("p", {class:"bd-cd", "aria-live":"polite"});
         c = slide("rev wait " + cat.toLowerCase(), [heading(label(cat), null, true), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("div", {class:"bd-and"}, fx("p", "bd-andt", "And the " + label(cat) + " is…", .4)), num)]);
-        /* countdown in time with Countdown.mp3: 5 4 3 2 1, then the winner appears by itself on the big hit */
-        const t0 = 320; [5, 4, 3, 2, 1].forEach((n, j) => cdT.push(setTimeout(() => { num.textContent = String(n); num.classList.remove("go"); void num.offsetWidth; num.classList.add("go"); }, t0 + 4000 + j * 1000)));
-        cdT.push(setTimeout(() => { if (SL[i] === k && !phase) revealNow(); }, t0 + 9000));
+        /* countdown 10 → 1 in time with the voice in Countdown.mp3 (seconds into the song), then the winner appears by itself */
+        const MARKS = [0.27, 1.27, 2.27, 3.27, 4.27, 5.27, 6.19, 7.19, 8.17, 9.0], REVEAL_AT = 9.9;
+        const start = performance.now(); let shown = -1, clockFrom = null, fired = false;
+        const tick = () => {
+          if (SL[i] !== k || phase || fired) return;
+          let t = MUSIC.time();
+          if (t === null){ if (clockFrom === null && (hush || performance.now() - start > 1600)) clockFrom = performance.now() - 60; t = clockFrom === null ? -1 : (performance.now() - clockFrom) / 1000; }
+          let n = -1; MARKS.forEach((m, j) => { if (t >= m - .04) n = j; });
+          if (n !== shown && n >= 0){ shown = n; num.textContent = String(10 - n); num.classList.toggle("one", n === 9); num.classList.remove("go"); void num.offsetWidth; num.classList.add("go"); }
+          if (t >= REVEAL_AT){ fired = true; revealNow(); return; }
+          cdT.push(requestAnimationFrame(tick));
+        };
+        cdT.push(requestAnimationFrame(tick));
         waitP = prepReveal();
       } else {
         c = slide("rev on " + cat.toLowerCase(), [heading(label(cat), null, true),
@@ -6843,7 +6876,9 @@ function viewDraw(pin){
   const panel = el("div", {class:"ld-panel"}, line, stageRow, sub);   /* the winner's photo and name appear on the CONGRATULATIONS screen */
   /* winners' photos (from registration), fetched once each */
   const photoCache = {};
-  const winnerPhoto = sid => { if (!sid) return Promise.resolve(""); if (!photoCache[sid]) photoCache[sid] = call("apiStaffPhoto", pin, sid).catch(() => ""); return photoCache[sid]; };
+  const winnerPhoto = sid => { if (!sid) return Promise.resolve(""); if (photoCache[sid]) return photoCache[sid];
+    const p = call("apiStaffPhoto", pin, sid).then(x => { if (!x) delete photoCache[sid]; return x || ""; }, () => { delete photoCache[sid]; return ""; });
+    return (photoCache[sid] = p); };
   const body = el("section", {class:"ld-body"},
     el("div", {class:"ld-top"}, el("p", {class:"ld-label", text:"Now drawing"}), sel, staffOnly),
     panel,
@@ -7159,7 +7194,11 @@ function viewDraw(pin){
         el("button", {class:"intro-skip", type:"button", text:"Continue ›", onclick:close})));
     document.addEventListener("keydown", key, true);
     document.body.append(ov);
-    winnerPhoto(w.staffId).then(src => { if (!src || !ov.isConnected) return; const b = ov.querySelector(".cele-photo"); b.querySelector("img").src = src; b.hidden = false; ov.classList.add("has-photo"); });
+    const showPh = src => { if (!ov.isConnected) return; const b = ov.querySelector(".cele-photo");
+      if (src){ b.classList.remove("ini"); const im = b.querySelector("img") || b.appendChild(el("img", {alt:""})); im.src = src; const sp = b.querySelector("span"); if (sp) sp.remove(); }
+      else if (!b.querySelector("span")){ b.classList.add("ini"); const im = b.querySelector("img"); if (im) im.remove(); b.append(el("span", {text:initials(w.name || "?")})); }
+      b.hidden = false; ov.classList.add("has-photo"); };
+    winnerPhoto(w.staffId).then(src => { showPh(src); if (!src && w.staffId) setTimeout(() => winnerPhoto(w.staffId).then(x => { if (x) showPh(x); }), 2500); });
     if (!reduce) celebrationSky(ov, ov.querySelector(".cele-sky"), tr);
   }
   /* after the winner screen: fireworks keep going behind the page until the next draw */

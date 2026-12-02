@@ -2237,6 +2237,22 @@ html.lite .ld-num.spinning .ld-d{animation:none}
   background-image:linear-gradient(110deg,#FF8A00 0%,#FFC93C 25%,#FFFFFF 45%,#FFC93C 62%,#FF8A00 100%)!important;
   animation:shimmer 2.2s 1s linear infinite,numBlink 1.1s 1.2s ease-in-out infinite!important}
 @media (prefers-reduced-motion:reduce){ .ld-line,.ld-panel.has-winner .ld-num,.cele-title span,.cele-num span{animation:none!important} .cele-title span{opacity:1} }
+/* ===== Lucky draw header ticker: the title glides right to left, fading in and out at the edges ===== */
+.ld-title.marq{display:block;overflow:hidden;white-space:nowrap;text-align:left;padding:.12em 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ld-title.marq::before,.ld-title.marq::after{display:none}
+.ld-title.marq .ld-marq{display:inline-flex;will-change:transform;animation:marq 34s linear infinite}
+.ld-title.marq .ld-marq>span{flex:0 0 auto;padding-right:8vw}
+@keyframes marq{from{transform:translateX(0)}to{transform:translateX(calc(-100% / 3))}}
+/* "Winner for…": a soft breathing glow while the winner is still to collect (never a harsh flash) */
+.ld-line.win{animation:shimmer 4s linear infinite,lineGlow 2.8s ease-in-out infinite!important}
+@keyframes lineGlow{
+  0%,100%{filter:drop-shadow(0 0 10px rgba(255,211,110,.3)) drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(1)}
+  50%{filter:drop-shadow(0 0 20px rgba(255,228,150,.7)) drop-shadow(0 0 42px rgba(255,122,198,.3)) drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(1.08)}}
+/* the last number drawn stays on the phone screen between draws, a little dimmed */
+.ld-num.idle.last{opacity:.55}
+html.lite .ld-line.win{animation:shimmer 4s linear infinite!important}
+@media (prefers-reduced-motion:reduce){ .ld-title.marq .ld-marq,.ld-line.win{animation:none!important} }
 /* ===== Winning number: game-show font, black outline (light on the GPU), blinking glow ===== */
 :root{--numfont:"Bungee","Montserrat",system-ui,sans-serif}
 .ld-num,.cele-num span{font-family:var(--numfont)!important;font-weight:400!important;letter-spacing:.02em!important;-webkit-text-stroke:5px #120617!important;paint-order:stroke fill}
@@ -2383,7 +2399,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "110";
+const APP_BUILD = "111";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -5700,7 +5716,9 @@ function viewDraw(pin){
   }
   const head = el("header", {class:"ld-head"},
     el("img", {class:"ld-logos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
-    el("h1", {class:"ld-title"}, el("span", null, "Annual Dinner 2027 ", el("span", {class:"dot", text:"•"}), " Lucky Draw")),
+    /* the title glides across the screen from right to left (three copies in a row, so the loop never shows a gap) */
+    el("h1", {class:"ld-title marq", "aria-label":"Global Harmony Gala 2027 • Lucky Draw"},
+      el("div", {class:"ld-marq", "aria-hidden":"true"}, [0, 1, 2].map(() => el("span", null, "Global Harmony Gala 2027 ", el("span", {class:"dot", text:"•"}), " Lucky Draw")))),
     el("p", {class:"ld-when"}, "Friday, 29 January 2027", el("span", {class:"sep", text:"•"}), "Mövenpick Hotel & Convention Centre KLIA"));
   const pname = el("p", {class:"ld-pname"}), pmeta = el("p", {class:"ld-pmeta"});
   const staffOnly = el("span", {class:"ld-staffonly", text:"Staff only", hidden:true});
@@ -6255,6 +6273,7 @@ function viewDraw(pin){
     const st = S.settings;
     sub.textContent = S.poolCount + " numbers left in the draw" + (st.source === "RANGE" ? " (" + st.from + "–" + st.to + ")" : " (from " + S.registered + " registered)") + " · " + st.duration + "-second draw";
     winCard.innerHTML = ""; btns.innerHTML = "";
+    line.classList.toggle("win", !!p && !busy);   /* soft breathing glow on "Winner for…" until Prize collected */
     if (p){
       line.textContent = tierOf(p.prize) >= 3 ? "🏆 GRAND PRIZE WINNER! 🏆" : "🎉 Winner for " + prizeLabel(p.prize) + "! 🎉";
       pname.textContent = p.name; pmeta.textContent = p.dept || "";   /* no staff ID / email on the big screen */
@@ -6270,7 +6289,8 @@ function viewDraw(pin){
       pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
       const sNow = activeSession(), sNext = cur ? 0 : nextSession();
       line.textContent = cur ? "" : sNext ? "Session " + sNow + " is complete" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
-      if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
+      /* between draws the screen keeps the last number drawn (dimmed); the next spin rolls up from it */
+      if (!busy){ const ln = lastDrawn(); num.className = "ld-num idle" + (ln ? " last" : "") + (String(ln).length >= 4 ? " d4" : ""); num.textContent = ln ? String(ln).padStart(3, "0") : "000"; }
       if (sNext){   /* this session's prizes are all drawn: hand over to the next session */
         winCard.append(el("p", {class:"ld-label ld-ready", text:"Session " + sNow + " done"}), prizeTitle("See you in Session " + sNext),
           el("p", {class:"ld-meta", text:"Press “Start Session " + sNext + "” when the emcee is ready"}));
@@ -6290,6 +6310,9 @@ function viewDraw(pin){
   /* stateVer: goes up on every action taken on this screen (collected, call again, draw…). A refresh that was already on its way
      when the action happened is thrown away, so an older state can never put a collected winner back on the screen. */
   let stateVer = 0;
+  /* the number drawn most recently: set the moment it lands, or the last row of the winners sheet when the page is opened later */
+  let lastNo = 0;
+  function lastDrawn(){ if (lastNo) return lastNo; const ws = S && S.winners || []; return ws.length ? Number(ws[ws.length - 1].luckyNo) || 0 : 0; }
   async function refresh(){ const v = stateVer; try{ const r = await call("apiDrawState", pin); if (v !== stateVer) return; S = r; render(); }catch(e){ handle(e); } }
   function handle(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); }
   let syncP = Promise.resolve();
@@ -6354,7 +6377,11 @@ function viewDraw(pin){
     /* the reel: every digit rolls, fast at first and easing off gently towards the end (it never crawls);
        the width stays fixed (as many digits as the biggest number in the pool) so the number never jumps about */
     const L = Math.max.apply(null, src.map(n => String(n).length).concat([3]));   /* three reels; four only when the pool really has 1000+ */
-    const reel = () => { let s = ""; for (let k = 0; k < L; k++) s += Math.floor(Math.random() * 10); return s; };
+    /* the first moments count up from the last number drawn (747, 748, 750…), then the reels run free */
+    const MOD = Math.pow(10, L); let roll = lastDrawn() || -1, rolled = 0;
+    const reel = () => {
+      if (roll >= 0 && rolled < 16){ rolled++; roll = (roll + 1 + Math.floor(Math.random() * 2)) % MOD; return String(roll).padStart(L, "0"); }
+      let s = ""; for (let k = 0; k < L; k++) s += Math.floor(Math.random() * 10); return s; };
     (function step(){
       const t = (performance.now() - start) / D;
       /* the spin song fades out over the last fifth of the spin and the lock-in, reaching silence just as the number lands */
@@ -6362,6 +6389,7 @@ function viewDraw(pin){
       if (t >= 1 && (res || err)){
         if (err){ stopSpin(); busy = false; Sound.stop(); handle(err); refresh(); return; }
         const wonW = res.state.winners.find(w => w.status === "Called") || {}, won = wonW.luckyNo;
+        lastNo = Number(won) || 0;
         winnerPhoto(wonW.staffId);   /* fetched while the digits lock in */
         lockDigits(String(won).padStart(L, "0"), tr, () => {   /* all reels lock left to right; the real number shows as it lands */
           num.classList.toggle("d4", String(won).length >= 4); stopSpin(); try{ MUSIC.stop(250); }catch(e){} busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);

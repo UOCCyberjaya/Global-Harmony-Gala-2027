@@ -2356,7 +2356,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "102";
+const APP_BUILD = "103";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2551,9 +2551,23 @@ function viewForm(){
     return;
   }
   /* simple staff registration: name, photo, staff ID, department (no gender question) */
+  /* Work-email mode ("Staff ID required" = NO in the Settings sheet / dashboard): the Staff ID box becomes a work email box,
+     the email is stored as the person's ID, and the organisation is asked since it can't be read from an email */
+  const emailMode = B.staffIdRequired === false;
   const name = el("input", {type:"text", id:"name", autocomplete:"name", autocapitalize:"words", placeholder:"Your name"});
-  const sid = el("input", {type:"text", id:"sid", autocomplete:"off", autocapitalize:"characters", placeholder:"e.g. UOC1234, MG1234 or SMR1234"});
-  upperAsYouType(sid);
+  const sid = emailMode
+    ? el("input", {type:"email", id:"sid", autocomplete:"email", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. name@cyberjaya.edu.my"})
+    : el("input", {type:"text", id:"sid", autocomplete:"off", autocapitalize:"characters", placeholder:"e.g. UOC1234, MG1234 or SMR1234"});
+  if (!emailMode) upperAsYouType(sid);
+  /* official email domains (Settings sheet: "Staff email domains" / "Blocked email domains"; "*.cyberjaya.edu.my" allows sub-domains) */
+  const domOk = (dom, pat) => pat.indexOf("*.") === 0 ? (dom.length > pat.length - 2 && dom.slice(-(pat.length - 1)) === pat.slice(1)) : dom === pat;
+  const emailProblem = ev => {
+    if (!/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)) return "Please enter your work email, for example name@cyberjaya.edu.my.";
+    const dom = ev.split("@")[1], allow = (B.emailDomains || []).map(x => String(x).toLowerCase().replace(/^@/, "")), block = (B.emailBlocked || []).map(x => String(x).toLowerCase().replace(/^@/, ""));
+    if (block.some(b => dom === b || dom.slice(-(b.length + 1)) === "." + b)) return "This email can’t be used to register as staff. Please use your official work email.";
+    if (allow.length && !allow.some(p => domOk(dom, p))) return "Please use your official work email (" + allow.filter(p => p.indexOf("*.") !== 0).map(p => "@" + p).join(" or ") + ").";
+    return "";
+  };
   let dept;
   if (B.departments && B.departments.length){
     dept = el("select", {id:"dept"},
@@ -2565,8 +2579,9 @@ function viewForm(){
   if (dept.tagName === "SELECT") dept.addEventListener("change", () => { other.hidden = dept.value !== "__other"; if (!other.hidden) other.focus(); });
   const email = el("input", {type:"email", id:"email", autocomplete:"email", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. name@cyberjaya.edu.my"});
   /* UOC staff IDs are used by two organisations: ask which one (MG and SMR are known from the ID) */
-  const oSeg = el("select", {id:"uocorg", "aria-label":"Organisation"}, el("option", {value:"", text:"Choose your organisation"}), el("option", {value:"University of Cyberjaya", text:"University of Cyberjaya"}), el("option", {value:"Cyberjaya College Central", text:"Cyberjaya College Central"}));
-  const oLab = el("label", {class:"f", text:"Organisation"});
+  const ORG_OPTS = emailMode ? (B.orgs && B.orgs.length ? B.orgs : ["Cyberjaya Education Group", "University of Cyberjaya", "Cyberjaya College Central", "SMR HR Group"]) : ["University of Cyberjaya", "Cyberjaya College Central"];
+  const oSeg = el("select", {id:"uocorg", "aria-label":"Organisation"}, el("option", {value:"", text:"Choose your organisation"}), ORG_OPTS.map(o => el("option", {value:o, text:o})));
+  const oLab = el("label", {class:"f", for:"uocorg", text:"Organisation"});
   const paintOrg = () => { const uoc = /^UOC/i.test(sid.value.trim()); oLab.hidden = !uoc; oSeg.hidden = !uoc; };
 
   const msg = el("p", {class:"msg", role:"status"});
@@ -2600,25 +2615,32 @@ function viewForm(){
     el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
   const form = el("form", {novalidate:true, class:"rg-form"},
     el("label", {class:"f", for:"name", text:"Name"}), name,
-    el("label", {class:"f", for:"sid", text:"Staff ID"}), sid,
-    B.askEmail ? el("label", {class:"f", for:"email", text:"Staff email"}) : null, B.askEmail ? email : null,
+    el("label", {class:"f", for:"sid", text: emailMode ? "Work email" : "Staff ID"}), sid,
+    B.askEmail && !emailMode ? el("label", {class:"f", for:"email", text:"Staff email"}) : null, B.askEmail && !emailMode ? email : null,
+    emailMode ? oLab : null, emailMode ? oSeg : null,
     el("label", {class:"f", for:"dept", text:"Department"}), dept, other,
     photoBits,
     msg, btn);
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const n = name.value.trim(), sv = sid.value.trim().toUpperCase().replace(/\s+/g, ""), d = (dept.value === "__other" ? other.value : dept.value).trim();
+    const n = name.value.trim(), d = (dept.value === "__other" ? other.value : dept.value).trim();
+    const sv = emailMode ? sid.value.trim().toLowerCase().replace(/\s+/g, "") : sid.value.trim().toUpperCase().replace(/\s+/g, "");
     if (!n){ msg.textContent = "Please enter your name."; name.focus(); return; }
-    if (!sv){ msg.textContent = "Please enter your staff ID."; sid.focus(); return; }
-    if (!/^(UOC|MG|SMR)[A-Z0-9-]*\d/.test(sv)){ msg.textContent = "Staff ID starts with UOC (University of Cyberjaya or Cyberjaya College Central), MG (Cyberjaya Education Group) or SMR (SMR HR Group)."; sid.focus(); return; }
-    const ev = email.value.trim().toLowerCase();
-    if (B.askEmail && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }
+    if (!sv){ msg.textContent = emailMode ? "Please enter your work email." : "Please enter your staff ID."; sid.focus(); return; }
+    let org = "";
+    if (emailMode){
+      const bad = emailProblem(sv); if (bad){ msg.textContent = bad; sid.focus(); return; }
+      org = oSeg.value; if (!org){ msg.textContent = "Please choose your organisation."; oSeg.focus(); return; }
+    } else if (!/^(UOC|MG|SMR)[A-Z0-9-]*\d/.test(sv)){ msg.textContent = "Staff ID starts with UOC (University of Cyberjaya or Cyberjaya College Central), MG (Cyberjaya Education Group) or SMR (SMR HR Group)."; sid.focus(); return; }
+    const ev = emailMode ? sv : email.value.trim().toLowerCase();
+    if (B.askEmail && !emailMode && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }
     const gender = "";
     if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
     if (photoNeeded && !photo && !photoSkip){ msg.textContent = "Please add your photo: take a selfie or choose a photo."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = "";
     try{
-      const r = await call("apiRegister", {name:n, staffId:sv, email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
+      const r = await call("apiRegister", {name:n, staffId:sv, email: (B.askEmail || emailMode) ? ev : "", org, gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
+      if (emailMode && r && !r.staffId) r.staffId = sv;   /* the photo and "my registration" look-ups use the same ID the server stored */
       /* the lucky number shows at once; the photo uploads in the background */
       if (photo && r && r.staffId){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
       if (thumb) r.thumb = thumb;
@@ -2638,7 +2660,7 @@ function viewResult(r, headline, fresh){
     r.thumb ? el("div", {class:"res-photo"}, el("img", {src:r.thumb, alt:""})) : null,
     el("p", {class:"who res-name", text:r.name}),
     el("div", {class:"res-meta"},
-      r.staffId ? el("span", {class:"res-chip res-sid", text:"🪪 " + r.staffId}) : null,
+      r.staffId ? el("span", {class:"res-chip res-sid", text:(String(r.staffId).indexOf("@") > 0 ? "✉️ " : "🪪 ") + r.staffId}) : null,
       r.dept ? el("span", {class:"res-line res-dept", text:r.dept}) : null,
       r.org ? el("span", {class:"res-line res-org", text:r.org}) : null),
     el("p", {class:"numlabel", text:"Your lucky draw number"}),
@@ -2801,6 +2823,10 @@ function viewDashboard(){
         setBox.innerHTML = "";
         setBox.append(H3("Staff Registration (QR Code)"), seg("ds-open", [[true, "Open"], [false, "Closed"]], r.open, v => save({open:v})),
           note("Closed = the registration pages show “Registration is closed. Please ask at the registration counter.”"),
+          H3("Staff register with"),
+          seg("ds-regid", [[true, "Staff ID"], [false, "Work email"]], r.staffIdRequired !== undefined ? r.staffIdRequired !== false : B.staffIdRequired !== false,
+            v => { save({staffIdRequired:v}); try{ window.__memoForget && window.__memoForget(); }catch(e){} toast(v ? "Registration asks for the Staff ID." : "Registration asks for the work email instead of the Staff ID. (Needs the work-email Code.gs patch; otherwise set “Staff ID required” = NO in the Settings sheet.)"); }),
+          note("Work email = the form asks for the work email (and organisation) instead of the Staff ID; the email is kept as the person’s ID. Same as “Staff ID required” YES / NO in the Settings sheet. The phones pick it up within about 20 seconds."),
           H3("Allowed Staff ID Prefixes"),
           (() => { const inp = el("input", {type:"text", value:r.prefixes || "", placeholder:"e.g. UOC, MG, SMR", style:"max-width:18rem", "aria-label":"Allowed staff ID prefixes"});
             return el("div", {class:"row", style:"margin-top:0"}, inp, el("button", {class:"btn primary", type:"button", text:"Save", onclick:() => { cache.reg.prefixes = inp.value; bg(call("apiSaveRegSettings", pin, {prefixes:inp.value}), x => { cache.reg = x; inp.value = x.prefixes; }); }})); })(),
@@ -3124,9 +3150,9 @@ function viewDashboard(){
     /* add a nominee: photo, name, staff ID, department */
     let nPh = "", nTh = "", nHd = "";
     const nCat = el("select", {"aria-label":"Award"}, el("option", {value:"KING", text:"King"}), el("option", {value:"QUEEN", text:"Queen"}));
-    const nName = el("input", {type:"text", placeholder:"Name"}), nSid = el("input", {type:"text", placeholder:"Staff ID", autocapitalize:"characters"}), nDept = el("input", {type:"text", placeholder:"Department", list:"nm-depts"});
+    const nName = el("input", {type:"text", placeholder:"Name"}), nSid = el("input", {type:"text", placeholder: B.staffIdRequired === false ? "Work email" : "Staff ID", autocapitalize: B.staffIdRequired === false ? "off" : "characters"}), nDept = el("input", {type:"text", placeholder:"Department", list:"nm-depts"});
     const nDl = el("datalist", {id:"nm-depts"}, (B.departments || []).map(d => el("option", {value:d})));
-    nSid.addEventListener("change", () => { const v = nSid.value.trim().toUpperCase(); nSid.value = v; const r = rows.find(x => String(x.staffId || "").toUpperCase() === v); if (r){ if (!nName.value.trim()) nName.value = r.name; if (!nDept.value.trim()) nDept.value = r.dept || ""; } });
+    nSid.addEventListener("change", () => { const v = nSid.value.trim().indexOf("@") > 0 ? nSid.value.trim().toLowerCase() : nSid.value.trim().toUpperCase(); nSid.value = v; const r = rows.find(x => String(x.staffId || "").toUpperCase() === v.toUpperCase()); if (r){ if (!nName.value.trim()) nName.value = r.name; if (!nDept.value.trim()) nDept.value = r.dept || ""; } });
     const nImg = el("img", {alt:"", hidden:true}), nPick = el("input", {type:"file", accept:"image/*", hidden:true});
     const nBox = el("button", {type:"button", class:"nm-pic nm-new", title:"Photo", onclick:() => nPick.click()}, nImg, el("span", {text:"📷"}));
     nPick.addEventListener("change", async () => { const f = nPick.files && nPick.files[0]; if (!f) return; try{ nPh = await regPhotoFile(f); nTh = await thumbFromFile(f); nHd = await hdPhotoFile(f); nImg.src = nPh; nImg.hidden = false; nBox.querySelector("span").hidden = true; }catch(e){ toast(errText(e)); } });
@@ -3939,6 +3965,28 @@ const Sound = (function(){
     beep(){ if (!fxOn || !init()) return; const t = ctx.currentTime + .02; osc("square", 880, t, .25, .12, fxGain, {cut:4000}); osc("sine", 440, t, .3, .15, fxGain); kick(t, .9, fxGain); },
     chime(){ if (!fxOn || !init()) return; const t = ctx.currentTime; osc("sine", 783.99, t, .9, .2, fxGain, {a:.01}); osc("sine", 622.25, t + .45, 1.2, .2, fxGain, {a:.01}); },
     soft(){ if (!fxOn || !init()) return; const t = ctx.currentTime; [1318.51, 1567.98, 2093].forEach((f, k) => osc("triangle", f, t + k * .08, .6, .08, fxGain)); },
+    /* crowd applause (tepukan) when the winner's name comes up: hundreds of short hand claps that swell, hold and die away; longer and bigger for the top prizes */
+    applause(tr){
+      if (!fxOn || !init()) return;
+      tr = tr || 1; const t0 = ctx.currentTime + .02, F = fxGain, total = tr >= 3 ? 11 : tr === 2 ? 9 : 7;
+      const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(F);
+      /* the room: a soft wash of noise underneath the individual claps */
+      nz(t0, total, tr >= 3 ? .09 : .07, bus, "bandpass", 1600, .5, 1.2);
+      let t = t0, n = 0;
+      while (t < t0 + total){
+        const p = (t - t0) / total, dens = p < .12 ? p / .12 : p > .62 ? Math.max(.06, 1 - (p - .62) / .38) : 1;   /* swell → full → fade */
+        const gap = .018 + Math.random() * .05 / Math.max(.15, dens);
+        t += gap; n++;
+        if (Math.random() > dens * .95) continue;
+        const v = (.05 + Math.random() * .09) * (.5 + dens * .5), f = 900 + Math.random() * 1800;
+        nz(t, .03 + Math.random() * .03, v, bus, "bandpass", f, 1.2 + Math.random(), .001);
+        if (n > 1200) break;
+      }
+      /* a few whistles and cheers on the big prizes */
+      if (tr >= 2) for (let k = 0; k < (tr >= 3 ? 4 : 2); k++){ const w = t0 + .8 + Math.random() * (total * .45), f0 = 1800 + Math.random() * 900;
+        osc("sine", f0, w, .5 + Math.random() * .3, .025, bus, {to:f0 * (1.25 + Math.random() * .2), glide:.25, a:.05}); }
+      bus.gain.setValueAtTime(1, t0 + total); bus.gain.linearRampToValueAtTime(0, t0 + total + .4);
+    },
     stop(){ this.mode("wait", tier); }
   };
 })();
@@ -5669,7 +5717,33 @@ function viewDraw(pin){
   let mcSoft = false, mcStop = false, lastPhase = "";
   const sk = stageKeys({stop:() => toggleQuiet(), slow:() => toggleSoft(), fixed:true});
   function applyQuiet(){ const f = mcStop ? 0 : mcSoft ? .22 : 1; Sound.duck(f); MUSIC.duck(f); sk.paint(mcStop, mcSoft); }
-  const autoMusic = {winner:"", intro:"", countdown:"", background:"", runway:"", awards:"", third:"", second:"", first:"", grand:""};
+  const autoMusic = {winner:"", intro:"", countdown:"", background:"", runway:"", awards:"", third:"", second:"", first:"", grand:"", applause:""};
+  /* applause (tepukan) as the winner's name comes up, alongside the winner music: applause.mp3 from GitHub when there is one, else the built-in crowd clap */
+  mp3Default("applause.mp3").then(v => { autoMusic.applause = v; });
+  let clapAudio = null;
+  function stopApplause(ms){
+    const a = clapAudio; clapAudio = null; if (!a) return;
+    clearInterval(a._ft);
+    if (!ms){ try{ a.pause(); }catch(e){} return; }
+    const from = a.volume, steps = Math.max(1, Math.round(ms / 60)); let k = 0;
+    a._ft = setInterval(() => { k++; a.volume = Math.max(0, from * (1 - k / steps)); if (k >= steps){ clearInterval(a._ft); try{ a.pause(); }catch(e){} } }, 60);
+  }
+  function playApplause(tr){
+    if (!Sound.fxOn || mcStop) return;
+    stopApplause(0);
+    const f = autoMusic.applause;
+    if (f){
+      try{
+        const pm = window.__PREVIEW_MP3 && window.__PREVIEW_MP3[f];
+        const a = new Audio(pm || f); a.volume = Math.min(1, Sound.fxVol * (mcSoft ? .25 : 1)); clapAudio = a;
+        a.onended = () => { if (clapAudio === a) clapAudio = null; };
+        let pr; try{ pr = a.play(); }catch(e){ pr = Promise.reject(e); }
+        (pr && pr.catch ? pr : Promise.resolve()).catch(() => { if (clapAudio === a) clapAudio = null; Sound.applause(tr); });
+        return;
+      }catch(e){}
+    }
+    Sound.applause(tr);
+  }
   /* a song for each top prize, if the file is on GitHub: third.mp3, second.mp3 (else third.mp3), first.mp3, grand.mp3 */
   ["third", "second", "first", "grand"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; }));
   function prizeSong(name){
@@ -5837,8 +5911,9 @@ function viewDraw(pin){
   /* full-screen winner celebration for a few seconds, then back to the draw screen */
   function celebrate(w, tr){
     if (!w) return;
+    playApplause(tr);   /* tepukan: the hall applauds as the winner's name comes up; the winner music joins in underneath */
     /* stays on screen until the winner has collected the prize: Continue (Enter) or Prize collected (C) */
-    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); musicOff(); };
+    const close = () => { if (!ov.isConnected) return; ov.classList.add("out"); document.removeEventListener("keydown", key, true); setTimeout(() => ov.remove(), 700); musicOff(); stopApplause(600); };
     const key = e => {
       if (e.key === "Enter" || e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
       else if (e.code === "Space"){ e.preventDefault(); e.stopPropagation(); }   /* Space must not start a new draw from here */

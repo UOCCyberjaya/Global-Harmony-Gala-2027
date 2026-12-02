@@ -2311,6 +2311,58 @@ body.ldpage .ld-stage{overflow:hidden}
 .ld-phone .ld-num,.ld-panel.has-winner .ld-phone .ld-num{font-size:clamp(5.5rem,min(34vh,21vw),32rem)!important}
 .ld-phone .ld-num.d4,.ld-panel.has-winner .ld-phone .ld-num.d4{font-size:clamp(4.5rem,min(29vh,16vw),26rem)!important}
 body.ldpage .ld-logos3d .lg i{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}   /* the white logos stay crisp over the photo */
+/* ===== Best Dress show: the lucky-draw ticker on every slide, the full event block on the opening slide, glass cards ===== */
+body.bdshow .bd-slide{position:relative;padding-top:1.4vh}
+body.bdshow .bd-top{width:100%;max-width:100%;min-width:0;align-items:stretch;box-sizing:border-box;padding:0 .6vw;position:relative;z-index:2}
+/* the long gliding text must never set the width of the header (width 0 + min-width 100% = the header's own width) */
+body.bdshow .bd-top .ld-title.marq,body.bdshow .bd-top .ld-tag{width:0;min-width:100%;box-sizing:border-box}
+body.bdshow .bd-top .ld-logos3d{height:clamp(24px,5.6vh,58px);margin:0 auto .4vh}
+body.bdshow .bd-top .ld-logos3d .lg i{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+body.bdshow .ld-title.marq{font-size:clamp(1rem,2.2vw,2.2rem)!important;letter-spacing:.26em!important;line-height:1.15}
+body.bdshow .ld-tag{font-size:clamp(.68rem,1.15vw,1.15rem)}
+/* dinner · date · venue at the foot of the slides */
+.bd-foot{position:absolute;left:4vw;right:4vw;bottom:1.1vh;margin:0;text-align:center;color:#E9DEFF;font-weight:600;letter-spacing:.08em;font-size:clamp(.62rem,.95vw,.95rem);opacity:.85;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:subUp .8s .4s ease-out both}
+.bd-foot .sep{color:#FF9CCB;margin:0 .6em}
+/* the event block in a gold frame (opening slide), bare and bigger on the backdrop slide */
+.bd-ev{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3vh;margin:.4vh 0 0;padding:1.6vh 4vw 1.9vh;border-radius:28px;max-width:92vw;box-sizing:border-box;
+  border:1px solid rgba(242,207,115,.5);background:linear-gradient(180deg,rgba(30,14,70,.52),rgba(20,10,48,.36));
+  box-shadow:0 0 0 5px rgba(242,207,115,.07),0 18px 60px rgba(0,0,0,.35),inset 0 0 70px rgba(242,207,115,.06);animation:subUp .9s .1s ease-out both}
+.bd-ev::before,.bd-ev::after{content:"✦";position:absolute;left:50%;transform:translateX(-50%);color:#F2CF73;font-style:normal;line-height:1;font-size:clamp(.9rem,1.3vw,1.3rem);text-shadow:0 0 12px rgba(242,207,115,.9);padding:0 .5em;background:rgba(22,11,52,.9)}
+.bd-ev::before{top:-.55em}
+.bd-ev::after{bottom:-.55em}
+.bd-ev .bd-kick{font-size:clamp(.78rem,1.45vw,1.5rem)}
+.bd-ev .bd-ttl{margin:.3vh 0 .1vh;font-size:clamp(1.7rem,min(4.8vw,9.5vh),5.6rem)!important;letter-spacing:.06em}
+.bd-ev .bd-motto{display:flex;align-items:center;justify-content:center;gap:.9rem;white-space:nowrap;font-size:clamp(.95rem,1.9vw,2.2rem)}
+.bd-ev .bd-motto::before,.bd-ev .bd-motto::after{content:"";flex:0 1 6vw;height:1px;background:linear-gradient(90deg,transparent,#F2CF73)}
+.bd-ev .bd-motto::after{background:linear-gradient(270deg,transparent,#F2CF73)}
+.bd-ev .bd-when{margin:.7vh 0 0;gap:.9rem;font-size:clamp(.78rem,1.35vw,1.45rem);color:#FFF3C4}
+.bd-ev.big{border:0;background:none;box-shadow:none;padding:1vh 2vw;gap:.6vh}
+.bd-ev.big::before,.bd-ev.big::after{display:none}
+.bd-ev.big .bd-kick{font-size:clamp(1rem,2.2vw,2.5rem)}
+.bd-ev.big .bd-ttl{margin:1.4vh 0 .6vh;font-size:clamp(2.4rem,min(6.6vw,15vh),9rem)!important;letter-spacing:.04em}
+.bd-ev.big .bd-motto{font-size:clamp(1.2rem,2.8vw,3.2rem)}
+.bd-ev.big .bd-when{margin:2.4vh 0 0;font-size:clamp(.9rem,1.8vw,2rem)}
+.bd-slide.back .bd-main{justify-content:center}
+/* opening slide: crowns and the Best Dress title follow the event block */
+.bd-slide.intro .bd-main{gap:.4vh;justify-content:center}
+.bd-slide.intro .bd-pair{transform:scale(1.2);margin:1.9vh 0 .9vh}
+.bd-slide.intro .royal-one{animation-delay:1.2s,2.2s}
+.bd-slide.intro .royal-one+.royal-one{animation-delay:1.35s,2.35s}
+.bd-slide.intro .bd-big{font-size:clamp(1.9rem,min(6.4vw,12vh),7.6rem)}
+.bd-slide.intro .bd-tag{animation-delay:2.1s}
+.bd-slide.intro .bd-tag .bd-line{animation-delay:2.3s}
+.bd-slide.intro .bd-halo{top:62%}
+/* glass cards and gold rings round the photos */
+body.bdshow .bd-pic{border-width:3px;box-shadow:0 0 0 3px rgba(255,243,196,.22),0 0 0 7px rgba(242,207,115,.28),0 18px 50px rgba(0,0,0,.45)}
+body.bdshow .bd-pic.lp{box-shadow:0 0 0 2px rgba(242,207,115,.3)}
+body.bdshow .bd-ncard{padding:1.3vh 1.1vw 1.5vh;border-radius:26px;background:linear-gradient(180deg,rgba(30,14,70,.55),rgba(20,10,48,.4));border:1px solid rgba(242,207,115,.38);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+body.bdshow .bd-ncard b{margin-top:1.3vh}
+body.bdshow .bd-qrrow{padding:2vh 3vw;border-radius:30px;background:linear-gradient(180deg,rgba(30,14,70,.5),rgba(20,10,48,.34));border:1px solid rgba(242,207,115,.35);box-shadow:0 18px 60px rgba(0,0,0,.35);width:auto}
+body.bdshow .bd-lcol,body.bdshow .bd-bcard{background:linear-gradient(180deg,rgba(30,14,70,.6),rgba(20,10,48,.45));box-shadow:0 14px 40px rgba(0,0,0,.35)}
+body.bdshow .bd-slide.title .bd-crown{filter:drop-shadow(0 0 22px rgba(242,207,115,.55))}
+.bd-wcrown{display:block;margin:0 auto .8vh;filter:drop-shadow(0 0 16px rgba(242,207,115,.6));animation:crownDrop .9s .3s cubic-bezier(.2,1.5,.4,1) both,crownBob 3s 1.3s ease-in-out infinite alternate}
+.bd-slide.rev.on .bd-wcard{padding:1.2vh 1.6vw 1.5vh;border-radius:28px;background:linear-gradient(180deg,rgba(30,14,70,.55),rgba(20,10,48,.4));border:1px solid rgba(242,207,115,.4);box-shadow:0 18px 60px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){ .bd-ev,.bd-foot,.bd-wcrown{animation:none!important} }
 /* ===== dashboard fills the screen (no empty bands left and right) ===== */
 body.dashmode .shell,body.dashmode main,body.dashmode #app,body.dashmode .brand{max-width:none!important;width:100%!important}
 @media (min-width:900px){ body.dashmode{padding-right:1vw!important} body.dashmode .shell{padding-left:.6vw} }
@@ -2472,7 +2524,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "119";
+const APP_BUILD = "120";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -4542,9 +4594,22 @@ function viewBestDress(pin){
   const details = n => [n.staffId, n.dept].filter(Boolean).join(" · ");
   const pic = (n, cls, style) => { const s = HD[n.id] || photos[n.id] || "";
     return el("div", {class:"bd-pic " + (cls || ""), style:style || ""}, s ? el("img", {src:s, alt:"", decoding:"async", "data-pid":n.id}) : el("span", {text:initials(n.name)})); };
-  /* every slide: company logos at the top, "Annual Dinner 2027 • Best Dress" under them (same as the lucky draw screen) */
-  const top = () => el("header", {class:"bd-top"}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
-    el("p", {class:"bd-tline"}, el("span", {text:"Annual Dinner 2027"}), el("span", {class:"dot", text:"•"}), el("span", {text:"Best Dress"})));
+  /* every slide: the same ticker as the lucky draw screen: the four company logos turning slowly, "Global Harmony Gala 2027 • Best Dress"
+     gliding right to left under them and the theme line drifting the other way */
+  const logoCard = (x0, x1, j) => { const w = x1 - x0, face = () => el("i", {style:"background-image:url(\"" + LOGOS + "\");background-size:" + (863 / w * 100).toFixed(2) + "% 100%;background-position:" + (x0 / (863 - w) * 100).toFixed(2) + "% 0"});
+    return el("span", {class:"lg", style:"--w:" + (w / 79).toFixed(3) + ";--i:" + j}, face(), face()); };
+  const top = () => el("header", {class:"bd-top ld-head"},
+    el("div", {class:"ld-logos ld-logos3d", role:"img", "aria-label":"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}, logoCard(0, 206, 0), el("b"), logoCard(246, 455, 1), el("b"), logoCard(503, 691, 2), el("b"), logoCard(729, 863, 3)),
+    el("h1", {class:"ld-title marq", "aria-label":"Global Harmony Gala 2027 • Best Dress"}, el("div", {class:"ld-marq", "aria-hidden":"true"}, [0, 1, 2].map(() => el("span", null, "Global Harmony Gala 2027 ", el("span", {class:"dot", text:"•"}), " Best Dress")))),
+    el("p", {class:"ld-tag", "aria-label":"United by Diversity, Connected by Excellence"}, el("span", {class:"ld-marq2", "aria-hidden":"true"}, [0, 1, 2, 3].map(() => el("span", null, "United by Diversity, Connected by Excellence ", el("b", {class:"st", text:"✦"}))))));
+  /* the small line at the foot of the slides: dinner, date and venue */
+  const foot = () => el("p", {class:"bd-foot"}, el("span", {text:"Annual Dinner 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Friday, 29 January 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}));
+  /* the full event block (opening and backdrop slides) */
+  const eventBlock = (d0, big) => el("div", {class:"bd-ev" + (big ? " big" : "")},
+    el("p", {class:"bd-kick bd-up", style:"animation-delay:" + d0 + "s", text:"Annual Dinner 2027"}),
+    el("div", {class:"bd-tw"}, fx("h2", "bd-ttl", "Global Harmony Gala", d0 + .15), sparks(7)),
+    el("p", {class:"bd-motto bd-up", style:"animation-delay:" + (d0 + 1).toFixed(2) + "s", text:"United by Diversity, Connected by Excellence"}),
+    el("p", {class:"bd-when bd-up", style:"animation-delay:" + (d0 + 1.3).toFixed(2) + "s"}, el("span", {text:"Friday, 29 January 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"})));
   const fx = (tag, cls, text, d0, calm) => {
     text = String(text || ""); d0 = d0 || 0;
     const n = text.replace(/\s/g, "").length || 1; let k = 0;
@@ -4555,10 +4620,10 @@ function viewBestDress(pin){
   /* big titles: soft halo behind, little stars twinkling around the letters */
   const sparks = m => el("span", {class:"bd-sparks", "aria-hidden":"true"}, Array.from({length:m}, (_, j) => el("i", {class:"bd-spark", text:"✦",
     style:"left:" + (4 + (j * 37 % 92)) + "%;top:" + (j % 2 ? 78 + (j * 13 % 18) : -6 + (j * 17 % 20)) + "%;animation-delay:" + (1.2 + j * .45).toFixed(2) + "s;font-size:" + (18 + (j * 7 % 26)) + "px"})));
-  const bigTitle = text => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text), sparks(9));
+  const bigTitle = (text, d0) => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text, d0 || 0), sparks(9));
   const halo = () => el("div", {class:"bd-halo", "aria-hidden":"true"});
   const heading = (t, sub, compact) => el("div", {class:"bd-heading" + (compact ? " compact" : "")}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
-  const slide = (cls, kids) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids));
+  const slide = (cls, kids, noFoot) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids), noFoot ? null : foot());
   /* music for each slide (MP3 files in the GitHub folder only; the QR slide is silent) */
   function music(){
     const k = SL[i];
@@ -4594,14 +4659,15 @@ function viewBestDress(pin){
     prevB.disabled = i === 0 && !phase; nextB.disabled = i === SL.length - 1;
     let c;
     if (k === "intro"){
-      c = slide("title intro", [halo(), twinkles("QUEEN", 22), royalPair("bd-pair"), bigTitle("Best Dress"), bdTag("King & Queen of the Night"), el("p", {class:"bd-sub", text:"Global Harmony Gala"})]);
+      /* opening slide: the full event block in a gold frame, then the crowns and the Best Dress title */
+      c = slide("title intro", [halo(), twinkles("QUEEN", 22), eventBlock(.2), royalPair("bd-pair"), bigTitle("Best Dress", 1.4), bdTag("King & Queen of the Night")], true);
     } else if (k === "kingTitle" || k === "queenTitle"){
       const cat = k === "kingTitle" ? "KING" : "QUEEN";
       c = slide("title " + cat.toLowerCase(), [halo(), twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
     } else if (k === "kingNoms" || k === "queenNoms"){
       const cat = k === "kingNoms" ? "KING" : "QUEEN", L = noms(cat);
       c = slide("noms " + cat.toLowerCase(), [heading(label(cat), L.length > 3 ? "Nominees" : "Top 3 Nominees", true),
-        L.length ? el("div", {class:"bd-ngrid"}, L.map((n, j) => el("div", {class:"bd-ncard", style:"animation-delay:" + (j * .16) + "s"}, pic(n, "nom", fitH(L.length, 59)),
+        L.length ? el("div", {class:"bd-ngrid"}, L.map((n, j) => el("div", {class:"bd-ncard", style:"animation-delay:" + (j * .16) + "s"}, pic(n, "nom", fitH(L.length, 50)),
           fx("b", "bd-nname", n.name, .4 + j * .15, true), el("small", {class:"bd-up", style:"animation-delay:" + (.9 + j * .15).toFixed(2) + "s", text:details(n)})))) : el("p", {class:"bd-empty", text:"Nominees will appear here once the committee adds them in the dashboard."})]);
     } else if (k === "qr"){
       c = slide("qr", [heading("Vote for King & Queen"),
@@ -4637,18 +4703,15 @@ function viewBestDress(pin){
         waitP = prepReveal();
       } else {
         c = slide("rev on " + cat.toLowerCase(), [heading(label(cat), null, true),
-          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, pic(n, "big", fitH(W.length, 55)), fx("b", "bd-wname", n.name, .9),
+          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, royalIcon(cat, "bd-crown sm bd-wcrown"), pic(n, "big", fitH(W.length, 40)), fx("b", "bd-wname", n.name, .9),
             el("p", {class:"bd-wmeta bd-up", style:"animation-delay:1.5s"}, el("span", {text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")}))))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
       }
     } else if (k === "both"){
       c = slide("both", [heading("King & Queen of the Night", null, true),
         el("div", {class:"bd-bgrid"}, CAT_ORDER.map(cat => { const W = winners(cat); return el("div", {class:"bd-bcard " + cat.toLowerCase()}, el("p", {class:"bd-blabel"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
-          W.length ? [pic(W[0], "big", "height:51vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
+          W.length ? [pic(W[0], "big", "height:44vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
     } else {
-      c = el("div", {class:"bd-slide back"}, el("header", {class:"bd-top big"}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"})),
-        el("div", {class:"bd-main"}, el("p", {class:"bd-kick bd-up", style:"animation-delay:.2s", text:"Annual Dinner 2027"}), el("div", {class:"bd-tw"}, fx("h1", "bd-ttl", "Global Harmony Gala", .4), sparks(9)),
-          el("p", {class:"bd-motto bd-up", style:"animation-delay:1.4s", text:"United by Diversity, Connected by Excellence"}),
-          el("p", {class:"bd-when bd-up", style:"animation-delay:1.8s"}, el("span", {text:"Friday, 29 January 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}))));
+      c = slide("back", [eventBlock(.2, true)], true);
     }
     stage.append(c);
     if ((k === "revealKing" || k === "revealQueen") && phase) celebrate(k === "revealKing" ? "KING" : "QUEEN");
@@ -4724,7 +4787,12 @@ function viewBestDress(pin){
   let busyL = false, lastL = 0, lastP = Date.now();
   setInterval(() => { const k = SL[i]; if (busyL || document.hidden) return; const now = Date.now();
     if (k === "qr" || k === "live" || now - lastL > 10000){ busyL = true; lastL = now; const ph = now - lastP > 30000; if (ph) lastP = now; load(false, ph).finally(() => busyL = false); } }, 2000);
-  render(); load(false, true).then(() => render());
+  /* first paint at once; when the data arrives, redraw only a slide whose content depends on it (the opening slide and the
+     titles are left alone, so they no longer flash and start again a second time) */
+  const hadA = !!A, lab0 = label("KING") + label("QUEEN");
+  render();
+  load(false, true).then(() => { const k = SL[i]; if (!A) return;
+    if ((k === "both" && !hadA) || ((k === "kingTitle" || k === "queenTitle") && label("KING") + label("QUEEN") !== lab0)) render(); });
 }
 
 /* ---------- King & Queen on stage together: both winners with photo, name and details ---------- */

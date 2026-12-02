@@ -1287,6 +1287,8 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 @keyframes titleIn{0%{transform:scale(.4) translateY(-20px);opacity:0;letter-spacing:.6em}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){ .cele-rise,.cele-burst{display:none} }
 .sb-sec{font-size:.5rem!important;letter-spacing:.06em!important;white-space:nowrap!important;overflow:visible!important}
+.rg-form .rp-btns{flex-wrap:wrap!important}
+.rg-form .rp-box[hidden]{display:none!important}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -3788,12 +3790,12 @@ function viewForm(){
   const phEmpty = el("span", {class:"rp-empty", text:"📷"});
   const phBox = el("div", {class:"rp-box"}, phImg, phEmpty);
   const takeIn = el("input", {type:"file", accept:"image/*", capture:"user", hidden:true});
-  const pickIn = el("input", {type:"file", accept:"image/*", hidden:true});
+  const pickIn = el("input", {type:"file", accept:"image/jpeg,image/png,image/webp,image/heic,image/heif", hidden:true});   /* listing the types opens the photo library (not the camera) on Android */
   const phMsg = el("p", {class:"rp-note"});
   async function usePhoto(f){
     if (!f) return; phMsg.textContent = "Preparing your photo…";
     try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
-      phMsg.textContent = "✓ Photo added"; pickBtn.querySelector("b").textContent = "Change photo"; }
+      phMsg.textContent = "✓ Photo added"; phBox.hidden = false; }
     catch(e){ phMsg.textContent = errText(e); }
   }
   takeIn.addEventListener("change", () => usePhoto(takeIn.files && takeIn.files[0]));
@@ -3801,12 +3803,12 @@ function viewForm(){
   const touch = matchMedia("(pointer: coarse)").matches;
   const takeBtn = el("button", {class:"btn rp-btn", type:"button", onclick:async () => {
     if (touch){ takeIn.click(); return; }
-    const f = await cameraShot(); if (f === undefined) pickIn.click(); else if (f) usePhoto(f); }}, el("span", {"aria-hidden":"true", text:"🤳"}), el("b", {text:"Selfie"}));
-  const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"📷"}), el("b", {text:"Add photo"}));
-  phBox.addEventListener("click", () => pickIn.click()); phBox.style.cursor = "pointer";
+    const f = await cameraShot(); if (f === undefined) pickIn.click(); else if (f) usePhoto(f); }}, el("span", {"aria-hidden":"true", text:"🤳"}), el("b", {text:"Take selfie"}));
+  const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"🖼️"}), el("b", {text:"Choose photo"}));
+  phBox.hidden = true;   /* the preview appears once a photo is chosen */
   const photoNeeded = B.view !== "kiosk";   /* everyone adds a photo; the registration desk may skip it */
   const photoBits = [el("label", {class:"f", text: photoNeeded ? "Photo" : "Photo (optional at the desk)"}),
-    el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, pickBtn), phMsg)), takeIn, pickIn];
+    el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
   const form = el("form", {novalidate:true, class:"rg-form"},
     el("label", {class:"f", for:"name", text:"Name"}), name,
     el("label", {class:"f", for:"sid", text:"Staff ID"}), sid,

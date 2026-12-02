@@ -3981,8 +3981,7 @@ function viewDashboard(){
         el("span", {class:"db-link-i", "aria-hidden":"true", text:"⭐"}), el("span", {class:"db-link-t"}, el("b", {text:"VIP Guests"}), el("small", {text:"Add VIPs and their tables"})))),
     group("Big Screens", "gold",
       go("🎰", "Lucky Draw", "draw", "Projector", "gold"),
-      go("👑", "King & Queen", "awards", "Projector", "violet"),
-      go("🏅", "Long Service Award", "lsa", "Projector", "gold")),
+      go("👑", "King & Queen", "awards", "Projector", "violet")),
     group("Best Dressed Voting", "magenta",
       go("📸", "Add Nominees", "nominate", "Counter: photo & nominate", "magenta"),
       go("🗳", "Voting Page", "vote", "Voting QR page", "magenta"),
@@ -4200,7 +4199,7 @@ function viewDashboard(){
       }
     }catch(e){ setBox.innerHTML = ""; setBox.append(el("p", {class:"msg", text:errText(e)})); }
   }
-  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["lsa", "Long Service"], ["clear", "♻ Reset All Data"]].map(([k, t]) =>
+  const setTabs = el("div", {class:"ld-tabs"}, [["reg", "Registration"], ["tables", "Tables"], ["draw", "Lucky Draw"], ["prizes", "Prizes"], ["vote", "Voting"], ["clear", "♻ Reset All Data"]].map(([k, t]) =>
     el("button", {type:"button", "aria-selected": setTab === k, text:t, "data-k":k, onclick:e => { setTab = k; setTabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b === e.currentTarget)); settingsTab(!!cache); }})));
   const setCard = el("details", {class:"card db-settings"},
     el("summary", null, el("span", {text:"⚙ Event Settings"}), el("small", {class:"muted", text:"Change lucky draw and voting settings without touching the big screens"}), saving),
@@ -4501,7 +4500,6 @@ function viewDashboard(){
       opt("draw", "Lucky draw winners", "All numbers drawn so far", true),
       opt("votes", "King & Queen votes", "All votes; voting is also closed", true),
       opt("noms", "Best Dressed nominees", "Nominees added at the counter and their photos", true),
-      opt("lsa", "Long Service Award list", "Recipients, photos and their songs", false),
       null);
     const word = el("input", {type:"text", placeholder:"Type CLEAR", autocapitalize:"characters", style:"max-width:12rem", "aria-label":"Type CLEAR to confirm"});
     upperAsYouType(word);
@@ -4534,7 +4532,6 @@ function viewDashboard(){
     qb("🎰", "Lucky Draw", () => openSet("draw"), "gold"),
     qb("🎁", "Prizes", () => openSet("prizes"), "orange"),
     qb("🗳", "Voting", () => openSet("vote"), "magenta"),
-    qb("🏅", "Long Service", () => openSet("lsa"), "gold"),
     qb("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
     qb("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"),
     qb("♻", "Reset All Data", () => openSet("clear"), "orange"),
@@ -4575,7 +4572,6 @@ function viewDashboard(){
         sideItem("👸", "Queen", "awards&award=QUEEN"),
         sideItem("🎤", "King & Queen Stage", "stage"),
         sideItem("📺", "Voting Screen", "awards")]),
-      sideItem("🏅", "Long Service", "lsa"),
       el("p", {class:"sb-sec", text:"Voting"}),
       sideItem("📸", "Nominees", () => { nomCard.open = true; paintNoms(true); nomCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
       sideItem("🗳️", "Voting Page", "vote"),
@@ -4584,7 +4580,6 @@ function viewDashboard(){
       sideItem("🍽️", "Tables", () => openSet("tables")),
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("📊", "Voting", () => openSet("vote")),
-      sideItem("🎖️", "Long Service", () => openSet("lsa")),
       sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
       sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")));
   /* one colour per menu section, so each group is easy to spot */
@@ -4758,9 +4753,9 @@ function viewDashboard(){
   load(); setInterval(tick, 2000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   /* warm up: settings and Long Service data load quietly in the background, so they open at once when clicked */
-  setTimeout(() => { const pn = PIN.get(); prefetch().catch(() => {}); call("apiLsaState", pn).catch(() => {});
+  setTimeout(() => { const pn = PIN.get(); prefetch().catch(() => {});
     setTimeout(() => { call("apiDrawState", pn).catch(() => {}); call("apiAwardsState", pn).catch(() => {}); }, 1200);
-    setTimeout(() => { call("apiLsaPhotos", pn).catch(() => {}); call("apiAwardPhotos", pn).catch(() => {}); }, 2600); }, 2500);
+    setTimeout(() => { call("apiAwardPhotos", pn).catch(() => {}); }, 2600); }, 2500);
 }
 
 /* ---------- staff PIN gate (shared) ---------- */
@@ -7283,7 +7278,7 @@ else if (B.view === "vote-poster") viewVotePoster();
 else if (B.view === "awards") staffGate("Best Dressed awards", "Enter the staff PIN to open the King & Queen screen.", viewAwards);
 else if (B.view === "stage") staffGate("King & Queen on stage", "Enter the staff PIN to open the King & Queen stage screen.", viewRoyalStage);
 else if (B.view === "nominate") staffGate("Best Dressed nominees", "Enter the staff PIN to add nominees.", viewNominate);
-else if (B.view === "lsa") staffGate("Long Service Award", "Enter the staff PIN to open the Long Service Award screen.", viewLsa);
+else if (B.view === "lsa") location.replace(pageUrl("dashboard"));   /* Long Service Award is run separately by the committee */
 else viewForm();
 /* page bar: staff pages always; public pages only when opened from the dashboard */
 const STAGE_VIEWS = ["draw", "awards", "lsa", "stage"];

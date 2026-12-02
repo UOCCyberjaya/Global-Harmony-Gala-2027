@@ -2100,6 +2100,17 @@ body.dashmode .bgart{position:fixed}
 .seat-dlg .vip-badge{font-size:.7rem;letter-spacing:.14em;padding:.2rem .6rem;border-radius:999px;background:linear-gradient(90deg,#FFF3C4,#F2CF73);color:#2b1250}
 .seat-dlg ol{padding-left:1.4rem;line-height:1.55}
 .seat-dlg ol small{color:var(--muted)}
+/* seating plan: which department a table is kept for, and the box to set it */
+.seat-for{margin:-.2rem 0 .4rem;font-size:.78rem;font-weight:700;color:#FFE08A;background:rgba(242,207,115,.12);border:1px solid rgba(242,207,115,.35);border-radius:999px;padding:.15rem .6rem;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat-add{display:inline-flex;gap:.4rem;align-items:center;margin-left:auto}
+.seat-add input{width:6.5rem}
+.tf-box{border-color:rgba(242,207,115,.45);background:rgba(242,207,115,.05)}
+.tf-list{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0}
+.tf-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .3rem .25rem .7rem;border-radius:999px;border:1px solid rgba(242,207,115,.5);background:rgba(242,207,115,.12);color:#FFE08A;font-size:.85rem;font-weight:700}
+.tf-x{font:inherit;font-size:.8rem;line-height:1;border:0;border-radius:50%;width:1.4rem;height:1.4rem;background:rgba(255,255,255,.12);color:inherit;cursor:pointer}
+.tf-x:hover{background:rgba(255,80,120,.4)}
+.tf-box select{max-width:16rem;font:inherit;padding:.4rem .6rem;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)}
+.tf-box .row{flex-wrap:wrap;gap:.4rem}
 .vip-tbl input{min-width:0;width:100%}
 .ds-pane textarea{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;font:inherit;box-sizing:border-box}
 @media print{ .poster2{box-shadow:none} }
@@ -2337,7 +2348,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "100";
+const APP_BUILD = "101";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3135,14 +3146,21 @@ function viewDashboard(){
   rsvpCard.addEventListener("toggle", paintRsvp);
   /* ===== seating plan: every table, and who sits there by department ===== */
   const seatQ = el("input", {type:"text", placeholder:"🔍 Search name, department or table", "aria-label":"Search seating", autocomplete:"off"});
+  const seatNo = el("input", {type:"number", min:"1", max:"500", placeholder:"Table no.", "aria-label":"Table number", style:"width:6.5rem"});
+  seatNo.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); const n = parseInt(seatNo.value, 10); if (n > 0) openTable(n); } });
   const seatGrid = el("div", {class:"seat-grid"});
   const seatSum = el("p", {class:"muted small", style:"margin:0"});
-  let vips = [], vipTables = [], seatsPer = 0, tableCount = 0;
+  let vips = [], vipTables = [], seatsPer = 0, tableCount = 0, deptTables = {};
+  /* department → table numbers (the "Department tables" setting): from the dashboard data, else from the settings cache */
+  const tNums = v => (Array.isArray(v) ? v : String(v || "").split(/[^0-9]+/)).map(Number).filter(n => n > 0);
+  const deptMap = () => Object.keys(deptTables).length ? deptTables : ((cache && cache.reg && cache.reg.deptTables) || {});
+  const tableDepts = t => { const m = deptMap(); return Object.keys(m).filter(d => tNums(m[d]).indexOf(t) >= 0).sort((a, b) => a.localeCompare(b)); };
   function seatGroups(){
     const by = {}, put = (t, r) => { t = parseInt(t, 10) > 0 ? parseInt(t, 10) : 0; (by[t] = by[t] || []).push(r); };
     vips.forEach(v => put(v.table, {name:v.name, dept:"VIP", vip:true, title:v.title || "", notes:v.notes || ""}));
     rows.forEach(r => put(r.table, r));
     vipTables.forEach(t => { if (!by[t]) by[t] = []; });
+    const m = deptMap(); Object.keys(m).forEach(d => tNums(m[d]).forEach(t => { if (!by[t]) by[t] = []; }));   /* tables kept for a department, empty ones too */
     for (let t = 1; t <= tableCount; t++) if (!by[t]) by[t] = [];   /* every table, empty ones too */
     return Object.keys(by).map(Number).sort((a, b) => (a || 1e9) - (b || 1e9)).map(t => ({table:t, people:by[t], vip:vipTables.indexOf(t) >= 0 || by[t].some(r => r.vip)}));
   }
@@ -3170,18 +3188,59 @@ function viewDashboard(){
       el("div", {class:"row"}, el("span", {text:"Move ticked people to table"}), to, go),
       note("Manual changes stay until you press “Re-seat everyone by department” in Settings → Tables."));
   }
-  /* one table on its own: click a table chip or card */
+  /* registration desk: which department(s) this table is for; new registrations from them are seated here */
+  function deptBox(g){
+    if (!g.table) return el("span");
+    const depts = Array.from(new Set((B.departments || []).concat(rows.map(r => r.dept).filter(Boolean), Object.keys(deptMap())))).sort((a, b) => a.localeCompare(b));
+    let mine = tableDepts(g.table);
+    const list = el("div", {class:"tf-list"});
+    const sel = el("select", {"aria-label":"Department"}, depts.map(d => el("option", {value:d, text:d})));
+    const other = el("input", {type:"text", placeholder:"or type a department", "aria-label":"Other department", style:"width:13rem"});
+    const paintMine = () => { list.innerHTML = "";
+      if (!mine.length) list.append(el("span", {class:"muted small", text:"No department yet: this table is filled automatically."}));
+      mine.forEach(d => list.append(el("span", {class:"tf-chip"}, el("span", {text:d}), el("button", {type:"button", class:"tf-x", title:"Remove", "aria-label":"Remove " + d, text:"✕", onclick:() => { mine = mine.filter(x => x !== d); paintMine(); }})))); };
+    paintMine();
+    const add = el("button", {class:"btn mini", type:"button", text:"+ Add", onclick:() => { const d = (other.value.trim() || sel.value || "").trim(); if (!d) return; if (mine.indexOf(d) < 0) mine.push(d); other.value = ""; paintMine(); }});
+    other.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); add.click(); } });
+    const saveBtn = el("button", {class:"btn primary", type:"button", text:"💾 Save"});
+    const reseatBtn = el("button", {class:"btn", type:"button", text:"Save & re-seat everyone"});
+    async function save(reseat){
+      /* the setting holds every department's tables: take this table away from all of them, then give it to the chosen ones */
+      const o = {}, m = deptMap();
+      Object.keys(m).forEach(d => { const ns = tNums(m[d]).filter(n => n !== g.table); if (ns.length) o[d] = ns.join(", "); });
+      mine.forEach(d => { o[d] = Array.from(new Set(tNums(o[d]).concat([g.table]))).sort((a, b) => a - b).join(", "); });
+      saveBtn.disabled = reseatBtn.disabled = true;
+      try{
+        let r = await call("apiSaveRegSettings", pinNow(), {deptTables:o});
+        if (reseat) r = await call("apiReassignTables", pinNow());
+        deptTables = (r && r.deptTables) || o; if (cache) cache.reg = r;
+        toast(reseat ? "Saved. Everyone is seated again by department." : "Table " + g.table + ": " + (mine.length ? mine.join(", ") : "automatic seating") + ".");
+        lastSig = ""; await load(); paintSeats(); openTable(g.table);
+      }catch(e){ toast(errText(e)); saveBtn.disabled = reseatBtn.disabled = false; }
+    }
+    saveBtn.addEventListener("click", () => save(false));
+    reseatBtn.addEventListener("click", () => { if (confirm("Save, then seat everyone again by department? Table numbers already given out may change.")) save(true); });
+    return el("details", {class:"mv-box tf-box", open: g.people.length ? null : true}, el("summary", {text:"🏷 Department for this table"}),
+      note("Staff from these departments get table " + g.table + " when they register. Two small departments can share one table."),
+      list, el("div", {class:"row"}, sel, other, add), el("div", {class:"row"}, saveBtn, reseatBtn),
+      note("Save only: applies to new registrations. Save & re-seat: also moves staff who already registered."));
+  }
+  /* one table on its own: click a table chip or card, or type a table number */
   const seatDlg = el("dialog", {class:"seat-dlg"});
   function openTable(t){
-    const all = seatGroups(), i = all.findIndex(g => g.table === t), g = all[i]; if (!g) return;
+    const all = seatGroups(); let i = all.findIndex(g => g.table === t), g = all[i];
+    if (!g && t > 0){ g = {table:t, people:[], vip:vipTables.indexOf(t) >= 0}; i = -1; }   /* a table nobody sits at yet */
+    if (!g) return;
     seatDlg.innerHTML = "";
     const nav = (d, txt) => el("button", {class:"btn mini", type:"button", text:txt, disabled: !all[i + d], onclick:() => openTable(all[i + d].table)});
     seatDlg.append(
       el("div", {class:"db-head"}, el("h2", null, el("span", {text: g.table ? "Table " + g.table : "No table yet"}), g.vip ? el("span", {class:"vip-badge", text:"VIP"}) : null),
         el("span", null, nav(-1, "←"), " ", nav(1, "→"))),
       el("p", {class:"muted small", text: g.people.length + (seatsPer && g.table ? " / " + seatsPer : "") + " seated"}),
+      ...(tableDepts(g.table).length ? [el("p", {class:"seat-for", text:"🏷 " + tableDepts(g.table).join(" · ")})] : []),
       el("div", null, g.people.length ? byDept(g.people).map(d => [el("p", {class:"seat-dept" + (d.dept === "⭐ VIP" ? " vip" : ""), text:d.dept + " (" + d.people.length + ")"}), el("ol", null, d.people.map(personLine))]).flat()
         : el("p", {class:"muted", text:"Nobody at this table yet."})),
+      deptBox(g),
       moveBox(g),
       el("div", {class:"row"},
         null,
@@ -3202,8 +3261,9 @@ function viewDashboard(){
       seatGrid.append(el("div", {class:"seat-card" + (g.table ? "" : " none") + (g.vip ? " vip" : "") + (seats && g.people.length >= seats ? " full" : ""), role:"button", tabindex:"0", title:"Open this table",
           onclick:() => openTable(g.table), onkeydown:e => { if (e.key === "Enter") openTable(g.table); }},
         el("h3", null, el("span", {text:(g.vip ? "★ " : "") + (g.table ? "Table " + g.table : "No table yet")}), el("small", {text: g.people.length + (seats && g.table ? " / " + seats : "") + " seated"})),
+        tableDepts(g.table).length ? el("p", {class:"seat-for", text:"🏷 " + tableDepts(g.table).join(" · ")}) : null,
         g.people.length ? byDept(g.people).map(d => [el("p", {class:"seat-dept" + (d.dept === "⭐ VIP" ? " vip" : ""), text:d.dept + " (" + d.people.length + ")"}),
-          el("ol", null, d.people.map(personLine))]).flat() : el("p", {class:"muted small", text:"VIP table · empty"})));
+          el("ol", null, d.people.map(personLine))]).flat() : el("p", {class:"muted small", text: g.vip ? "VIP table · empty" : "Empty · click to set a department"})));
     });
     if (!shown) seatGrid.append(el("p", {class:"muted small", text: rows.length ? "No match." : "Nobody has registered yet."}));
   }
@@ -3211,7 +3271,9 @@ function viewDashboard(){
   const seatCard = el("details", {class:"card db-settings", id:"seating"},
     el("summary", null, el("span", {text:"🍽 Seating Plan"}), el("small", {class:"muted", text:"Every table and who sits there, by department"})),
     el("div", {class:"seat-tools"}, seatQ,
-      el("button", {class:"btn", type:"button", text:"⬇ Download seating plan", onclick:dlSeating})),
+      el("button", {class:"btn", type:"button", text:"⬇ Download seating plan", onclick:dlSeating}),
+      el("span", {class:"seat-add"}, seatNo, el("button", {class:"btn", type:"button", text:"🏷 Set department for table", onclick:() => { const n = parseInt(seatNo.value, 10); if (!(n > 0)){ toast("Type the table number first."); seatNo.focus(); return; } openTable(n); }}))),
+    note("Registration desk: open a table (or type its number) and choose the department(s) that sit there. Staff from that department get that table when they register."),
     seatSum, seatChips, seatGrid, seatDlg);
   seatCard.addEventListener("toggle", () => { if (seatCard.open){ paintSeats(); if (!cache) prefetch().then(paintSeats).catch(() => {}); } });
   const dlItem = (icon, title, sub, fn, tone) => el("button", {class:"dl-item t-" + tone, type:"button", onclick:async e => {
@@ -3508,7 +3570,7 @@ function viewDashboard(){
       const sig = d.ver || JSON.stringify(d);
       if (sig === lastSig){ lastAt.textContent = "Live · last checked " + new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"}); live.classList.remove("off"); return; }
       lastSig = sig;   /* nothing new → no redraw, so clicks never stutter */
-      rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; paintSeats(); paintRsvp();
+      rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; if (d.deptTables) deptTables = d.deptTables; paintSeats(); paintRsvp();
       const total = rows.length;
       /* no "new registrations" toast for the difference between the saved copy and the first fresh answer */
       if (lastTotal !== null && total > lastTotal && !lastFromCache){ bump(totalNum); toast((total - lastTotal) + " new registration" + (total - lastTotal > 1 ? "s" : "")); }

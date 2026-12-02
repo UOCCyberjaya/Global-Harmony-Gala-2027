@@ -1171,8 +1171,11 @@ body.ldpage .shell,body.ldpage main,body.ldpage #app{max-width:none!important;wi
 .ld{padding:1vh 1vw .8vh!important;gap:.8vh!important}
 .ld-body{max-width:none!important;padding:1.2vh 1.4vw!important;border-radius:22px}
 .ld-bottom{height:clamp(6.5rem,16vh,11rem)!important}
-.ld-phone .ld-num,.ld-panel.has-winner .ld-phone .ld-num{font-size:clamp(6rem,min(40vh,17vw),36rem)!important}
-.ld-eq{max-width:24vw}
+.ld-phone .ld-num,.ld-panel.has-winner .ld-phone .ld-num{font-size:clamp(6rem,min(40vh,21vw),36rem)!important}
+.ld-phone .ld-num.d4,.ld-panel.has-winner .ld-phone .ld-num.d4{font-size:clamp(5rem,min(34vh,16vw),30rem)!important}   /* 1000 and up */
+/* a wider phone screen: more room left and right of the digits */
+.ld-stage .ld-phone{padding-left:clamp(40px,7vw,150px);padding-right:clamp(40px,7vw,150px);min-width:min(66vw,100%)}
+.ld-eq{max-width:16vw}
 /* number lands: flash + shockwave */
 .ld-panel.has-winner .ld-phone{animation:phonePop .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes phonePop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:none}}
@@ -2377,7 +2380,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "108";
+const APP_BUILD = "109";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3503,8 +3506,7 @@ function viewDashboard(){
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("📊", "Voting", () => openSet("vote")),
       sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      sideItem("🔁", "Copy Demo Data", () => importDemo()),
-      sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")));
+      sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")));   /* "Copy Demo Data" removed from the menu (importDemo stays for the console) */
   /* copy registrations from the Demo sheet: read them from the Demo link (AJAX), save them here */
   function importDemo(){
     const DEMO = "https://script.google.com/macros/s/AKfycbz-LqSpkU2MoQ6f_lpfujrstRI8NuJX8VXITolHSNSiU3nIiK0Az_Hj4nz5vJsXv53wRQ/exec";
@@ -5632,7 +5634,7 @@ function viewDraw(pin){
   }
   const sel = el("select", {class:"ld-select", "aria-label":"Prize being drawn"});
   const line = el("p", {class:"ld-line"});
-  const num = el("p", {class:"ld-num idle", "aria-live":"assertive", text:"0000"});
+  const num = el("p", {class:"ld-num idle", "aria-live":"assertive", text:"000"});
   const sub = el("p", {class:"ld-sub"});
   const winCard = el("div", {class:"ld-card"});
   const btns = el("div", {class:"ld-btns"});
@@ -6224,7 +6226,7 @@ function viewDraw(pin){
       pname.textContent = p.name; pmeta.textContent = p.dept || "";   /* no staff ID / email on the big screen */
       winnerPhoto(p.staffId).then(src => { const still = pending(); if (still && still.id === p.id && src){ pphoto.src = src; pphoto.hidden = false; } else if (!src) pphoto.hidden = true; });
       panel.classList.add("has-winner");
-      if (!busy){ num.className = "ld-num"; num.textContent = String(p.luckyNo); }
+      if (!busy){ num.className = "ld-num" + (String(p.luckyNo).length >= 4 ? " d4" : ""); num.textContent = String(p.luckyNo); }   /* 1000 and up: slightly smaller so it fits the phone screen */
       winCard.append(el("p", {class:"ld-label", text:"Please come forward"}), el("p", {class:"ld-name", text:"No. " + p.luckyNo}),
         el("div", {class:"ld-calls"}, [1,2,3].map(i => el("i", {class: i <= p.calls ? "on" : ""})), el("span", {text:"Called " + p.calls + " of 3"})));
       btns.append(el("button", {class:"ld-btn gold", type:"button", text:"Prize collected", onclick:() => { musicOff(); act(p.id, "collected"); }}));
@@ -6234,7 +6236,7 @@ function viewDraw(pin){
       pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
       const sNow = activeSession(), sNext = cur ? 0 : nextSession();
       line.textContent = cur ? "" : sNext ? "Session " + sNow + " is complete" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
-      if (!busy){ num.className = "ld-num idle"; num.textContent = "0000"; }   /* four digits: lucky numbers go up to 1000 */
+      if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
       if (sNext){   /* this session's prizes are all drawn: hand over to the next session */
         winCard.append(el("p", {class:"ld-label ld-ready", text:"Session " + sNow + " done"}), prizeTitle("See you in Session " + sNext),
           el("p", {class:"ld-meta", text:"Press “Start Session " + sNext + "” when the emcee is ready"}));
@@ -6317,7 +6319,7 @@ function viewDraw(pin){
     let res = null, err = null; syncP.catch(() => {}).then(() => call("apiDraw", pin, cur.name)).then(r => res = r, e => err = e);
     /* the reel: every digit rolls, fast at first and easing off gently towards the end (it never crawls);
        the width stays fixed (as many digits as the biggest number in the pool) so the number never jumps about */
-    const L = Math.max.apply(null, src.map(n => String(n).length).concat([String((S.settings && S.settings.to) || 0).length, 2]));   /* 1000 in the range = four reels */
+    const L = Math.max.apply(null, src.map(n => String(n).length).concat([3]));   /* three reels; four only when the pool really has 1000+ */
     const reel = () => { let s = ""; for (let k = 0; k < L; k++) s += Math.floor(Math.random() * 10); return s; };
     (function step(){
       const t = (performance.now() - start) / D;
@@ -6326,7 +6328,8 @@ function viewDraw(pin){
         if (err){ stopSpin(); busy = false; Sound.stop(); handle(err); refresh(); return; }
         const wonW = res.state.winners.find(w => w.status === "Called") || {}, won = wonW.luckyNo;
         winnerPhoto(wonW.staffId);   /* fetched while the digits lock in */
-        lockDigits(String(won).padStart(L, "0"), tr, () => {   /* all reels lock left to right; the real number shows as it lands */ stopSpin(); try{ MUSIC.stop(250); }catch(e){} busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
+        lockDigits(String(won).padStart(L, "0"), tr, () => {   /* all reels lock left to right; the real number shows as it lands */
+          num.classList.toggle("d4", String(won).length >= 4); stopSpin(); try{ MUSIC.stop(250); }catch(e){} busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
           playApplause(tr);   /* tepukan gemuruh the moment the winning number lands; the winner music joins in a moment later */
           /* let everyone see the number explode first, then the CONGRATULATIONS screen */
           setTimeout(() => celebrate(pending(), tr), rank >= 4 ? 1300 : 900); });
@@ -6338,6 +6341,7 @@ function viewDraw(pin){
   }
   /* the number as one span per digit, so each digit can roll on its own; the first `locked` digits sit still */
   function paintDigits(s, locked){
+    num.classList.toggle("d4", String(s).length >= 4);   /* four digits: a little smaller so they stay inside the phone screen */
     num.replaceChildren.apply(num, String(s).split("").map((ch, i) => el("span", {class:"ld-d" + (i < locked ? " on" : ""), text:ch})));
   }
   /* slot-machine finish: digits lock in one by one, left to right */

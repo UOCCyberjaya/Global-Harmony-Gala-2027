@@ -2288,9 +2288,18 @@ html.lite .ld-logos3d .lg{animation-duration:24s;animation-delay:calc((var(--i) 
 /* ===== lucky draw header: the campus photo shows through softly behind the logos and the moving titles =====
    (campus.jpg sits next to index.html and is fetched by this page only, never by the staff registration page) */
 body.ldpage .ld-head{padding:.8vh 1.4vw .6vh;isolation:isolate}
-body.ldpage .ld-head::before{content:"";position:absolute;z-index:-1;left:-1vw;right:-1vw;top:-1vh;bottom:-.4vh;border-radius:0 0 26px 26px;
-  background:linear-gradient(180deg,rgba(24,10,52,.62) 0%,rgba(24,10,52,.5) 45%,rgba(24,10,52,.9) 100%),url(campus.jpg) center 40%/cover no-repeat;
-  -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+/* the whole photo is the page backdrop (anchored at the bottom, so the pool with the UOC letters stays in view);
+   the header keeps only a soft dark tint so the logos and titles read well */
+body.ldpage .bgart{background-image:linear-gradient(180deg,rgba(24,10,52,.8) 0%,rgba(24,10,52,.5) 30%,rgba(24,10,52,.42) 70%,rgba(24,10,52,.55) 100%),url(campus.jpg)!important;
+  /* a touch larger and pushed to the right edge: the pool with the UOC letters lands in the open space left of the phone */
+  background-size:cover,115% auto!important;background-position:center,right bottom!important}
+body.ldpage .ld-ribbon{display:none}
+body.ldpage .ld-head::before{content:"";position:absolute;z-index:-1;left:-1vw;right:-1vw;top:-1vh;bottom:-.4vh;
+  background:linear-gradient(180deg,rgba(24,10,52,.45),rgba(24,10,52,0))}
+/* the cards turn see-through so the campus shows behind the whole screen; no blur, so the photo stays sharp */
+body.ldpage .ld-body{background:rgba(22,12,52,.38)!important;backdrop-filter:none!important}
+body.ldpage .ld-panel{background:radial-gradient(ellipse 60% 75% at 50% 50%,rgba(139,63,193,.22),transparent 70%),linear-gradient(180deg,rgba(16,8,38,.5),rgba(40,16,66,.42))!important}
+body.ldpage .ld-card,body.ldpage .ld-drawn{background:rgba(16,8,38,.5)!important}
 body.ldpage .ld-logos3d .lg i{filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}   /* the white logos stay crisp over the photo */
 /* ===== dashboard fills the screen (no empty bands left and right) ===== */
 body.dashmode .shell,body.dashmode main,body.dashmode #app,body.dashmode .brand{max-width:none!important;width:100%!important}
@@ -2453,7 +2462,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "116";
+const APP_BUILD = "117";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;

@@ -2303,6 +2303,10 @@ body.sb-rail .sb .sb-i{width:28px!important;height:28px!important;font-size:.95r
 body.sb-rail .sb .sb-sec{padding:.38rem .9rem .18rem 22px!important;font-size:.56rem!important}
 body.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec{height:8px;margin:5px 16px}
 body.sb-rail .sb .sb-kids .sb-item{min-height:34px!important;font-size:.74rem!important}
+/* the open panel is only as wide as its longest label ("Reset All Data" ends at about 150 px), no empty band on the right */
+body.sb-rail .sb.hov,body.sb-rail .sb:focus-within,body.sb-rail.sb-pin .sb{width:166px!important}
+body.dashmode.sb-open.sb-rail.sb-pin{padding-left:166px!important}
+body.sb-rail .sb .sb-item{padding-right:.5rem!important}
 /* ===== Winning number: game-show font, black outline (light on the GPU), blinking glow ===== */
 :root{--numfont:"Bungee","Montserrat",system-ui,sans-serif}
 .ld-num,.cele-num span{font-family:var(--numfont)!important;font-weight:400!important;letter-spacing:.02em!important;-webkit-text-stroke:5px #120617!important;paint-order:stroke fill}
@@ -2449,7 +2453,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "115";
+const APP_BUILD = "116";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;

@@ -2292,23 +2292,36 @@ async function apiPost1(fn, args){
   if (!data.ok) throw new Error(data.error || "Something went wrong. Please try again.");
   return data.result;
 }
-/* speed: answers to "read" requests are remembered (this tab), so pages open at once with the last data
-   and refresh in the background; the same request made twice at the same moment is sent only once */
+/* speed: answers to "read" requests are remembered on this device (this tab first, then the last copy from
+   any tab, kept for 12 hours), so staff pages open at once with the last data and refresh in the background;
+   the same request made twice at the same moment is sent only once */
 const READ_API = /^(apiAdminState|apiDashboard|apiNominees|apiDrawState|apiAwardsState|apiAwardPhotos|apiRegSettings|apiVoteConfig)$/;
 const MEMO = {}, INFLIGHT = {};
 const memoKey = (fn, args) => fn + "|" + JSON.stringify(args || []);
+/* photos and very large answers stay in this tab only, so the device's storage is never filled up */
+const MEMO_KEEP = /^(apiAdminState|apiDashboard|apiNominees|apiDrawState|apiAwardsState|apiRegSettings|apiVoteConfig)$/, MEMO_MAX_AGE = 12 * 3600 * 1000, MEMO_MAX_SIZE = 400000;
 function peek(fn, ...args){
   const k = memoKey(fn, args); if (MEMO[k]) return MEMO[k];
   try{ const v = sessionStorage.getItem("ghg-memo:" + k); if (v){ MEMO[k] = JSON.parse(v); return MEMO[k]; } }catch(e){}
+  try{ const v = localStorage.getItem("ghg-memo:" + k); if (v){ const o = JSON.parse(v); if (o && o.t && Date.now() - o.t < MEMO_MAX_AGE && o.v != null){ MEMO[k] = o.v; return MEMO[k]; } localStorage.removeItem("ghg-memo:" + k); } }catch(e){}
   return null;
 }
+function memoSave(fn, k, r){
+  let s = ""; try{ s = JSON.stringify(r); }catch(e){ return; }
+  if (typeof s !== "string") return;
+  try{ sessionStorage.setItem("ghg-memo:" + k, s); }catch(e){}
+  if (!MEMO_KEEP.test(fn) || s.length > MEMO_MAX_SIZE) return;
+  try{ localStorage.setItem("ghg-memo:" + k, JSON.stringify({t:Date.now(), v:r})); }catch(e){}
+}
+function memoForget(){ try{ Object.keys(localStorage).forEach(k => { if (/^ghg-memo:/.test(k)) localStorage.removeItem(k); }); }catch(e){} try{ Object.keys(sessionStorage).forEach(k => { if (/^ghg-memo:/.test(k)) sessionStorage.removeItem(k); }); }catch(e){} }
 async function call(fn, ...args){
   if (!READ_API.test(fn)) return apiPost(fn, args);
   const k = memoKey(fn, args);
   if (INFLIGHT[k]) return INFLIGHT[k];
-  INFLIGHT[k] = apiPost(fn, args).then(r => { MEMO[k] = r; try{ sessionStorage.setItem("ghg-memo:" + k, JSON.stringify(r)); }catch(e){} return r; }).finally(() => { delete INFLIGHT[k]; });
+  INFLIGHT[k] = apiPost(fn, args).then(r => { MEMO[k] = r; memoSave(fn, k, r); return r; }).finally(() => { delete INFLIGHT[k]; });
   return INFLIGHT[k];
 }
+window.__memoForget = memoForget;
 window.__apiPost = apiPost;
 </script>
 <script>
@@ -2318,7 +2331,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "98";
+const APP_BUILD = "99";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2328,7 +2341,7 @@ const IN_VIEWER = window.self !== window.top;
 /* the website was moved to another data server (e.g. Demo -> real): forget the old PIN and saved answers once */
 (function(){ try{ if (typeof API_URL === "undefined" || window.__PREVIEW) return; const was = localStorage.getItem("ghg-api");
   if (was !== API_URL){ ["ghg-pin", "ghg-config", "ghg-epoch"].forEach(k => localStorage.removeItem(k));
-    Object.keys(sessionStorage).forEach(k => { if (/^ghg-/.test(k)) sessionStorage.removeItem(k); }); localStorage.setItem("ghg-api", API_URL); } }catch(e){} })();
+    Object.keys(sessionStorage).forEach(k => { if (/^ghg-/.test(k)) sessionStorage.removeItem(k); }); Object.keys(localStorage).forEach(k => { if (/^ghg-memo:/.test(k)) localStorage.removeItem(k); }); localStorage.setItem("ghg-api", API_URL); } }catch(e){} })();
 const isPinErr = e => /wrong staff pin/i.test(errText(e));
 function pinGateCard(title, sub, btnText, onPin){
   document.body.classList.remove("wide", "dashmode", "sb-open", "sb-rail", "sb-pin");
@@ -2637,7 +2650,7 @@ function viewDashboard(){
   if (!saved){ pinGateCard("Staff only", "Enter the staff PIN to open the dashboard.", "Open dashboard", () => viewDashboard()); return; }
   document.body.classList.add("wide", "dashmode"); clear();
   const hues = ["--jade","--saffron","--rose","--lapis","--gold"];
-  let rows = [], lastTotal = null, lastSig = "";
+  let rows = [], lastTotal = null, lastSig = "", lastFromCache = false;
   const totalNum = el("span", {class:"db-total-num", text:"0"});
   const live = el("p", {class:"db-live"}, el("span", {class:"db-dot", "aria-hidden":"true"}), el("span", {text:"Live"}));
   const lastAt = el("p", {class:"db-sub"});
@@ -3491,8 +3504,9 @@ function viewDashboard(){
       lastSig = sig;   /* nothing new → no redraw, so clicks never stutter */
       rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; paintSeats(); paintRsvp();
       const total = rows.length;
-      if (lastTotal !== null && total > lastTotal){ bump(totalNum); toast((total - lastTotal) + " new registration" + (total - lastTotal > 1 ? "s" : "")); }
-      lastTotal = total;
+      /* no "new registrations" toast for the difference between the saved copy and the first fresh answer */
+      if (lastTotal !== null && total > lastTotal && !lastFromCache){ bump(totalNum); toast((total - lastTotal) + " new registration" + (total - lastTotal > 1 ? "s" : "")); }
+      lastTotal = total; lastFromCache = !!cached;
       totalNum.textContent = String(total);
       /* by organisation */
       const orgs = (B.orgs && B.orgs.length ? B.orgs : []).slice();
@@ -6251,6 +6265,7 @@ if (["draw", "awards", "lsa", "stage", "bestdress", "kiosk", "nominate", "poster
           Object.keys(localStorage).forEach(function(k){ if (/^ghg-(simple-reg|voted|reg|device)/.test(k)) localStorage.removeItem(k); });
           try{ if (typeof KEY !== "undefined") localStorage.removeItem(KEY); }catch(e2){}
           Object.keys(sessionStorage).forEach(function(k){ if (/^ghg-(memo|revealed)/.test(k)) sessionStorage.removeItem(k); });
+          Object.keys(localStorage).forEach(function(k){ if (/^ghg-memo:/.test(k)) localStorage.removeItem(k); });
           if (["form", "guest", "vote"].indexOf(view) >= 0){ app.innerHTML = ""; window.__startApp(); }
         }
         localStorage.setItem("ghg-epoch", c.resetAt || "");

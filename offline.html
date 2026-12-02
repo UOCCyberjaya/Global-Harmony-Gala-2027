@@ -1240,6 +1240,53 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .sb-sec{letter-spacing:.06em!important;font-size:.46rem!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .nm-add{align-items:center}
 .nm-new{width:64px!important}
+.db-live-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.reg-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.18rem .6rem;border-radius:999px;border:1px solid rgba(74,222,128,.7);background:rgba(74,222,128,.18);color:#D8FFE8;font:inherit;font-size:.62rem;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.reg-pill i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px #4ADE80}
+.reg-pill.off{border-color:rgba(255,77,109,.75);background:rgba(255,77,109,.2);color:#FFE0E6}
+.reg-pill.off i{background:#FF4D6D;box-shadow:0 0 8px #FF4D6D}
+.reg-pill:hover{filter:brightness(1.15)}
+/* menu colours: Registration teal · Big screens gold · Voting pink · Settings blue */
+.sb-sec{color:#fff!important;font-size:.52rem!important;letter-spacing:.08em!important;padding:.32rem .1rem!important;text-shadow:none!important;border:0!important;margin:.25rem .3rem 0!important;border-radius:6px}
+.sb-sec.tone-reg{background:linear-gradient(90deg,#0f9b8e,#2dd4bf)!important}
+.sb-sec.tone-big{background:linear-gradient(90deg,#c98f2e,#f2cf73)!important;color:#2b1250!important}
+.sb-sec.tone-vote{background:linear-gradient(90deg,#d6337f,#ff7ac6)!important}
+.sb-sec.tone-set{background:linear-gradient(90deg,#3b5bdb,#74a7ff)!important}
+.sb-i{width:30px!important;height:30px!important;border-radius:10px!important;font-size:1rem!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 3px 8px rgba(0,0,0,.35)!important}
+.sb-item.tone-reg .sb-i{background:linear-gradient(145deg,#2dd4bf,#0f766e)!important}
+.sb-item.tone-big .sb-i{background:linear-gradient(145deg,#ffe08a,#c98f2e)!important}
+.sb-item.tone-vote .sb-i{background:linear-gradient(145deg,#ff9ccb,#c2185b)!important}
+.sb-item.tone-set .sb-i{background:linear-gradient(145deg,#93b4ff,#3b5bdb)!important}
+.sb-item.t-danger .sb-i{background:linear-gradient(145deg,#ff8fa3,#c9184a)!important}
+.sb-kids .sb-item .sb-i{width:26px!important;height:26px!important;background:linear-gradient(145deg,#fff3c4,#e0a93a)!important}
+.sb-item:hover .sb-i{transform:scale(1.08)}
+/* ===== CONGRATULATIONS: richer, still light (transform / opacity only) ===== */
+.cele-rise{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.cele-rise i{position:absolute;bottom:-20px;width:calc(10px * var(--s));height:calc(10px * var(--s));background:radial-gradient(circle,#fff 0,#FFE08A 35%,rgba(242,207,115,0) 70%);border-radius:50%;animation:riseUp 6s linear infinite;will-change:transform,opacity}
+.cele-rise i:nth-child(3n){background:radial-gradient(circle,#fff 0,#FF9CCB 35%,rgba(255,156,203,0) 70%)}
+.cele-rise i:nth-child(4n){background:radial-gradient(circle,#fff 0,#86D6FF 35%,rgba(134,214,255,0) 70%)}
+@keyframes riseUp{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1}90%{opacity:.9}100%{transform:translateY(-105vh) scale(1.1);opacity:0}}
+.cele-burst{position:absolute;left:50%;top:55%;width:0;height:0;pointer-events:none;z-index:0}
+.cele-burst i{position:absolute;left:-30vmin;top:-30vmin;width:60vmin;height:60vmin;border-radius:50%;border:3px solid rgba(255,224,138,.85);box-shadow:0 0 40px rgba(242,207,115,.6);opacity:0;animation:burstRing 1.6s cubic-bezier(.1,.7,.3,1) forwards}
+.cele-burst i:nth-child(2){animation-delay:.25s;border-color:rgba(255,156,203,.8)}
+.cele-burst i:nth-child(3){animation-delay:.5s;border-color:rgba(134,214,255,.8)}
+@keyframes burstRing{0%{transform:scale(.1);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.cele.has-photo .cele-photo{animation:photoFlip 1.1s .2s cubic-bezier(.2,1.3,.4,1) both,photoGlow 2.4s 1.3s ease-in-out infinite alternate!important;position:relative}
+@keyframes photoFlip{0%{transform:perspective(900px) rotateY(-90deg) scale(.6);opacity:0}70%{transform:perspective(900px) rotateY(12deg) scale(1.04);opacity:1}100%{transform:none;opacity:1}}
+.cele-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:shineSweep 3.2s 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes shineSweep{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+.cele-info .cele-num{animation:numPop .9s .5s cubic-bezier(.2,1.6,.4,1) both,numGlow 1.8s 1.4s ease-in-out infinite alternate}
+@keyframes numPop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes numGlow{from{filter:drop-shadow(0 0 6px rgba(242,207,115,.5))}to{filter:drop-shadow(0 0 22px rgba(255,224,138,.95))}}
+.cele-info .cele-name{animation:slideUp .7s .9s ease-out both}
+.cele-info .cele-meta{animation:slideUp .7s 1.1s ease-out both}
+.cele-info .cele-prize{animation:slideUp .7s 1.3s ease-out both,prizeBob 2.2s 2s ease-in-out infinite alternate}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes prizeBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.cele-title{animation:titleIn .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes titleIn{0%{transform:scale(.4) translateY(-20px);opacity:0;letter-spacing:.6em}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){ .cele-rise,.cele-burst{display:none} }
+.sb-sec{font-size:.5rem!important;letter-spacing:.06em!important;white-space:nowrap!important;overflow:visible!important}
 .lsa-manual{display:grid;grid-template-columns:1fr 1fr;gap:.3rem;min-width:16rem}
 .lsa-manual input{min-width:0;width:100%}
 .lsa-mus{display:flex;gap:.3rem;align-items:center}
@@ -4504,43 +4551,44 @@ function viewDashboard(){
     if (tone) it.classList.add("t-" + tone); return it; };
   /* registration open / closed, right in the menu */
   let regOpen = B.open !== false;
-  const regSw = el("button", {class:"sb-item sb-reg", type:"button", title:"Open or close registration", onclick:async () => {
+  const regSw = el("button", {class:"reg-pill", type:"button", title:"Open or close registration", onclick:async () => {
     const next = !regOpen; if (!next && !confirm("Close registration? Staff who scan the QR will see “Registration is closed”.")) return;
     paintReg(next); try{ await call("apiSaveRegSettings", PIN.get(), {open:next}); toast(next ? "🔓 Registration is OPEN." : "🔒 Registration is CLOSED."); }catch(e){ paintReg(!next); toast(errText(e)); } }});
-  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("span", {class:"sb-i", "aria-hidden":"true", text: on ? "🟢" : "🔴"}), el("span", {class:"sb-t", text: on ? "Registration OPEN" : "Registration CLOSED"})); }
+  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Registration OPEN" : "Registration CLOSED"})); regSw.title = on ? "Click to close registration" : "Click to open registration"; }
   paintReg(regOpen);
   call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
   const side = el("aside", {class:"sb", "aria-label":"Menu"},
     el("button", {class:"sb-head", type:"button", "aria-expanded":"true", onclick:() => setSide(!document.body.classList.contains("sb-open"))}, el("span", {"aria-hidden":"true", text:"☰"}), el("b", {text:"MENU"})),
     el("nav", {class:"sb-list"},
-      sideItem("🏠", "Dashboard", () => window.scrollTo({top:0, behavior:"smooth"})),
-      el("p", {class:"sb-sec", text:"Registration"}),
-      regSw,
+      el("p", {class:"sb-sec", text:"Register"}),
       sideItem("📝", "Staff Register", ""),
-      sideItem("🔳", "Staff QR", "poster"),
-      sideItem("🧾", "Reg. Desk", "kiosk"),
+      sideItem("📲", "Staff QR", "poster"),
+      sideItem("🖥️", "Reg. Desk", "kiosk"),
       sideItem("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      sideItem("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      el("p", {class:"sb-sec", text:"Big screens"}),
+      sideItem("✅", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      el("p", {class:"sb-sec", text:"Screens"}),
       sideItem("🎰", "Lucky Draw", "draw"),
       sideGroup("👑", "Best Dress", [
         sideItem("🤴", "King", "awards&award=KING"),
         sideItem("👸", "Queen", "awards&award=QUEEN"),
-        sideItem("✨", "King & Queen Stage", "stage"),
+        sideItem("🎤", "King & Queen Stage", "stage"),
         sideItem("📺", "Voting Screen", "awards")]),
       sideItem("🏅", "Long Service", "lsa"),
       el("p", {class:"sb-sec", text:"Voting"}),
       sideItem("📸", "Nominees", () => { nomCard.open = true; paintNoms(true); nomCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      sideItem("🗳", "Voting Page", "vote"),
+      sideItem("🗳️", "Voting Page", "vote"),
       el("p", {class:"sb-sec", text:"Settings"}),
-      sideItem("⚙", "Registration", () => openSet("reg")),
-      sideItem("🍽", "Tables", () => openSet("tables")),
+      sideItem("⚙️", "Registration", () => openSet("reg")),
+      sideItem("🍽️", "Tables", () => openSet("tables")),
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
-      sideItem("🗳", "Voting", () => openSet("vote")),
-      sideItem("🏅", "Long Service", () => openSet("lsa")),
-      sideItem("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      sideItem("♻", "Reset All Data", () => openSet("clear"), "danger")));
-  side.querySelector(".sb-item").classList.add("on");
+      sideItem("📊", "Voting", () => openSet("vote")),
+      sideItem("🎖️", "Long Service", () => openSet("lsa")),
+      sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")));
+  /* one colour per menu section, so each group is easy to spot */
+  { let tone = "reg"; side.querySelectorAll(".sb-list > *").forEach(n => {
+      if (n.classList.contains("sb-sec")){ const t = n.textContent.toLowerCase(); tone = /screen|big/.test(t) ? "big" : /vot/.test(t) ? "vote" : /sett/.test(t) ? "set" : "reg"; }
+      n.classList.add("tone-" + tone); n.querySelectorAll(".sb-item").forEach(x => x.classList.add("tone-" + tone)); }); }
   const sideBack = el("div", {class:"sb-back", onclick:() => setSide(false)});
   function setSide(on){ document.body.classList.toggle("sb-open", on); side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
   { let st = null; try{ st = localStorage.getItem("ghg-side"); }catch(e){} setSide(innerWidth >= 900 ? st !== "0" : false); }
@@ -4561,7 +4609,7 @@ function viewDashboard(){
   const drawNum = el("span", {class:"db-tile-n", text:"–"});
   totalNum.classList.add("db-tile-n"); voteNum.className = "db-tile-n";
   const tiles = el("section", {class:"db-tiles"},
-    tile("👥", totalNum, "Staff registered", live, "teal"),
+    tile("👥", totalNum, "Staff registered", el("div", {class:"db-live-row"}, live, regSw), "teal"),
     tile("🎁", drawNum, "Prizes drawn", null, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
     el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)));
@@ -4601,7 +4649,7 @@ function viewDashboard(){
   const tools = el("section", {class:"db-tools"},
     el("div", {class:"card db-tool"}, el("h3", {text:"🎰 Lucky Draw & Voting"}),
       toolBtn("⚙ Prizes & draw settings", () => openSet("prizes"), "primary db-wide"),
-      el("div", {class:"db-tool-row"}, toolBtn("🗳 Voting settings", () => openSet("vote")), toolBtn("🎤 Top 3 on stage", () => openStage(3)), toolBtn("🎤 Top 5 on stage", () => openStage(5)), toolBtn("👑 Reveal winners", () => openStage(0))),
+      el("div", {class:"db-tool-row"}, toolBtn("🗳 Voting settings", () => openSet("vote")), toolBtn("🎤 Top 3 on stage", () => openStage(3)), toolBtn("👑 Reveal winners", () => openStage(0))),
       drawInfo),
     el("div", {class:"card db-tool"}, el("h3", {text:"🖨 Print & Export"}),
       el("div", {class:"db-tool-row"}, toolBtn("⬇ Staff QR A4", () => qrPoster("reg", "A4")), toolBtn("⬇ Staff QR A3", () => qrPoster("reg", "A3")), toolBtn("⬇ Voting QR A4", () => qrPoster("vote", "A4")), toolBtn("⬇ Export CSV", dlRegistrations)),
@@ -4652,7 +4700,7 @@ function viewDashboard(){
             el("div", {class:"rm"}, el("b", {text:n.name}), el("small", {text:[n.staffId, n.dept].filter(Boolean).join(" · ")}), el("div", {class:"dtrack"}, el("i", {style:"width:" + (n.votes / max * 100) + "%"}))),
             el("span", {class:"rv", text:String(n.votes)})))) : el("p", {class:"muted small", text:"No votes yet."}))); });
       voteBox.append(g);
-      if (!v.open) voteBox.append(el("div", {class:"db-tool-row", style:"margin-top:.9rem"}, toolBtn("🎤 Top 3 on stage", () => openStage(3), "primary"), toolBtn("🎤 Top 5 on stage", () => openStage(5)), toolBtn("👑 Reveal winners", () => openStage(0)), toolBtn("⬇ Votes CSV", dlVotes)));
+      if (!v.open) voteBox.append(el("div", {class:"db-tool-row", style:"margin-top:.9rem"}, toolBtn("🎤 Top 3 on stage", () => openStage(3), "primary"), toolBtn("👑 Reveal winners", () => openStage(0)), toolBtn("⬇ Votes CSV", dlVotes)));
       else voteBox.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"The full results (top 10, with Top 3 / Top 5 stage buttons) appear here as soon as voting is closed."}));
     }catch(e){}
   }
@@ -5026,6 +5074,9 @@ const Sound = (function(){
     stop(){ this.mode("wait", tier); }
   };
 })();
+/* No built-in (synth) music or sound effects anywhere: only the MP3 songs play */
+["tick", "roll", "count", "go", "lock", "win", "firework", "boom", "riser", "introTrack", "beep", "chime", "soft", "hold", "stop"].forEach(k => { if (typeof Sound[k] === "function") Sound[k] = function(){}; });
+Sound.mode = function(){};
 
 /* ---------- YouTube music (official YouTube player, shown in a small corner window) ---------- */
 const YTM = (function(){
@@ -5281,7 +5332,7 @@ function viewRoyalStage(pin){
       el("img", {class:"ld-logos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
       el("h1", {class:"ld-title"}, el("span", null, "King & Queen of the Night")), bdTag()),
     kick, el("section", {class:"rs-row"}, S.KING.box, S.QUEEN.box), fins, el("div", {class:"rs-btns"}, go));
-  app.append(root, modes);
+  app.append(root);   /* Top 3 / Winners come from the dashboard buttons (keys 3 and W still work) */
   /* Top 3 / Top 5: the finalists' music starts when the button is pressed; Winners: the winners appear with their music */
   function setMode(n){ topN = n; if (n){ hideAgain(true); finMusic(); } paint(); if (!n) setTimeout(() => reveal(true), 200); }
   function finMusic(){ Sound.unlock(); mp3Default("runway.mp3").then(f => { const m = (A && A.finalMusic) || f; if (m) MUSIC.play(m, "Finalists", 85, true); }); }
@@ -5336,8 +5387,8 @@ function viewRoyalStage(pin){
       root.classList.remove("rolling"); shown = true; busy = false; paint();
       try{ Sound.win(3); }catch(e){}
       if (!reduce){ const cv = el("canvas"); sky.append(cv); celebrationSky(sky, cv, 3, "QUEEN"); confetti(); setTimeout(confetti, 900); setTimeout(() => burstFx("KING", true), 300); setTimeout(() => burstFx("QUEEN", true), 700); }
-      const m = A.music || autoM.awards;
-      setTimeout(() => { if (m) MUSIC.play(m, "King & Queen", 90, true).then(ok => { if (!ok) Sound.mode("win", 3); }); else Sound.mode("win", 3); }, 1200);
+      const m = A.music || autoM.awards;   /* the winner MP3 only (Award.mp3) */
+      setTimeout(() => { if (m) MUSIC.play(m, "King & Queen", 90, true); }, 900);
     }, secs * 1000);
   }
   function hideAgain(keepMusic){ shown = false; sky.innerHTML = ""; if (!keepMusic) stopAllMusic(); paint(); }
@@ -5345,7 +5396,7 @@ function viewRoyalStage(pin){
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.code === "Space" || e.key === "Enter"){ e.preventDefault(); reveal(); }
     else if (e.key === "r" || e.key === "R"){ hideAgain(); }
-    else if (e.key === "3"){ setMode(3); } else if (e.key === "5"){ setMode(5); } else if (e.key === "w" || e.key === "W" || e.key === "0"){ setMode(0); }
+    else if (e.key === "3"){ setMode(3); } else if (e.key === "w" || e.key === "W" || e.key === "0"){ setMode(0); }
     else if (e.key === "f" || e.key === "F"){ goFull(); }
   });
   /* finalists screen: music and gentle sparkle while they walk up */
@@ -5504,7 +5555,7 @@ function mp3Default(name){
   if (window.__PREVIEW_MP3) return (_mp3Found[name] = Promise.resolve(window.__PREVIEW_MP3[name] ? name : ""));
   if (!/^https?:/.test(location.protocol) || /script\.google/.test(location.host)) return (_mp3Found[name] = Promise.resolve(""));
   /* GitHub file names are case-sensitive: also try "Winner.mp3", and the names already uploaded (menang, Runaway, Award) */
-  const alias = {"winner.mp3":["menang.mp3"], "runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"], "spin.mp3":["Spin.mp3", "SPIN.mp3"]};
+  const alias = {"winner.mp3":["menang.mp3"], "runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"], "reveal.mp3":["Reveal.mp3", "Countdown.mp3"], "spin.mp3":["Spin.mp3", "SPIN.mp3"]};
   const cap = name.charAt(0).toUpperCase() + name.slice(1);
   const tries = [name, cap].concat(alias[name] || []).filter((x, i, a) => a.indexOf(x) === i);
   const head = n => fetch(n, {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? n : "").catch(() => "");
@@ -5944,7 +5995,8 @@ function viewAwards(pin){
   function stageMusic(){
     if (!A || showing || revealing) return;
     const fin = !only && revealed.KING && revealed.QUEEN;
-    const want = musicHush ? "" : only === "QR" ? (A.open ? (A.bgMusic || autoAw.bg || "") : "") : (!only && !fin) ? (A.finalMusic || autoAw.finalists || autoAw.runway || "") : "";
+    const nomSong = A.finalMusic || autoAw.finalists || autoAw.runway || "";
+    const want = musicHush ? "" : only === "QR" ? (A.open ? (A.bgMusic || autoAw.bg || "") : "") : (!only && !fin) ? nomSong : ((only === "KING" || only === "QUEEN") && !revealed[only]) ? nomSong : "";
     if (want === stageTrack) return; stageTrack = want;
     try{ MUSIC.stop(want ? 300 : 800); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){}
     if (want) setTimeout(() => { if (stageTrack === want) MUSIC.play(want, only === "QR" ? "Voting music" : "Nominees music", 75, true); }, 350);
@@ -6173,7 +6225,7 @@ function viewAwards(pin){
     celebrationSky(ov, ov.querySelector(".cele-sky"), 1, null, true);
     const secs = 7, rmp3 = autoAw.reveal;
     MUSIC.stop(0); Sound.mode("intro", 1);
-    if (rmp3) MUSIC.play(rmp3, "Reveal", 100, false).then(ok => { if (!ok) Sound.roll(secs, 3); }); else Sound.roll(secs, 3);
+    if (rmp3) MUSIC.play(rmp3, "Reveal", 100, false);   /* no built-in drum roll */
     const stopV = vortexFx(ov, cat, secs);
     const start = performance.now();
     (function spin(){
@@ -6615,6 +6667,7 @@ function viewDraw(pin){
   }
   function toggleSoft(){ Sound.unlock(); if (mcStop) return; mcSoft = !mcSoft; applyQuiet(); }
   function toggleQuiet(){ Sound.unlock(); mcStop = !mcStop; if (mcStop) mcSoft = false; applyQuiet(); }
+  dock.style.display = "none"; sk.el.style.display = "none";   /* no + menu or S / L / F hints on the big screen (settings: dashboard → Prizes & Draw) */
   app.append(el("div", {class:"ld"}, head, body), dock, dlg, sk.el);
   applyQuiet();
   paintTools();
@@ -6755,6 +6808,8 @@ function viewDraw(pin){
             el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
             el("p", {class:"cele-prize", text:"🎁 " + w.prize})))),
       el("div", {class:"cele-stars", "aria-hidden":"true"}), el("div", {class:"cele-glow", "aria-hidden":"true"}),
+      el("div", {class:"cele-rise", "aria-hidden":"true"}, Array.from({length:26}, (_, k) => el("i", {style:"left:" + (Math.random() * 100).toFixed(1) + "%;animation-delay:-" + (Math.random() * 6).toFixed(2) + "s;animation-duration:" + (4 + Math.random() * 4).toFixed(2) + "s;--s:" + (0.5 + Math.random()).toFixed(2)}))),
+      el("div", {class:"cele-burst", "aria-hidden":"true"}, el("i"), el("i"), el("i")),
       el("div", {class:"cele-actions"},
         el("button", {class:"intro-skip", type:"button", text:"Continue ›", onclick:close})));
     document.addEventListener("keydown", key, true);

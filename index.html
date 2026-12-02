@@ -2399,7 +2399,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "111";
+const APP_BUILD = "112";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -5903,10 +5903,10 @@ function viewDraw(pin){
     if (k === "second" && tm.third) return tm.third;
     return k === "second" ? (autoMusic.second || autoMusic.third) : (autoMusic[k] || "");
   }
-  /* waiting song before Draw winner: background.mp3 or waiting.mp3 if uploaded, else award2.mp3 (not used anywhere else in the lucky draw) */
-  autoMusic.waiting = ""; autoMusic.award2 = "";
-  ["background", "waiting", "award2", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if ((k === "background" || k === "waiting" || k === "award2") && curTrack === "bg"){ curTrack = null; render(); } }));
-  const waitingSong = () => autoMusic.background || autoMusic.waiting || autoMusic.award2 || "";
+  /* before Draw winner the screen is silent. Only a file named waiting.mp3 (uploaded next to index.html) plays here; award2.mp3 had a quiet voice in it and was removed */
+  autoMusic.waiting = "";
+  ["waiting", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if (k === "waiting" && v && curTrack === "bg"){ curTrack = null; render(); } }));
+  const waitingSong = () => autoMusic.waiting || "";
   /* music for each moment:  waiting = none · drawing = none (sound effects only) ·
      winner walking up = awards.mp3 for big / grand prizes, runway.mp3 for the others (winner.mp3 or the setting if you prefer) */
   let curTrack = null, walkTimer = null;
@@ -5915,7 +5915,7 @@ function viewDraw(pin){
     const k = kind === "walk" ? "walk-" + id : kind;
     if (curTrack === k) return; curTrack = k; clearTimeout(walkTimer);
     if (kind === "none"){ MUSIC.stop(0); Sound.mode("draw", tr); return; }
-    /* waiting to draw: a gentle waiting song plays softly until Draw winner is pressed */
+    /* waiting to draw: silence (any winner music fades out); waiting.mp3 plays softly only if that file exists */
     if (kind === "bg"){
       Sound.mode("draw", tr);
       const f = waitingSong();

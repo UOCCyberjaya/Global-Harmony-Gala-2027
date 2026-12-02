@@ -2370,7 +2370,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "105";
+const APP_BUILD = "106";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2565,8 +2565,8 @@ function viewForm(){
     return;
   }
   /* simple staff registration: name, photo, staff ID, department (no gender question) */
-  /* Work-email mode ("Staff ID required" = NO in the Settings sheet / dashboard): the Staff ID box becomes a work email box,
-     the email is stored as the person's ID, and the organisation is asked since it can't be read from an email */
+  /* Work-email mode (REG_ID = "email", or "Staff ID required" = NO in the Settings sheet / dashboard): the Staff ID box becomes a
+     work email box and the email is stored as the person's ID. Name, work email, department, photo: nothing else is asked. */
   const emailMode = REG_ID === "email" || B.staffIdRequired === false;
   const name = el("input", {type:"text", id:"name", autocomplete:"name", autocapitalize:"words", placeholder:"Your name"});
   const sid = emailMode
@@ -2631,7 +2631,6 @@ function viewForm(){
     el("label", {class:"f", for:"name", text:"Name"}), name,
     el("label", {class:"f", for:"sid", text: emailMode ? "Work email" : "Staff ID"}), sid,
     B.askEmail && !emailMode ? el("label", {class:"f", for:"email", text:"Staff email"}) : null, B.askEmail && !emailMode ? email : null,
-    emailMode ? oLab : null, emailMode ? oSeg : null,
     el("label", {class:"f", for:"dept", text:"Department"}), dept, other,
     photoBits,
     msg, btn);
@@ -2644,7 +2643,9 @@ function viewForm(){
     let org = "";
     if (emailMode){
       const bad = emailProblem(sv); if (bad){ msg.textContent = bad; sid.focus(); return; }
-      org = oSeg.value; if (!org){ msg.textContent = "Please choose your organisation."; oSeg.focus(); return; }
+      /* no organisation question on the form: it is worked out from the email domain where possible */
+      const dom = sv.split("@")[1] || "";
+      org = /(^|\.)cyberjaya\.edu\.my$/.test(dom) ? "University of Cyberjaya" : /(^|\.)smrhrgroup\.com$/.test(dom) ? "SMR HR Group" : "";
     } else if (!/^(UOC|MG|SMR)[A-Z0-9-]*\d/.test(sv)){ msg.textContent = "Staff ID starts with UOC (University of Cyberjaya or Cyberjaya College Central), MG (Cyberjaya Education Group) or SMR (SMR HR Group)."; sid.focus(); return; }
     const ev = emailMode ? sv : email.value.trim().toLowerCase();
     if (B.askEmail && !emailMode && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }

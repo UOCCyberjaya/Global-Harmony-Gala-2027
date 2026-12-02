@@ -10,7 +10,7 @@ The website is ready. Code.gs needs the small patch below first, because today i
 
 When the switch is on "Work email":
 
-- The registration form shows **Work email** and **Organisation** instead of **Staff ID**. The email must be an official domain (Settings rows "Staff email domains" / "Blocked email domains").
+- The registration form shows **Work email** instead of **Staff ID** (name, work email, department, photo). The email must be an official domain (Settings rows "Staff email domains" / "Blocked email domains").
 - The email is stored in the **Staff ID** column of the Registrations sheet (and also in the Email column). Everything that uses the Staff ID (photo, "my registration", winner photo on the big screen, nominees, exports) keeps working, because the same value is stored and looked up.
 - Staff IDs registered earlier stay as they are. Both kinds can exist in the sheet at the same time.
 
@@ -55,7 +55,7 @@ Change to:
     : (orgFromSid_(idKey_(form.staffId), String(form.org || '').trim()) || ORGS.find(o => o === String(form.org || '').trim()) || 'Other');
 ```
 
-(An email does not say which organisation someone belongs to, so the form asks and sends `org`.)
+(The form does not ask for the organisation. It sends `org` worked out from the email domain: cyberjaya.edu.my = University of Cyberjaya, smrhrgroup.com = SMR HR Group; anything else is stored as Other.)
 
 ### 4. The `email` line
 

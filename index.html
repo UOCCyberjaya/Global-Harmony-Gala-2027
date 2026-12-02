@@ -2472,7 +2472,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "118";
+const APP_BUILD = "119";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2638,7 +2638,7 @@ function photoSync(attempt){
   if (photoSyncing && !attempt) return;
   photoSyncing = true; attempt = attempt || 0;
   if (st()) st().textContent = "Saving your photo…";
-  call("apiSetMyPhoto", {staffId:p.staffId, name:p.name, photo:p.photo, thumb:p.thumb}).then(() => {
+  call("apiSetMyPhoto", {staffId:p.staffId, name:p.name, photo:p.photo, thumb:p.thumb, hd:p.hd || ""}).then(() => {
     photoSyncing = false; try{ localStorage.removeItem(PH_KEY); }catch(e){}
     const m = remembered(); if (m){ m.photoOk = true; remember(m); }
     if (st()) st().textContent = "✓ Photo saved. It shows on the big screen if you win!";
@@ -2736,11 +2736,12 @@ function viewForm(){
   let photoSkip = false;   /* the phone couldn't prepare the photo: they can still register */
   async function usePhoto(f){
     if (!f) return; phMsg.textContent = "Preparing your photo…";
-    try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f).catch(() => ""); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
+    try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f).catch(() => ""); hd = await hdRegPhotoFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
       phMsg.textContent = "✓ Photo added"; phBox.hidden = false; photoSkip = false; }
     catch(e){ photo = ""; thumb = ""; photoSkip = true;
       phMsg.textContent = "This phone couldn’t use that photo. You can try another photo, or just press Register (the photo can be added later)."; }
   }
+  let hd = "";   /* the HD copy for the big screen (see hdRegPhotoFile) */
   takeIn.addEventListener("change", () => usePhoto(takeIn.files && takeIn.files[0]));
   pickIn.addEventListener("change", () => usePhoto(pickIn.files && pickIn.files[0]));
   const touch = matchMedia("(pointer: coarse)").matches;
@@ -2783,8 +2784,8 @@ function viewForm(){
       if (emailMode && r && !r.staffId) r.staffId = sv;   /* the photo and "my registration" look-ups use the same ID the server stored */
       /* the lucky number shows at once; the photo uploads in the background */
       if (photo && r && r.staffId){
-        if (B.view === "kiosk"){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
-        else photoQueue({staffId:r.staffId, name:r.name, photo, thumb});   /* kept on the phone until the server confirms it (see photoSync) */
+        if (B.view === "kiosk"){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb, hd}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
+        else photoQueue({staffId:r.staffId, name:r.name, photo, thumb, hd});   /* kept on the phone until the server confirms it (see photoSync) */
       }
       if (thumb) r.thumb = thumb;
       remember(r);
@@ -2831,7 +2832,7 @@ function viewResult(r, headline, fresh){
       const note = el("p", {class:"muted small center"});
       const add = el("button", {class:"btn primary", type:"button", text:"📷 Add your photo", onclick:() => inp.click()});
       inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; if (!f) return; add.disabled = true; note.textContent = "Uploading…";
-        try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f); await call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo:ph, thumb:th});
+        try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f), hd = await hdRegPhotoFile(f); await call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo:ph, thumb:th, hd});
           const m2 = Object.assign({}, r, {thumb:th, photoOk:true}); remember(m2); viewResult(m2, "Photo added. Enjoy the evening!", false); }
         catch(e){ note.textContent = errText(e); add.disabled = false; } });
       card.append(el("div", {class:"res-addph"}, el("p", {class:"small", text:"Add your photo: it shows on the big screen if you win!"}), add, inp, note));
@@ -5196,6 +5197,31 @@ function regPhotoFile(file){
     img.src = url;
   });
 }
+/* HD copy of the registration photo for the big screen: long side 1280 px, under 420 000 characters (about 300 KB).
+   Sent beside the small photo; the server keeps it split over several cells (PATCH-hd-photo-Code.gs.md). Never blocks registration. */
+function hdRegPhotoFile(file){
+  return new Promise(ok => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url);
+      const scaled = (w, h) => {
+        let sw = img.width, sh = img.height, src = img;
+        while (sw / 2 >= w && sh / 2 >= h){ const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height); src = c; sw = c.width; sh = c.height; }
+        const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h); return c;
+      };
+      let side = 1280, q = .86;
+      for (let k = 0; k < 12; k++){
+        const sc = Math.min(1, side / Math.max(img.width || 1, img.height || 1)), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
+        let out = ""; try{ out = scaled(w, h).toDataURL("image/jpeg", q); }catch(e){ return ok(""); }
+        if (out.indexOf("data:image/jpeg") === 0 && out.length < 420000) return ok(out);
+        if (q > .72) q = Math.max(.72, q - .07); else { side = Math.round(side * .9); q = .82; }
+        if (side < 700) break;
+      }
+      ok("");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(""); };
+    img.src = url;
+  });
+}
 function thumbFromFile(file){
   return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => { URL.revokeObjectURL(url); const side = Math.min(img.width, img.height);
@@ -5995,10 +6021,12 @@ function viewDraw(pin){
     if (k === "second" && tm.third) return tm.third;
     return k === "second" ? (autoMusic.second || autoMusic.third) : (autoMusic[k] || "");
   }
-  /* before Draw winner the screen is silent. Only a file named waiting.mp3 (uploaded next to index.html) plays here; award2.mp3 had a quiet voice in it and was removed */
-  autoMusic.waiting = "";
-  ["waiting", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if (k === "waiting" && v && curTrack === "bg"){ curTrack = null; render(); } }));
-  const waitingSong = () => autoMusic.waiting || "";
+  /* waiting music before Draw winner (soft, stops the moment Draw is pressed): waiting.mp3 if uploaded, else Award3.mp3
+     (not used anywhere else in the lucky draw), else the Best Dress theme kingqueen.mp3. award2.mp3 had a quiet voice in it and is never used here. */
+  autoMusic.waiting = ""; autoMusic.award3 = ""; autoMusic.kq = "";
+  [["waiting", "waiting.mp3"], ["award3", "Award3.mp3"], ["kq", "kingqueen.mp3"], ["runway", "runway.mp3"], ["awards", "awards.mp3"], ["winner", "winner.mp3"]]
+    .forEach(([k, f]) => mp3Default(f).then(v => { autoMusic[k] = v; if ((k === "waiting" || k === "award3" || k === "kq") && v && curTrack === "bg"){ curTrack = null; render(); } }));
+  const waitingSong = () => autoMusic.waiting || autoMusic.award3 || autoMusic.kq || "";
   /* music for each moment:  waiting = none · drawing = none (sound effects only) ·
      winner walking up = awards.mp3 for big / grand prizes, runway.mp3 for the others (winner.mp3 or the setting if you prefer) */
   let curTrack = null, walkTimer = null;

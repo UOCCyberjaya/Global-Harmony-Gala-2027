@@ -1055,6 +1055,32 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 @keyframes ttlFlow2{0%{background-position:160% 0,0% 0}35%{background-position:-70% 0,105% 0}49.99%{background-position:-70% 0,150% 0}50%{background-position:160% 0,150% 0}85%{background-position:-70% 0,255% 0}100%{background-position:-70% 0,300% 0}}
 @keyframes ttlGlow2{0%,100%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 4px rgba(242,207,115,.18))}50%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(255,200,230,.35))}}
 @media (prefers-reduced-motion:reduce){ .brand .ttl,body.dashmode .brand .ttl,html.lite .brand .ttl{animation:ttlFlow2 16s linear infinite!important} }
+/* ===== side menu on a computer: icon rail that opens (with text) under the mouse ===== */
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+body.dashmode.sb-open.sb-rail{padding-left:74px!important}
+body.dashmode.sb-open.sb-rail.sb-pin{padding-left:236px!important}
+body.sb-rail .sb{width:74px!important;transform:none!important;transition:width .24s cubic-bezier(.2,.9,.3,1),box-shadow .24s;overflow:hidden}
+body.sb-rail .sb.hov,body.sb-rail .sb:focus-within,body.sb-rail.sb-pin .sb{width:236px!important;box-shadow:14px 0 44px rgba(0,0,0,.6),inset -1px 0 0 rgba(242,207,115,.35)}
+body.sb-rail .sb .sb-head{position:static!important;width:auto!important;height:48px!important;border:0!important;border-bottom:1px solid rgba(242,207,115,.35)!important;border-radius:0!important;justify-content:flex-start;padding-left:25px;gap:.7rem}
+body.sb-rail .sb .sb-head span{font-size:1.15rem!important}
+body.sb-rail .sb .sb-head b{font-size:.78rem!important;opacity:0;transition:opacity .18s;white-space:nowrap}
+body.sb-rail .sb.hov .sb-head b,body.sb-rail .sb:focus-within .sb-head b,body.sb-rail.sb-pin .sb .sb-head b{opacity:1}
+body.sb-rail.sb-pin .sb .sb-head span{color:#FF9CCB}
+body.sb-rail .sb .sb-item{flex-direction:row!important;justify-content:flex-start!important;gap:.85rem!important;min-height:46px!important;padding:.35rem .9rem .35rem 19px!important;font-size:.84rem!important;text-align:left!important;border-bottom-color:rgba(242,207,115,.08)!important;transition:background .15s,padding .15s}
+body.sb-rail .sb .sb-i{flex:none;width:34px!important;height:34px!important;font-size:1.05rem!important;border-radius:11px;transition:transform .18s}
+body.sb-rail .sb .sb-t{white-space:nowrap;opacity:0;transform:translateX(-8px);transition:opacity .16s,transform .2s}
+body.sb-rail .sb.hov .sb-t,body.sb-rail .sb:focus-within .sb-t,body.sb-rail.sb-pin .sb .sb-t{opacity:1;transform:none}
+body.sb-rail .sb.hov .sb-item:nth-child(n) .sb-t{transition-delay:.06s}
+body.sb-rail .sb .sb-item:hover{padding-left:24px!important;background:linear-gradient(90deg,rgba(242,207,115,.22),rgba(242,207,115,0))!important;color:#FFE08A!important}
+body.sb-rail .sb .sb-item:hover .sb-i{transform:scale(1.12)}
+body.sb-rail .sb .sb-sec{text-align:left;padding:.55rem .9rem .3rem 22px!important;font-size:.6rem!important;white-space:nowrap;overflow:hidden;position:relative}
+body.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec{color:transparent!important;text-shadow:none!important;height:10px;padding:0!important;margin:6px 16px;border-radius:2px;background:linear-gradient(90deg,rgba(242,207,115,.55),rgba(255,156,203,.35))!important}
+body.sb-rail.sb-pin .sb .sb-sec{color:#FFE08A!important;height:auto;margin:0;padding:.55rem .9rem .3rem 22px!important;background:linear-gradient(90deg,rgba(242,207,115,.12),rgba(255,156,203,.12))!important}
+body.sb-rail .sb .sb-car{margin-left:auto}
+body.sb-rail .sb .sb-kids .sb-item{padding-left:34px!important;min-height:40px!important;font-size:.78rem!important}
+body.sb-rail .sb-back{display:none!important}
+body.sb-rail .reg-pill{white-space:nowrap}
+}
 /* menu group (Best Dress) */
 .sb-group{position:relative}
 .sb-car{font-size:.55rem;opacity:.8;transition:transform .2s}
@@ -2288,7 +2314,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "91";
+const APP_BUILD = "92";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3265,7 +3291,7 @@ function viewDashboard(){
   paintReg(regOpen);
   call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
   const side = el("aside", {class:"sb", "aria-label":"Menu"},
-    el("button", {class:"sb-head", type:"button", "aria-expanded":"true", onclick:() => setSide(!document.body.classList.contains("sb-open"))}, el("span", {"aria-hidden":"true", text:"☰"}), el("b", {text:"MENU"})),
+    el("button", {class:"sb-head", type:"button", "aria-expanded":"true", onclick:() => setSide(document.body.classList.contains("sb-rail") ? !document.body.classList.contains("sb-pin") : !document.body.classList.contains("sb-open"))}, el("span", {"aria-hidden":"true", text:"☰"}), el("b", {text:"MENU"})),
     el("nav", {class:"sb-list"},
       el("p", {class:"sb-sec", text:"Register"}),
       sideItem("📝", "Staff Register", ""),
@@ -3291,8 +3317,29 @@ function viewDashboard(){
       if (n.classList.contains("sb-sec")){ const t = n.textContent.toLowerCase(); tone = /screen|big/.test(t) ? "big" : /vot/.test(t) ? "vote" : /sett/.test(t) ? "set" : "reg"; }
       n.classList.add("tone-" + tone); n.querySelectorAll(".sb-item").forEach(x => x.classList.add("tone-" + tone)); }); }
   const sideBack = el("div", {class:"sb-back", onclick:() => setSide(false)});
-  function setSide(on){ document.body.classList.toggle("sb-open", on); side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
-  { let st = null; try{ st = localStorage.getItem("ghg-side"); }catch(e){} setSide(innerWidth >= 900 ? st !== "0" : false); }
+  /* computer with a mouse: a slim icon rail that opens with the text when the mouse is over it; ☰ pins it open */
+  const railMQ = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 900px)");
+  const isRail = () => railMQ.matches;
+  function setSide(on){
+    if (isRail()){ document.body.classList.add("sb-open"); document.body.classList.toggle("sb-pin", on); side.classList.toggle("hov", false);
+      side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-pin", on ? "1" : "0"); }catch(e){} return; }
+    document.body.classList.toggle("sb-open", on); side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
+  function railMode(){
+    document.body.classList.toggle("sb-rail", isRail());
+    if (isRail()){ let pin = null; try{ pin = localStorage.getItem("ghg-pin"); }catch(e){} setSide(pin === "1"); }
+    else { let st = null; try{ st = localStorage.getItem("ghg-side"); }catch(e){} document.body.classList.remove("sb-pin"); setSide(innerWidth >= 900 ? st !== "0" : false); }
+  }
+  railMode();
+  try{ railMQ.addEventListener("change", railMode); }catch(e){}
+  { let tOpen = 0, tClose = 0;
+    side.addEventListener("mouseenter", () => { if (!isRail()) return; clearTimeout(tClose); tOpen = setTimeout(() => side.classList.add("hov"), 70); });
+    side.addEventListener("mouseleave", () => { if (!isRail()) return; clearTimeout(tOpen); tClose = setTimeout(() => { side.classList.remove("hov");
+      side.querySelectorAll(".sb-group[aria-expanded=true]").forEach(g => { if (!document.body.classList.contains("sb-pin")){ g.setAttribute("aria-expanded", "false"); g.nextElementSibling && g.nextElementSibling.classList.remove("open"); } }); }, 260); });
+    /* sub menus open by themselves under the mouse */
+    side.querySelectorAll(".sb-group").forEach(g => g.addEventListener("mouseenter", () => { if (isRail() && g.getAttribute("aria-expanded") !== "true") g.click(); }));
+    /* the labels show beside the icons, so no extra tooltips */
+    side.querySelectorAll(".sb-list [title]").forEach(x => { x.dataset.tip = x.title; if (isRail()) x.removeAttribute("title"); });
+    side.querySelector(".sb-head").title = "Pin the menu open (☰)"; }
   document.body.append(side, sideBack);
   pageBar({home:false});
   /* voting switch, right on the dashboard */

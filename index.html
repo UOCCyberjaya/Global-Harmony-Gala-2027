@@ -2370,7 +2370,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "106";
+const APP_BUILD = "107";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -6014,7 +6014,7 @@ function viewDraw(pin){
           el("div", {class:"cele-info"},
             el("div", {class:"cele-num"}, el("span", {text:String(w.luckyNo)})),
             el("p", {class:"cele-name", text:w.name}),
-            el("p", {class:"cele-meta", text:[w.staffId, w.dept].filter(Boolean).join(" · ")}),
+            el("p", {class:"cele-meta", text:w.dept || ""}),   /* big screen: name, department and photo only (no staff ID / email) */
             el("p", {class:"cele-prize", text:"🎁 " + prizeLabel(w.prize)})))),
       el("div", {class:"cele-stars", "aria-hidden":"true"}), el("div", {class:"cele-glow", "aria-hidden":"true"}),
       el("div", {class:"cele-rise", "aria-hidden":"true"}, Array.from({length:26}, (_, k) => el("i", {style:"left:" + (Math.random() * 100).toFixed(1) + "%;animation-delay:-" + (Math.random() * 6).toFixed(2) + "s;animation-duration:" + (4 + Math.random() * 4).toFixed(2) + "s;--s:" + (0.5 + Math.random()).toFixed(2)}))),
@@ -6207,7 +6207,7 @@ function viewDraw(pin){
     winCard.innerHTML = ""; btns.innerHTML = "";
     if (p){
       line.textContent = tierOf(p.prize) >= 3 ? "🏆 GRAND PRIZE WINNER! 🏆" : "🎉 Winner for " + prizeLabel(p.prize) + "! 🎉";
-      pname.textContent = p.name; pmeta.textContent = [p.staffId, p.dept].filter(Boolean).join(" · ");
+      pname.textContent = p.name; pmeta.textContent = p.dept || "";   /* no staff ID / email on the big screen */
       winnerPhoto(p.staffId).then(src => { const still = pending(); if (still && still.id === p.id && src){ pphoto.src = src; pphoto.hidden = false; } else if (!src) pphoto.hidden = true; });
       panel.classList.add("has-winner");
       if (!busy){ num.className = "ld-num"; num.textContent = String(p.luckyNo); }

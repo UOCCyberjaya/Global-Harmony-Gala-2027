@@ -1274,8 +1274,27 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .aw-nom{flex:1 1 0;min-width:0;max-width:15vw}
 .aw-nom-pic{max-height:34vh}
 .sb-sec{letter-spacing:.06em!important;font-size:.46rem!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
-.nm-add{align-items:center}
-.nm-new{width:64px!important}
+.nm-add{align-items:flex-start}
+.nm-new{width:96px!important}
+/* add a nominee: photo column (preview + Camera / Gallery), matching staff under the boxes, works on a phone too */
+.nm-addpic{display:flex;flex-direction:column;align-items:stretch;gap:.3rem;flex:none;width:96px}
+.nm-phbtns{display:flex;flex-direction:column;gap:.25rem;width:100%}
+.nm-phbtns .btn{width:100%;box-sizing:border-box;justify-content:center;padding:.22rem .2rem!important;font-size:.64rem!important;min-height:0!important;white-space:nowrap;overflow:hidden}
+.nm-hits{grid-column:1/-1;margin:0!important;max-width:none}
+.nm-hits .lsa-hit{padding:.35rem .6rem}
+.nm-hits .lsa-hit b{font-size:.8rem}.nm-hits .lsa-hit small{font-size:.66rem}
+.nm-note{grid-column:1/-1;font-size:.7rem;min-height:1em}
+@media (max-width:640px){
+  .nm-add{flex-direction:column;align-items:stretch}
+  .nm-addpic{flex-direction:row;justify-content:center;align-items:center;gap:.8rem;width:auto}
+  .nm-new{width:104px!important}
+  .nm-phbtns{width:auto;gap:.4rem}
+  .nm-phbtns .btn{width:auto}
+  .nm-phbtns .btn{min-height:44px!important;font-size:.85rem!important;padding:.4rem .8rem!important}
+  .nm-fields{grid-template-columns:1fr}
+  .nm-fields input,.nm-fields select{min-height:44px;font-size:1rem}
+  .nm-fields .btn.primary{min-height:46px;font-size:.95rem}
+}
 .db-live-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .reg-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.18rem .6rem;border-radius:999px;border:1px solid rgba(74,222,128,.7);background:rgba(74,222,128,.18);color:#D8FFE8;font:inherit;font-size:.62rem;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
 .reg-pill i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px #4ADE80}
@@ -2320,9 +2339,6 @@ body.bdshow .bd-top .ld-logos3d{height:clamp(24px,5.6vh,58px);margin:0 auto .4vh
 body.bdshow .bd-top .ld-logos3d .lg i{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 body.bdshow .ld-title.marq{font-size:clamp(1rem,2.2vw,2.2rem)!important;letter-spacing:.26em!important;line-height:1.15}
 body.bdshow .ld-tag{font-size:clamp(.68rem,1.15vw,1.15rem)}
-/* dinner · date · venue at the foot of the slides */
-.bd-foot{position:absolute;left:4vw;right:4vw;bottom:1.1vh;margin:0;text-align:center;color:#E9DEFF;font-weight:600;letter-spacing:.08em;font-size:clamp(.62rem,.95vw,.95rem);opacity:.85;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:subUp .8s .4s ease-out both}
-.bd-foot .sep{color:#FF9CCB;margin:0 .6em}
 /* the event block in a gold frame (opening slide), bare and bigger on the backdrop slide */
 .bd-ev{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3vh;margin:.4vh 0 0;padding:1.6vh 4vw 1.9vh;border-radius:28px;max-width:92vw;box-sizing:border-box;
   border:1px solid rgba(242,207,115,.5);background:linear-gradient(180deg,rgba(30,14,70,.52),rgba(20,10,48,.36));
@@ -2362,7 +2378,7 @@ body.bdshow .bd-lcol,body.bdshow .bd-bcard{background:linear-gradient(180deg,rgb
 body.bdshow .bd-slide.title .bd-crown{filter:drop-shadow(0 0 22px rgba(242,207,115,.55))}
 .bd-wcrown{display:block;margin:0 auto .8vh;filter:drop-shadow(0 0 16px rgba(242,207,115,.6));animation:crownDrop .9s .3s cubic-bezier(.2,1.5,.4,1) both,crownBob 3s 1.3s ease-in-out infinite alternate}
 .bd-slide.rev.on .bd-wcard{padding:1.2vh 1.6vw 1.5vh;border-radius:28px;background:linear-gradient(180deg,rgba(30,14,70,.55),rgba(20,10,48,.4));border:1px solid rgba(242,207,115,.4);box-shadow:0 18px 60px rgba(0,0,0,.4)}
-@media (prefers-reduced-motion:reduce){ .bd-ev,.bd-foot,.bd-wcrown{animation:none!important} }
+@media (prefers-reduced-motion:reduce){ .bd-ev,.bd-wcrown{animation:none!important} }
 /* ===== dashboard fills the screen (no empty bands left and right) ===== */
 body.dashmode .shell,body.dashmode main,body.dashmode #app,body.dashmode .brand{max-width:none!important;width:100%!important}
 @media (min-width:900px){ body.dashmode{padding-right:1vw!important} body.dashmode .shell{padding-left:.6vw} }
@@ -2524,7 +2540,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "120";
+const APP_BUILD = "121";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2575,7 +2591,7 @@ function pvShell(){
   document.body.append(ov); PV.ov = ov; return ov;
 }
 const pvQuiet = f => { try{ Sound.duck(f); }catch(e){} try{ MUSIC.duck(f); }catch(e){} };
-function pvSilence(f){ try{ const w = f.contentWindow; if (w && w.stopAllMusic) w.stopAllMusic(); }catch(e){} }
+function pvSilence(f){ try{ const w = f.contentWindow; if (w && w.stopAllMusic) w.stopAllMusic(); if (w && w.MUSIC) w.MUSIC.stop(0); if (w && w.YTM) w.YTM.stop(0); }catch(e){} }
 function pvFrame(u){
   const key = localUrl(u); let f = PV.frames.get(key);
   if (f){ PV.frames.delete(key); PV.frames.set(key, f); return f; }   /* most recently used last */
@@ -2605,7 +2621,7 @@ function openPage(url, auto){
     ov.classList.toggle("pub", ["form", "vote", "guest", ""].indexOf(pg) >= 0);
     if (f._ready) swap(); else { PV.busy.classList.add("on"); f._onReady = () => { if (PV.cur === f) swap(); }; setTimeout(() => { if (PV.cur === f && !f.classList.contains("on")) swap(); }, 3000); }
   };
-  const close = () => { if (PV.cur) pvSilence(PV.cur); PV.frames.forEach(x => x.classList.remove("on")); PV.cur = null; PV.trail = [];
+  const close = () => { PV.frames.forEach(x => { pvSilence(x); x.classList.remove("on"); }); PV.cur = null; PV.trail = [];   /* back on the dashboard: every page in the viewer falls silent */
     ov.classList.add("pv-off"); pvQuiet(1); document.documentElement.classList.remove("pv-open"); window.focus(); };
   /* ← Back: one page back; from the first page, back to this screen */
   window.__pvBack = () => { PV.trail.pop(); if (PV.trail.length) show(PV.trail[PV.trail.length - 1]); else close(); };
@@ -3410,16 +3426,47 @@ function viewDashboard(){
     const nCat = el("select", {"aria-label":"Award"}, el("option", {value:"KING", text:"King"}), el("option", {value:"QUEEN", text:"Queen"}));
     const nName = el("input", {type:"text", placeholder:"Name"}), nSid = el("input", {type:"text", placeholder: (REG_ID === "email" || B.staffIdRequired === false) ? "Work email" : "Staff ID", autocapitalize: (REG_ID === "email" || B.staffIdRequired === false) ? "off" : "characters"}), nDept = el("input", {type:"text", placeholder:"Department", list:"nm-depts"});
     const nDl = el("datalist", {id:"nm-depts"}, (B.departments || []).map(d => el("option", {value:d})));
-    nSid.addEventListener("change", () => { const v = nSid.value.trim().indexOf("@") > 0 ? nSid.value.trim().toLowerCase() : nSid.value.trim().toUpperCase(); nSid.value = v; const r = rows.find(x => String(x.staffId || "").toUpperCase() === v.toUpperCase()); if (r){ if (!nName.value.trim()) nName.value = r.name; if (!nDept.value.trim()) nDept.value = r.dept || ""; } });
-    const nImg = el("img", {alt:"", hidden:true}), nPick = el("input", {type:"file", accept:"image/*", hidden:true});
+    [nName, nSid, nDept].forEach(x => { x.autocomplete = "off"; });
+    nSid.addEventListener("change", () => { const v = nSid.value.trim().indexOf("@") > 0 ? nSid.value.trim().toLowerCase() : nSid.value.trim().toUpperCase(); nSid.value = v; const r = rows.find(x => String(x.staffId || "").toUpperCase() === v.toUpperCase() || String(x.email || "").toLowerCase() === v.toLowerCase()); if (r) pickStaff(r, true); });
+    /* type in any box: registered staff who match (name, email, staff ID or department) appear under it; tap one to fill the three boxes */
+    const nHits = el("div", {class:"lsa-hits nm-hits", hidden:true});
+    let picked = null;
+    const matchStaff = t => rows.filter(r => (r.name + " " + (r.staffId || "") + " " + (r.email || "") + " " + (r.dept || "")).toLowerCase().indexOf(t) >= 0).slice(0, 6);
+    const suggest = src => { const t = src.value.trim().toLowerCase(); nHits.innerHTML = ""; if (t.length < 2){ nHits.hidden = true; return; }
+      const L = matchStaff(t); nHits.hidden = !L.length;
+      L.forEach(r => nHits.append(el("button", {type:"button", class:"lsa-hit", onclick:() => pickStaff(r)},
+        el("b", {text:r.name}), el("small", {text:[r.email || r.staffId, r.dept, r.org].filter(Boolean).join(" · ")}), el("span", {text:"Choose"})))); };
+    [nName, nSid, nDept].forEach(x => { x.addEventListener("input", () => suggest(x)); x.addEventListener("keydown", e => { if (e.key === "Escape"){ nHits.hidden = true; } if (e.key === "Enter" && !nHits.hidden && nHits.firstChild){ e.preventDefault(); nHits.firstChild.click(); } }); });
+    async function pickStaff(r, keepTyped){
+      picked = r; nHits.hidden = true; nHits.innerHTML = "";
+      nName.value = r.name || ""; nSid.value = r.email || r.staffId || ""; if (!keepTyped || !nDept.value.trim()) nDept.value = r.dept || "";
+      /* no new picture yet: show the registration photo, which the screens use unless another one is uploaded here */
+      if (!nPh){ nImg.hidden = true; nBox.querySelector("span").hidden = false; nNote.textContent = "Looking for the registration photo…";
+        try{ const p = await call("apiStaffPhoto", PIN.get(), r.staffId || r.email); if (picked === r && !nPh){ if (p){ nImg.src = p; nImg.hidden = false; nBox.querySelector("span").hidden = true; nNote.textContent = "Registration photo (tap 📷 or 🖼 to use a better one)."; } else nNote.textContent = "No registration photo yet: take or choose one."; } }
+        catch(e){ if (picked === r && !nPh) nNote.textContent = ""; } }
+    }
+    const nImg = el("img", {alt:"", hidden:true}), nPick = el("input", {type:"file", accept:"image/*", hidden:true}), nCam = el("input", {type:"file", accept:"image/*", capture:"environment", hidden:true});
+    const nNote = el("small", {class:"nm-note muted"});
     const nBox = el("button", {type:"button", class:"nm-pic nm-new", title:"Photo", onclick:() => nPick.click()}, nImg, el("span", {text:"📷"}));
-    nPick.addEventListener("change", async () => { const f = nPick.files && nPick.files[0]; if (!f) return; try{ nPh = await regPhotoFile(f); nTh = await thumbFromFile(f); nHd = await hdPhotoFile(f); nImg.src = nPh; nImg.hidden = false; nBox.querySelector("span").hidden = true; }catch(e){ toast(errText(e)); } });
+    const usePhoto = async f => { if (!f) return; nNote.textContent = "Preparing photo…";
+      try{ nPh = await regPhotoFile(f); nTh = await thumbFromFile(f); nHd = await hdPhotoFile(f); nImg.src = nPh; nImg.hidden = false; nBox.querySelector("span").hidden = true; nNote.textContent = "✓ Photo ready: it uploads with Add nominee."; }
+      catch(e){ nNote.textContent = ""; toast(errText(e)); } };
+    nPick.addEventListener("change", () => usePhoto(nPick.files && nPick.files[0]));
+    nCam.addEventListener("change", () => usePhoto(nCam.files && nCam.files[0]));
+    /* phone: the camera opens straight away; computer with a webcam: the camera window; otherwise the file picker */
+    const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
+    const takePhoto = async () => { if (coarse){ nCam.click(); return; } const f = await cameraShot(); if (f === undefined){ nCam.click(); return; } if (f) usePhoto(f); };
+    const nPhBtns = el("div", {class:"nm-phbtns"},
+      el("button", {type:"button", class:"btn mini", text:"📷 Camera", title:"Take a photo now", onclick:takePhoto}),
+      el("button", {type:"button", class:"btn mini", text:"🖼 Gallery", title:"Choose from the gallery or a file", onclick:() => nPick.click()}));
+    const reset = () => { picked = null; nPh = nTh = nHd = ""; nImg.hidden = true; nImg.removeAttribute("src"); nBox.querySelector("span").hidden = false; nNote.textContent = ""; nName.value = nSid.value = nDept.value = ""; nPick.value = ""; nCam.value = ""; };
     const nSave = el("button", {type:"button", class:"btn primary mini", text:"➕ Add nominee", onclick:async () => {
       if (!nName.value.trim()){ toast("Type the nominee’s name."); nName.focus(); return; }
-      nSave.disabled = true;
-      try{ await call("apiAddNominee", PIN.get(), {cat:nCat.value, name:nName.value.trim(), staffId:nSid.value.trim(), dept:nDept.value.trim(), photo:nPh, thumb:nTh, hd:nHd, manual:true}); toast("✓ Nominee added."); nomList = null; paintNoms(true); }
-      catch(e){ toast(errText(e)); nSave.disabled = false; } }});
-    nomBody.append(el("div", {class:"nm-add"}, nBox, nPick, el("div", {class:"nm-fields"}, nCat, nName, nSid, nDept, nDl, nSave)));
+      nSave.disabled = true; nSave.textContent = nPh ? "Uploading…" : "Saving…";
+      try{ await call("apiAddNominee", PIN.get(), {cat:nCat.value, name:nName.value.trim(), staffId:nSid.value.trim(), dept:nDept.value.trim(), org:picked && picked.org || "", photo:nPh, thumb:nTh, hd:nHd, manual:true}); toast("✓ Nominee added."); reset(); nomList = null; paintNoms(true); }
+      catch(e){ toast(errText(e)); nSave.disabled = false; nSave.textContent = "➕ Add nominee"; } }});
+    nomBody.append(el("div", {class:"nm-add"}, el("div", {class:"nm-addpic"}, nBox, nPhBtns), nPick, nCam,
+      el("div", {class:"nm-fields"}, nCat, nName, nSid, nDept, nDl, nSave, nHits, nNote)));
     CAT_ORDER.forEach(cat => {
       const list = nomList.filter(n => n.cat === cat);
       const grid = el("div", {class:"nm-grid"});
@@ -4333,6 +4380,7 @@ var MBTN = (function(){
   return { mp3(v){ mp3 = !!v; paint(); }, sound(m){ snd = m === "win" || m === "wait" || m === "runway"; paint(); } };
 })();
 function stopAllMusic(){ try{ MUSIC.stop(600); }catch(e){} try{ Sound.mode("intro", 1); }catch(e){} MBTN.mp3(false); MBTN.sound(""); window.dispatchEvent(new Event("ghg-music-stopped")); }
+window.stopAllMusic = stopAllMusic;   /* the dashboard viewer calls this on the page it hides */
 try{ const m0 = Sound.mode; Sound.mode = function(m, tr){ const r = m0.call(this, m, tr); MBTN.sound(m); return r; }; }catch(e){}
 
 /* ---------- your own music: MP3 file (sound only) or YouTube link (small player window) ---------- */
@@ -4347,7 +4395,9 @@ const MUSIC = (function(){
     a._ft = setInterval(() => { k++; a.volume = Math.max(0, Math.min(1, from + (to - from) * k / steps)); if (k >= steps){ clearInterval(a._ft); if (then) then(); } }, 60);
   }
   const kill = a => { clearInterval(a._ft); try{ a.pause(); a.currentTime = 0; }catch(e){} playing.delete(a); if (a._pre && !ready[a._pre]) ready[a._pre] = a; if (!playing.size) MBTN.mp3(false); };
-  if (window.frameElement) setInterval(() => { try{ if (playing.size && !window.frameElement.classList.contains("on")){ Array.from(playing).forEach(kill); audio = null; } }catch(e){} }, 300);
+  if (window.frameElement) setInterval(() => { try{ if (!window.frameElement.classList.contains("on")){ let hit = false;
+    if (playing.size){ Array.from(playing).forEach(kill); audio = null; hit = true; } if (YTM.playing){ YTM.stop(0); hit = true; }
+    if (hit) window.dispatchEvent(new Event("ghg-music-stopped")); } }catch(e){} }, 300);
   return {
     valid: u => isFile(u) || YTM.valid(u),
     isFile,
@@ -4584,6 +4634,9 @@ function viewBestDress(pin){
   const stopB = el("button", {class:"bd-stop", type:"button", onclick:() => { hush = !hush; paintStop(); if (hush){ track = ""; try{ MUSIC.stop(500); }catch(e){} } else { track = ""; music(); } }});
   function paintStop(){ stopB.textContent = hush ? "🔇" : "🔊"; stopB.title = hush ? "Music is OFF – click to play" : "Music is ON – click to stop"; stopB.classList.toggle("off", hush); }
   paintStop();
+  /* leaving the show (Back, ⌂ Dashboard, another page): the music stops at once and stays off until 🔊 is pressed again */
+  window.addEventListener("pagehide", () => { try{ MUSIC.stop(0); }catch(e){} });
+  window.addEventListener("ghg-music-stopped", () => { hush = true; track = ""; paintStop(); });
   const fxl = el("div", {class:"bd-fxl", "aria-hidden":"true"});
   app.append(el("div", {class:"bd-show"}, fxl, sky, stage), el("div", {class:"bd-ctl"}, dots, stopB, prevB, nextB));
   const FX = showFx(fxl);
@@ -4602,8 +4655,6 @@ function viewBestDress(pin){
     el("div", {class:"ld-logos ld-logos3d", role:"img", "aria-label":"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}, logoCard(0, 206, 0), el("b"), logoCard(246, 455, 1), el("b"), logoCard(503, 691, 2), el("b"), logoCard(729, 863, 3)),
     el("h1", {class:"ld-title marq", "aria-label":"Global Harmony Gala 2027 • Best Dress"}, el("div", {class:"ld-marq", "aria-hidden":"true"}, [0, 1, 2].map(() => el("span", null, "Global Harmony Gala 2027 ", el("span", {class:"dot", text:"•"}), " Best Dress")))),
     el("p", {class:"ld-tag", "aria-label":"United by Diversity, Connected by Excellence"}, el("span", {class:"ld-marq2", "aria-hidden":"true"}, [0, 1, 2, 3].map(() => el("span", null, "United by Diversity, Connected by Excellence ", el("b", {class:"st", text:"✦"}))))));
-  /* the small line at the foot of the slides: dinner, date and venue */
-  const foot = () => el("p", {class:"bd-foot"}, el("span", {text:"Annual Dinner 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Friday, 29 January 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}));
   /* the full event block (opening and backdrop slides) */
   const eventBlock = (d0, big) => el("div", {class:"bd-ev" + (big ? " big" : "")},
     el("p", {class:"bd-kick bd-up", style:"animation-delay:" + d0 + "s", text:"Annual Dinner 2027"}),
@@ -4623,7 +4674,8 @@ function viewBestDress(pin){
   const bigTitle = (text, d0) => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text, d0 || 0), sparks(9));
   const halo = () => el("div", {class:"bd-halo", "aria-hidden":"true"});
   const heading = (t, sub, compact) => el("div", {class:"bd-heading" + (compact ? " compact" : "")}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
-  const slide = (cls, kids, noFoot) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids), noFoot ? null : foot());
+  const slide = (cls, kids) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids));
+  const stillTop = cls => el("header", {class:"bd-top " + cls}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}));
   /* music for each slide (MP3 files in the GitHub folder only; the QR slide is silent) */
   function music(){
     const k = SL[i];
@@ -4660,7 +4712,8 @@ function viewBestDress(pin){
     let c;
     if (k === "intro"){
       /* opening slide: the full event block in a gold frame, then the crowns and the Best Dress title */
-      c = slide("title intro", [halo(), twinkles("QUEEN", 22), eventBlock(.2), royalPair("bd-pair"), bigTitle("Best Dress", 1.4), bdTag("King & Queen of the Night")], true);
+      /* opening and backdrop slides: the logos stay still with no ticker, the event block below already says it all */
+      c = el("div", {class:"bd-slide title intro"}, stillTop(""), el("div", {class:"bd-main"}, [halo(), twinkles("QUEEN", 22), eventBlock(.2), royalPair("bd-pair"), bigTitle("Best Dress", 1.4), bdTag("King & Queen of the Night")]));
     } else if (k === "kingTitle" || k === "queenTitle"){
       const cat = k === "kingTitle" ? "KING" : "QUEEN";
       c = slide("title " + cat.toLowerCase(), [halo(), twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
@@ -4711,7 +4764,7 @@ function viewBestDress(pin){
         el("div", {class:"bd-bgrid"}, CAT_ORDER.map(cat => { const W = winners(cat); return el("div", {class:"bd-bcard " + cat.toLowerCase()}, el("p", {class:"bd-blabel"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
           W.length ? [pic(W[0], "big", "height:44vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
     } else {
-      c = slide("back", [eventBlock(.2, true)], true);
+      c = el("div", {class:"bd-slide back"}, stillTop("big"), el("div", {class:"bd-main"}, eventBlock(.2, true)));
     }
     stage.append(c);
     if ((k === "revealKing" || k === "revealQueen") && phase) celebrate(k === "revealKing" ? "KING" : "QUEEN");

@@ -2263,7 +2263,7 @@ body:not(.drawmode) .skeys.fixed{display:none}
 
 <script>
 /* ===== The only setting: your Apps Script web app link (ends in /exec) ===== */
-var API_URL = "https://script.google.com/macros/s/AKfycbz-LqSpkU2MoQ6f_lpfujrstRI8NuJX8VXITolHSNSiU3nIiK0Az_Hj4nz5vJsXv53wRQ/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbzvrXO5BpMjYfiPg6gIKGFXaqwoe7Deu_mvvCjcAehtIUI1Y4qT7R51QsTqoKzIzhyrNA/exec";
 var BOOT = null;
 /* All data goes to the Google Sheet through the Apps Script API. No Google sign-in is used. */
 async function apiPost(fn, args, tries){
@@ -2314,7 +2314,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "92";
+const APP_BUILD = "93";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;

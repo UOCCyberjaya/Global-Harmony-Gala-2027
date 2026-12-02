@@ -2228,7 +2228,10 @@ html.lite .ld-num.spinning .ld-d{animation:none}
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   animation:letter .6s cubic-bezier(.2,1.6,.4,1) forwards,shimmer 3.5s 1.5s linear infinite!important;
   filter:drop-shadow(0 0 12px rgba(255,211,110,.75)) drop-shadow(0 0 30px rgba(255,122,198,.45))}
-.cele-title .glints{position:absolute;inset:-25% -3%;pointer-events:none}
+/* the glow sits on the title as a whole, not on each letter: a filter on every gradient-clipped letter left a broken first letter on some GPUs */
+.cele-title{filter:drop-shadow(0 0 12px rgba(255,211,110,.75)) drop-shadow(0 0 30px rgba(255,122,198,.45))}
+.cele-title span{filter:none!important}
+.cele-title .glints{position:absolute;inset:-25% -3%;pointer-events:none;display:block;opacity:1;animation:none!important;background:none!important;-webkit-text-fill-color:initial}
 .cele-title .glints i{width:16px;height:16px}
 .cele-num span{-webkit-text-stroke:3px rgba(255,248,220,.9);paint-order:stroke fill;
   background-image:linear-gradient(110deg,#FF8A00 0%,#FFC93C 25%,#FFFFFF 45%,#FFC93C 62%,#FF8A00 100%)!important;
@@ -2380,7 +2383,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "109";
+const APP_BUILD = "110";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2534,6 +2537,29 @@ function clear(){ app.innerHTML = ""; }
 function remember(r){ if (B.view === "kiosk") return; try{ localStorage.setItem(KEY, JSON.stringify(r)); }catch(e){} }
 function remembered(){ if (B.view === "kiosk") return null; try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
 function forget(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+/* The registration photo is kept on this phone until the server has confirmed it, so a busy moment or a dropped
+   connection can't lose it. photoSync() retries with growing pauses and reports on the result card (#phstat). */
+const PH_KEY = "ghg-photo-pending";
+function photoQueue(p){ try{ localStorage.setItem(PH_KEY, JSON.stringify(p)); }catch(e){} }
+let photoSyncing = false;
+function photoSync(attempt){
+  let p = null; try{ p = JSON.parse(localStorage.getItem(PH_KEY)); }catch(e){}
+  const st = () => document.getElementById("phstat");
+  if (!p || !p.staffId || !p.photo){ return; }
+  if (photoSyncing && !attempt) return;
+  photoSyncing = true; attempt = attempt || 0;
+  if (st()) st().textContent = "Saving your photo…";
+  call("apiSetMyPhoto", {staffId:p.staffId, name:p.name, photo:p.photo, thumb:p.thumb}).then(() => {
+    photoSyncing = false; try{ localStorage.removeItem(PH_KEY); }catch(e){}
+    const m = remembered(); if (m){ m.photoOk = true; remember(m); }
+    if (st()) st().textContent = "✓ Photo saved. It shows on the big screen if you win!";
+  }).catch(e => {
+    const msg = errText(e);
+    if (/can’t be used|isn’t a picture/i.test(msg) || attempt >= 6){ photoSyncing = false; try{ localStorage.removeItem(PH_KEY); }catch(e2){} if (st()) st().textContent = "Photo not saved: " + msg + " You can add a photo again below."; return; }
+    if (st()) st().textContent = "Saving your photo… (the system is busy, trying again)";
+    setTimeout(() => photoSync(attempt + 1), [2000, 4000, 8000, 15000, 30000, 60000][attempt] || 60000);
+  });
+}
 function deviceId(){
   try{
     let d = localStorage.getItem("ghg-device");
@@ -2667,7 +2693,10 @@ function viewForm(){
       const r = await call("apiRegister", {name:n, staffId:sv, email: (B.askEmail || emailMode) ? ev : "", org, gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
       if (emailMode && r && !r.staffId) r.staffId = sv;   /* the photo and "my registration" look-ups use the same ID the server stored */
       /* the lucky number shows at once; the photo uploads in the background */
-      if (photo && r && r.staffId){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
+      if (photo && r && r.staffId){
+        if (B.view === "kiosk"){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
+        else photoQueue({staffId:r.staffId, name:r.name, photo, thumb});   /* kept on the phone until the server confirms it (see photoSync) */
+      }
       if (thumb) r.thumb = thumb;
       remember(r);
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
@@ -2705,6 +2734,8 @@ function viewResult(r, headline, fresh){
     card.append(next);
     kioskTimer = setInterval(() => { left--; next.textContent = "Next person (" + left + ")"; if (left <= 0){ clearInterval(kioskTimer); viewForm(); } }, 1000);
   } else {
+    card.append(el("p", {class:"muted small center", id:"phstat", text: r.photoOk ? "✓ Photo saved. It shows on the big screen if you win!" : ""}));
+    photoSync();   /* a photo still waiting to reach the server goes now */
     /* no photo yet (registered before photos, or skipped): add one now */
     if (!r.thumb && r.staffId){
       const inp = el("input", {type:"file", accept:"image/*", hidden:true});
@@ -2712,7 +2743,7 @@ function viewResult(r, headline, fresh){
       const add = el("button", {class:"btn primary", type:"button", text:"📷 Add your photo", onclick:() => inp.click()});
       inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; if (!f) return; add.disabled = true; note.textContent = "Uploading…";
         try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f); await call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo:ph, thumb:th});
-          const m2 = Object.assign({}, r, {thumb:th}); remember(m2); viewResult(m2, "Photo added. Enjoy the evening!", false); }
+          const m2 = Object.assign({}, r, {thumb:th, photoOk:true}); remember(m2); viewResult(m2, "Photo added. Enjoy the evening!", false); }
         catch(e){ note.textContent = errText(e); add.disabled = false; } });
       card.append(el("div", {class:"res-addph"}, el("p", {class:"small", text:"Add your photo: it shows on the big screen if you win!"}), add, inp, note));
     }
@@ -5854,7 +5885,10 @@ function viewDraw(pin){
     if (k === "second" && tm.third) return tm.third;
     return k === "second" ? (autoMusic.second || autoMusic.third) : (autoMusic[k] || "");
   }
-  ["background", "intro", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if ((k === "background" || k === "intro") && curTrack === "bg"){ curTrack = null; render(); } }));
+  /* waiting song before Draw winner: background.mp3 or waiting.mp3 if uploaded, else award2.mp3 (not used anywhere else in the lucky draw) */
+  autoMusic.waiting = ""; autoMusic.award2 = "";
+  ["background", "waiting", "award2", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if ((k === "background" || k === "waiting" || k === "award2") && curTrack === "bg"){ curTrack = null; render(); } }));
+  const waitingSong = () => autoMusic.background || autoMusic.waiting || autoMusic.award2 || "";
   /* music for each moment:  waiting = none · drawing = none (sound effects only) ·
      winner walking up = awards.mp3 for big / grand prizes, runway.mp3 for the others (winner.mp3 or the setting if you prefer) */
   let curTrack = null, walkTimer = null;
@@ -5863,10 +5897,10 @@ function viewDraw(pin){
     const k = kind === "walk" ? "walk-" + id : kind;
     if (curTrack === k) return; curTrack = k; clearTimeout(walkTimer);
     if (kind === "none"){ MUSIC.stop(0); Sound.mode("draw", tr); return; }
-    /* waiting to draw: a gentle waiting song (background.mp3 on GitHub, else Intro.mp3) plays softly until Draw winner is pressed */
+    /* waiting to draw: a gentle waiting song plays softly until Draw winner is pressed */
     if (kind === "bg"){
       Sound.mode("draw", tr);
-      const f = autoMusic.background || autoMusic.intro;
+      const f = waitingSong();
       MUSIC.stop(600);
       if (f) walkTimer = setTimeout(() => { if (curTrack !== "bg") return; MUSIC.play(f, "Waiting music", 55, true, true).then(ok => { if (!ok && curTrack === "bg") bgRetry = true; }); }, 700);
       return;
@@ -6323,7 +6357,8 @@ function viewDraw(pin){
     const reel = () => { let s = ""; for (let k = 0; k < L; k++) s += Math.floor(Math.random() * 10); return s; };
     (function step(){
       const t = (performance.now() - start) / D;
-      if (!fading && t >= .8){ fading = true; try{ MUSIC.stop(D * .2 + 1600); }catch(e){} }   /* the spin song fades out gently as the number is about to land */
+      /* the spin song fades out over the last fifth of the spin and the lock-in, reaching silence just as the number lands */
+      if (!fading && t >= .8){ fading = true; const lockMs = (tr >= 3 ? 950 : tr === 2 ? 700 : 480) * L + (tr >= 3 ? 450 : 250); try{ MUSIC.stop(D * .2 + lockMs); }catch(e){} }
       if (t >= 1 && (res || err)){
         if (err){ stopSpin(); busy = false; Sound.stop(); handle(err); refresh(); return; }
         const wonW = res.state.winners.find(w => w.status === "Called") || {}, won = wonW.luckyNo;

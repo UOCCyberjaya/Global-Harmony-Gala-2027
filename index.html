@@ -1313,10 +1313,55 @@ body.bdshow .brand{display:none!important}
 .bd-tline::before,.bd-tline::after{content:"";width:7vw;height:1px;background:linear-gradient(90deg,transparent,#F2CF73)}
 .bd-tline::after{background:linear-gradient(270deg,transparent,#F2CF73)}
 .bd-tline .dot{color:#FF9CCB;letter-spacing:0}
-/* text effect: colours flow through the letters, a light sweeps across, letters rise in once */
-.bd-fx{position:relative;background-image:linear-gradient(110deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.95) 50%,rgba(255,255,255,0) 58%),linear-gradient(90deg,#F2CF73,#FF9CCB,#C69BFF,#86D6FF,#9BE8CF,#FFE08A,#F2CF73);background-size:250% 100%,300% 100%;background-repeat:no-repeat,repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:ttlFlow2 9s linear infinite,bdRise .9s cubic-bezier(.2,1,.3,1) both}
-.bd-fx::after{content:attr(data-t);position:absolute;inset:0;z-index:-1;-webkit-text-fill-color:transparent;color:transparent;text-shadow:0 0 26px rgba(242,207,115,.42);pointer-events:none}
-@keyframes bdRise{from{opacity:0;transform:translateY(22px) scale(.97);letter-spacing:.3em}to{opacity:1;transform:none}}
+/* text effect: letters drop in one by one, colours flow through them, a light sweeps across, stars twinkle */
+@property --flow{syntax:"<number>";inherits:true;initial-value:0}
+.bd-fx{position:relative;--flow:0;animation:bdFlow 14s linear infinite;font-kerning:none}
+@keyframes bdFlow{to{--flow:4}}
+.bd-fx .wd{display:inline-block;white-space:nowrap}
+.bd-fx .ch{display:inline-block;background-image:linear-gradient(90deg,#F2CF73,#FFE9A8,#FF9CCB,#C69BFF,#86D6FF,#9BE8CF,#F2CF73);background-repeat:repeat-x;background-size:calc(var(--n) * 50%) 100%;background-position:calc((var(--i) + var(--flow) * var(--n) / 2) / max(1, var(--n) - 1) * 100%) 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:chIn .75s cubic-bezier(.18,1.5,.4,1) both;transform-origin:50% 100%}
+@keyframes chIn{0%{opacity:0;transform:translateY(-.9em) rotateX(80deg) scale(.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+/* the light: a copy of the title that only shows a moving white band */
+.bd-fx::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) no-repeat;background-size:40% 100%;background-position:-60% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:bdShine 5s ease-in-out 1.4s infinite}
+@keyframes bdShine{0%{background-position:-60% 0}45%,100%{background-position:160% 0}}
+.bd-tw{position:relative;display:inline-block}
+.bd-sparks{position:absolute;inset:0;pointer-events:none}
+.bd-spark{position:absolute;color:#FFF3C4;font-style:normal;line-height:1;opacity:0;text-shadow:0 0 8px #fff,0 0 16px #F2CF73,0 0 30px #FF9CCB;animation:bdSpark 3s ease-in-out infinite}
+@keyframes bdSpark{0%,100%{opacity:0;transform:scale(.2) rotate(0)}12%{opacity:1;transform:scale(1.25) rotate(45deg)}26%{opacity:0;transform:scale(.3) rotate(90deg)}}
+.bd-halo{position:absolute;left:50%;top:52%;width:78vw;height:62vh;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(242,207,115,.22),rgba(255,122,198,.13) 38%,rgba(134,214,255,.06) 55%,transparent 70%);transform:translate(-50%,-50%);animation:bdHalo 4.5s ease-in-out infinite alternate}
+@keyframes bdHalo{from{opacity:.65;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
+.bd-main{position:relative}
+/* crowns drop in, the subtitle opens out, the small line fades up */
+.bd-slide.title .bd-crown,.bd-slide.title .royal-one{animation:crownDrop .9s cubic-bezier(.2,1.5,.4,1) both,crownBob 3s 1s ease-in-out infinite alternate}
+.bd-slide.title .royal-one+.royal-one{animation-delay:.15s,1.15s}
+@keyframes crownDrop{0%{opacity:0;transform:translateY(-60px) scale(.5) rotate(-12deg)}100%{opacity:1;transform:none}}
+.bd-slide.title .bd-tag{animation:tagOpen 1s .7s cubic-bezier(.2,1,.3,1) both}
+.bd-slide.title .bd-tag .bd-line{animation:lineGrow 1s .9s ease-out both;transform-origin:right center}
+.bd-slide.title .bd-tag .bd-line.r{transform-origin:left center}
+@keyframes tagOpen{from{opacity:0;letter-spacing:.4em}to{opacity:1;letter-spacing:normal}}
+@keyframes lineGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bd-slide.title .bd-sub{animation:subUp .8s 1.1s ease-out both}
+@keyframes subUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){ .bd-fx,.bd-fx .ch,.bd-fx::after,.bd-spark,.bd-halo,.bd-slide.title *{animation:none!important} .bd-spark{display:none} }
+/* the same letters effect for names and other lines (lighter: no colour flow) */
+.bd-fx.calm{animation:none}
+.bd-fx.calm::after{animation-duration:6s;animation-delay:2.4s}
+.bd-nname{display:block;margin-top:1.2vh;font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.3vw,2.6rem);line-height:1.1;max-width:34vw}
+.bd-andt{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4.4vw,5rem);line-height:1.1}
+.bd-qside.scan{color:transparent}
+.bd-up{animation:subUp .8s ease-out both}
+.bd-hsub,.bd-stage .bd-tag .bd-text{background:linear-gradient(90deg,#FFE08A,#FF9CCB,#C69BFF,#FFE08A);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.bd-heading .bd-hsub,.bd-heading .bd-tag{animation:tagOpen .9s .5s cubic-bezier(.2,1,.3,1) both}
+.bd-votes{animation:votePop .6s 2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes votePop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.bd-lcol{animation:subUp .7s ease-out both}.bd-lcol.queen{animation-delay:.15s}
+.bd-lrow{animation:subUp .6s ease-out both}
+.bd-lrow:nth-child(2){animation-delay:.25s}.bd-lrow:nth-child(3){animation-delay:.4s}.bd-lrow:nth-child(4){animation-delay:.55s}.bd-lrow:nth-child(5){animation-delay:.7s}.bd-lrow:nth-child(6){animation-delay:.85s}
+.bd-lmid b{background:linear-gradient(90deg,#FFF3C4,#F2CF73 60%,#FFB3D9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.bd-qrbox{animation:qrIn .8s .2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes qrIn{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+.bd-qside.open,.bd-qside.closed{animation:subUp .8s .6s ease-out both}
+.bd-spark{font-size:inherit}
+@media (prefers-reduced-motion: reduce){ .bd-up,.bd-votes,.bd-lcol,.bd-lrow,.bd-qrbox,.bd-qside,.bd-heading *{animation:none!important} }
 .bd-heading{flex:none;margin:1.4vh 0 1.2vh}
 .bd-h{margin:0;font-family:var(--display);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(1.4rem,3.6vw,4rem);line-height:1.05}
 .bd-hsub{margin:.6vh 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;color:#FFE08A;font-size:clamp(1rem,2vw,2.2rem)}
@@ -1327,7 +1372,7 @@ body.bdshow .brand{display:none!important}
 .bd-crown.sm{width:clamp(44px,7vh,90px)}
 .bd-pair{transform:scale(1.6);margin-bottom:2.5vh}
 @keyframes crownBob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
-.bd-big{margin:1vh 0 .4vh;font-family:var(--display);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(2.4rem,8vw,9rem);line-height:1}
+.bd-big{margin:.6vh 0 .2vh;perspective:600px;font-family:var(--display);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:clamp(2.4rem,8vw,9rem);line-height:1}
 .bd-slide.title .bd-tag .bd-text{font-size:clamp(1.1rem,2.4vw,2.6rem)}
 .bd-sub{margin:1.4vh 0 0;color:#E9DEFF;letter-spacing:.3em;text-transform:uppercase;font-weight:700;font-size:clamp(.8rem,1.5vw,1.5rem)}
 /* photos */
@@ -1336,7 +1381,7 @@ body.bdshow .brand{display:none!important}
 .bd-pic span{font-family:var(--display);font-weight:800;font-size:clamp(2.5rem,8vh,6rem);color:#F2CF73}
 .bd-ngrid{display:flex;justify-content:center;align-items:flex-start;gap:2.4vw;width:100%}
 .bd-ncard{display:flex;flex-direction:column;align-items:center;animation:rsIn .8s cubic-bezier(.2,1.3,.4,1) both}
-.bd-ncard b,.bd-wname{margin-top:1.2vh;font-family:var(--display);font-weight:800;color:#FFF3C4;font-size:clamp(1.1rem,2.3vw,2.6rem);line-height:1.1;max-width:34vw}
+.bd-ncard b,.bd-wname{margin-top:1.2vh;font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.3vw,2.6rem);line-height:1.1;max-width:34vw}
 .bd-ncard small,.bd-wcard small,.bd-bcard small{margin-top:.4vh;color:#E9DEFF;font-size:clamp(.8rem,1.3vw,1.5rem)}
 .bd-empty{color:#E9DEFF;font-size:clamp(1rem,2vw,1.8rem)}
 .bd-empty.sm{font-size:clamp(.9rem,1.4vw,1.4rem);margin:2vh 0}
@@ -1365,12 +1410,12 @@ body.bdshow .brand{display:none!important}
 .bd-lv{font-family:var(--display);font-weight:800;color:#F2CF73;font-size:clamp(1.3rem,2.8vw,3rem);min-width:2.5ch;text-align:right}
 /* reveal */
 .bd-wait{display:flex;flex-direction:column;align-items:center}
-.bd-and{margin:3vh 0 0;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,4.4vw,5rem);color:#FFF3C4;animation:andPulse 1.6s ease-in-out infinite alternate}
+.bd-and{margin:3vh 0 0;animation:andPulse 1.6s ease-in-out infinite alternate}
 @keyframes andPulse{from{opacity:.6;transform:scale(.98)}to{opacity:1;transform:scale(1.02)}}
 .bd-win{display:flex;gap:3vw;justify-content:center}
 .bd-wcard{display:flex;flex-direction:column;align-items:center;animation:photoFlip 1s cubic-bezier(.2,1.3,.4,1) both}
 .bd-wcard .bd-pic{animation:photoGlow 2.4s 1.1s ease-in-out infinite alternate}
-.bd-wname{font-size:clamp(1.5rem,3.4vw,4rem)!important}
+.bd-wname{display:block;font-size:clamp(1.5rem,3.4vw,4rem)!important}
 .bd-votes{margin-top:.8vh;padding:.25rem 1rem;border-radius:999px;background:rgba(242,207,115,.18);border:1px solid rgba(242,207,115,.6);color:#FFE08A;font-weight:800;font-size:clamp(.9rem,1.5vw,1.6rem)}
 /* both winners */
 .bd-bgrid{display:grid;grid-template-columns:1fr 1fr;gap:3vw;width:min(1600px,92vw)}
@@ -2243,7 +2288,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "90";
+const APP_BUILD = "91";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2368,6 +2413,7 @@ function toast(m){ const t = document.getElementById("toast"); t.textContent = m
 
 function errText(e){ const t = (e && e.message ? e.message : "Something went wrong. Please try again.").replace(/^Exception:\s*/, "");
   /* the old Code.gs still asks Male / Female: tell the committee to deploy the new version */
+  if (t === "PHOTO_SKIP") return "This phone couldn’t use that photo. Please try another photo.";
   return /male or female|choose male|gender/i.test(t) ? "Registration is being updated. Please try again in a few minutes. (Committee: the server still runs the old Code.gs. Deploy → Manage deployments → Edit → New version.)" : t; }
 function clear(){ app.innerHTML = ""; }
 function remember(r){ if (B.view === "kiosk") return; try{ localStorage.setItem(KEY, JSON.stringify(r)); }catch(e){} }
@@ -2442,11 +2488,13 @@ function viewForm(){
   const takeIn = el("input", {type:"file", accept:"image/*", capture:"user", hidden:true});
   const pickIn = el("input", {type:"file", accept:"image/jpeg,image/png,image/webp,image/heic,image/heif", hidden:true});   /* listing the types opens the photo library (not the camera) on Android */
   const phMsg = el("p", {class:"rp-note"});
+  let photoSkip = false;   /* the phone couldn't prepare the photo: they can still register */
   async function usePhoto(f){
     if (!f) return; phMsg.textContent = "Preparing your photo…";
-    try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
-      phMsg.textContent = "✓ Photo added"; phBox.hidden = false; }
-    catch(e){ phMsg.textContent = errText(e); }
+    try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f).catch(() => ""); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
+      phMsg.textContent = "✓ Photo added"; phBox.hidden = false; photoSkip = false; }
+    catch(e){ photo = ""; thumb = ""; photoSkip = true;
+      phMsg.textContent = "This phone couldn’t use that photo. You can try another photo, or just press Register (the photo can be added later)."; }
   }
   takeIn.addEventListener("change", () => usePhoto(takeIn.files && takeIn.files[0]));
   pickIn.addEventListener("change", () => usePhoto(pickIn.files && pickIn.files[0]));
@@ -2476,7 +2524,7 @@ function viewForm(){
     if (B.askEmail && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ msg.textContent = "Please enter your staff email (the one you used for the RSVP)."; email.focus(); return; }
     const gender = "";
     if (!d){ msg.textContent = "Please choose your department."; (dept.value === "__other" ? other : dept).focus(); return; }
-    if (photoNeeded && !photo){ msg.textContent = "Please add your photo: take a selfie or choose a photo."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
+    if (photoNeeded && !photo && !photoSkip){ msg.textContent = "Please add your photo: take a selfie or choose a photo."; phBox.scrollIntoView({behavior:"smooth", block:"center"}); return; }
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = "";
     try{
       const r = await call("apiRegister", {name:n, staffId:sv, email: B.askEmail ? ev : "", gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
@@ -3983,7 +4031,18 @@ function viewBestDress(pin){
   /* every slide: company logos at the top, "Annual Dinner 2027 • Best Dress" under them (same as the lucky draw screen) */
   const top = () => el("header", {class:"bd-top"}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}),
     el("p", {class:"bd-tline"}, el("span", {text:"Annual Dinner 2027"}), el("span", {class:"dot", text:"•"}), el("span", {text:"Best Dress"})));
-  const fx = (tag, cls, text) => el(tag, {class:cls + " bd-fx", "data-t":text, text:text});
+  const fx = (tag, cls, text, d0, calm) => {
+    text = String(text || ""); d0 = d0 || 0;
+    const n = text.replace(/\s/g, "").length || 1; let k = 0;
+    const h = el(tag, {class:cls + " bd-fx" + (calm ? " calm" : ""), "data-t":text, "aria-label":text});
+    text.split(" ").forEach((w, wi) => { if (wi) h.append(document.createTextNode(" "));
+      h.append(el("span", {class:"wd", "aria-hidden":"true"}, [...w].map(ch => { const sp = el("span", {class:"ch", text:ch}); sp.style.cssText = "--i:" + k + ";--n:" + n + ";animation-delay:" + (d0 + k * Math.min(calm ? .03 : .045, 1 / n)).toFixed(2) + "s"; k++; return sp; }))); });
+    return h; };
+  /* big titles: soft halo behind, little stars twinkling around the letters */
+  const sparks = m => el("span", {class:"bd-sparks", "aria-hidden":"true"}, Array.from({length:m}, (_, j) => el("i", {class:"bd-spark", text:"✦",
+    style:"left:" + (4 + (j * 37 % 92)) + "%;top:" + (j % 2 ? 78 + (j * 13 % 18) : -6 + (j * 17 % 20)) + "%;animation-delay:" + (1.2 + j * .45).toFixed(2) + "s;font-size:" + (18 + (j * 7 % 26)) + "px"})));
+  const bigTitle = text => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text), sparks(9));
+  const halo = () => el("div", {class:"bd-halo", "aria-hidden":"true"});
   const heading = (t, sub) => el("div", {class:"bd-heading"}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
   const slide = (cls, kids) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids));
   /* music for each slide (MP3 files in the GitHub folder only; the QR slide is silent) */
@@ -4017,20 +4076,20 @@ function viewBestDress(pin){
     prevB.disabled = i === 0 && !phase; nextB.disabled = i === SL.length - 1;
     let c;
     if (k === "intro"){
-      c = slide("title intro", [twinkles("QUEEN", 22), royalPair("bd-pair"), fx("h1", "bd-big", "Best Dress"), bdTag("King & Queen of the Night"), el("p", {class:"bd-sub", text:"Global Harmony Gala"})]);
+      c = slide("title intro", [halo(), twinkles("QUEEN", 22), royalPair("bd-pair"), bigTitle("Best Dress"), bdTag("King & Queen of the Night"), el("p", {class:"bd-sub", text:"Global Harmony Gala"})]);
     } else if (k === "kingTitle" || k === "queenTitle"){
       const cat = k === "kingTitle" ? "KING" : "QUEEN";
-      c = slide("title " + cat.toLowerCase(), [twinkles(cat, 22), royalIcon(cat, "bd-crown"), fx("h1", "bd-big", label(cat)), bdTag()]);
+      c = slide("title " + cat.toLowerCase(), [halo(), twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
     } else if (k === "kingNoms" || k === "queenNoms"){
       const cat = k === "kingNoms" ? "KING" : "QUEEN", L = noms(cat);
       c = slide("noms " + cat.toLowerCase(), [heading(label(cat), L.length > 3 ? "Nominees" : "Top 3 Nominees"),
         L.length ? el("div", {class:"bd-ngrid"}, L.map((n, j) => el("div", {class:"bd-ncard", style:"animation-delay:" + (j * .16) + "s"}, pic(n, "nom", fitH(L.length, 54)),
-          el("b", {text:n.name}), el("small", {text:details(n)})))) : el("p", {class:"bd-empty", text:"Nominees will appear here once the committee adds them in the dashboard."})]);
+          fx("b", "bd-nname", n.name, .4 + j * .15, true), el("small", {class:"bd-up", style:"animation-delay:" + (.9 + j * .15).toFixed(2) + "s", text:details(n)})))) : el("p", {class:"bd-empty", text:"Nominees will appear here once the committee adds them in the dashboard."})]);
     } else if (k === "qr"){
       c = slide("qr", [heading("Vote for King & Queen"),
         el("div", {class:"bd-qrrow"}, el("p", {class:"bd-qside " + (A && A.open ? "open" : "closed"), text: A && A.open ? "Voting is OPEN" : "Voting opens soon"}),
           el("div", {class:"bd-qrbox"}, (() => { try{ return el("img", {src:qrCanvas(pageUrl("vote")), alt:"QR code to vote"}); }catch(e){ return el("p", {class:"bd-empty", style:"color:#333;padding:4vh 3vw", text:"QR is loading… check the internet connection."}); } })()),
-          el("p", {class:"bd-qside", text:"Scan to Vote"})),
+          fx("p", "bd-qside scan", "Scan to Vote", .5)),
         el("p", {class:"bd-qcount", text: A ? A.voters + " staff voted" : ""}),
         el("button", {class:"bd-vbtn", type:"button", text: A && A.open ? "■ Close voting (V)" : "▶ Open voting (V)", onclick:toggleVoting})]);
     } else if (k === "live"){
@@ -4042,21 +4101,21 @@ function viewBestDress(pin){
     } else if (k === "revealKing" || k === "revealQueen"){
       const cat = k === "revealKing" ? "KING" : "QUEEN", W = winners(cat);
       if (!phase){
-        c = slide("rev wait " + cat.toLowerCase(), [heading(label(cat)), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("p", {class:"bd-and", text:"And the " + label(cat) + " is…"}))]);
+        c = slide("rev wait " + cat.toLowerCase(), [heading(label(cat)), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("div", {class:"bd-and"}, fx("p", "bd-andt", "And the " + label(cat) + " is…", .4)))]);
       } else {
         c = slide("rev on " + cat.toLowerCase(), [heading(label(cat)),
-          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, pic(n, "big", fitH(W.length, 47)), el("b", {class:"bd-wname", text:n.name}),
-            el("small", {text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")})))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
+          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, pic(n, "big", fitH(W.length, 47)), fx("b", "bd-wname", n.name, .9),
+            el("small", {class:"bd-up", style:"animation-delay:1.6s", text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")})))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
       }
     } else if (k === "both"){
       c = slide("both", [heading("King & Queen of the Night"),
         el("div", {class:"bd-bgrid"}, CAT_ORDER.map(cat => { const W = winners(cat); return el("div", {class:"bd-bcard " + cat.toLowerCase()}, el("p", {class:"bd-blabel"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
-          W.length ? [pic(W[0], "big", "height:43vh"), el("b", {class:"bd-wname", text:W.map(n => n.name).join(" & ")}), el("small", {text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
+          W.length ? [pic(W[0], "big", "height:43vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
     } else {
       c = el("div", {class:"bd-slide back"}, el("header", {class:"bd-top big"}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"})),
-        el("div", {class:"bd-main"}, el("p", {class:"bd-kick", text:"Annual Dinner 2027"}), fx("h1", "bd-ttl", "Global Harmony Gala"),
-          el("p", {class:"bd-motto", text:"United by Diversity, Connected by Excellence"}),
-          el("p", {class:"bd-when"}, el("span", {text:"Friday, 29 January 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}))));
+        el("div", {class:"bd-main"}, el("p", {class:"bd-kick bd-up", style:"animation-delay:.2s", text:"Annual Dinner 2027"}), el("div", {class:"bd-tw"}, fx("h1", "bd-ttl", "Global Harmony Gala", .4), sparks(9)),
+          el("p", {class:"bd-motto bd-up", style:"animation-delay:1.4s", text:"United by Diversity, Connected by Excellence"}),
+          el("p", {class:"bd-when bd-up", style:"animation-delay:1.8s"}, el("span", {text:"Friday, 29 January 2027"}), el("span", {class:"sep", text:"•"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}))));
     }
     stage.append(c);
     if ((k === "revealKing" || k === "revealQueen") && phase) celebrate(k === "revealKing" ? "KING" : "QUEEN");
@@ -4757,14 +4816,20 @@ function regPhotoFile(file){
   return new Promise((ok, bad) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => { URL.revokeObjectURL(url);
-      let side = 560, q = .82, out = "";
-      for (let k = 0; k < 9; k++){
-        const sc = Math.min(1, side / Math.max(img.width, img.height)), w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+      /* some in-app browsers (QR scanner apps) can only make PNG, which is much bigger: keep shrinking until it fits */
+      let side = 560, q = .82, out = "", best = "";
+      for (let k = 0; k < 16; k++){
+        const sc = Math.min(1, side / Math.max(img.width || 1, img.height || 1)), w = Math.max(1, Math.round(img.width * sc)), h = Math.max(1, Math.round(img.height * sc));
         const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
-        out = c.toDataURL("image/jpeg", q); if (out.length < 46000) return ok(out);
-        side = Math.round(side * .85); q = Math.max(.5, q - .06);
+        out = c.toDataURL("image/jpeg", q);
+        if (out.indexOf("data:image/jpeg") !== 0){ const wb = c.toDataURL("image/webp", q); if (wb.indexOf("data:image/webp") === 0 && wb.length < out.length) out = wb; }
+        if (out.length > 30 && (!best || out.length < best.length)) best = out;
+        if (out.length > 30 && out.length < 46000) return ok(out);
+        side = Math.round(side * (out.indexOf("data:image/png") === 0 ? .72 : .85)); q = Math.max(.45, q - .06);
+        if (side < 60) break;
       }
-      bad(new Error("That photo is too large. Please choose another picture."));
+      if (best && best.length < 46000) return ok(best);
+      bad(new Error("PHOTO_SKIP"));
     };
     img.onerror = () => { URL.revokeObjectURL(url); bad(new Error("That file isn’t a picture. Please choose a JPG or PNG photo.")); };
     img.src = url;
@@ -4772,8 +4837,11 @@ function regPhotoFile(file){
 }
 function thumbFromFile(file){
   return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { URL.revokeObjectURL(url); const side = Math.min(img.width, img.height), c = document.createElement("canvas"); c.width = c.height = 150;
-      c.getContext("2d").drawImage(img, (img.width - side) / 2, Math.max(0, (img.height - side) / 2.8), side, side, 0, 0, 150, 150); ok(c.toDataURL("image/jpeg", .7)); };
+    img.onload = () => { URL.revokeObjectURL(url); const side = Math.min(img.width, img.height);
+      for (const px of [150, 110, 80]){ const c = document.createElement("canvas"); c.width = c.height = px;
+        c.getContext("2d").drawImage(img, (img.width - side) / 2, Math.max(0, (img.height - side) / 2.8), side, side, 0, 0, px, px);
+        const t = c.toDataURL("image/jpeg", .7); if (t.length < 19000) return ok(t); }
+      ok(""); };
     img.onerror = () => { URL.revokeObjectURL(url); bad(new Error("That file isn’t a picture.")); }; img.src = url; });
 }
 /* Registration counter: photograph best-dressed staff and add them as King / Queen nominees */

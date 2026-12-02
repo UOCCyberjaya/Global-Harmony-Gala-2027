@@ -1166,6 +1166,13 @@ html.lite .ld-eq i{animation-duration:4s}
 .ld-bottom{height:clamp(6rem,14vh,10rem)!important}
 .ld-drawn .ld-label{font-size:.7rem!important}
 .ld-drawn .chip{font-size:.8rem;padding:.15rem .55rem}
+/* fill the whole screen (LED wall, projector or laptop): no side margins, no gap under the bottom row, four-digit number as big as the panel allows */
+body.ldpage .shell,body.ldpage main,body.ldpage #app{max-width:none!important;width:100%}
+.ld{padding:1vh 1vw .8vh!important;gap:.8vh!important}
+.ld-body{max-width:none!important;padding:1.2vh 1.4vw!important;border-radius:22px}
+.ld-bottom{height:clamp(6.5rem,16vh,11rem)!important}
+.ld-phone .ld-num,.ld-panel.has-winner .ld-phone .ld-num{font-size:clamp(6rem,min(40vh,17vw),36rem)!important}
+.ld-eq{max-width:24vw}
 /* number lands: flash + shockwave */
 .ld-panel.has-winner .ld-phone{animation:phonePop .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes phonePop{0%{transform:scale(.92)}60%{transform:scale(1.06)}100%{transform:none}}
@@ -2370,7 +2377,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "107";
+const APP_BUILD = "108";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -4043,24 +4050,24 @@ const Sound = (function(){
     /* crowd applause (tepukan) when the winner's name comes up: hundreds of short hand claps that swell, hold and die away; longer and bigger for the top prizes */
     applause(tr){
       if (!fxOn || !init()) return;
-      tr = tr || 1; const t0 = ctx.currentTime + .02, F = fxGain, total = tr >= 3 ? 11 : tr === 2 ? 9 : 7;
+      tr = tr || 1; const t0 = ctx.currentTime + .02, F = fxGain, total = tr >= 3 ? 15 : tr === 2 ? 12 : 10;
       const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(F);
       /* the room: a thunderous wash of noise (tepukan gemuruh) plus a low roar underneath the individual claps */
-      nz(t0, total, tr >= 3 ? .2 : .16, bus, "bandpass", 1600, .5, .8);
-      nz(t0, total, .14, bus, "bandpass", 420, .8, 1.2);
+      nz(t0, total, tr >= 3 ? .32 : .26, bus, "bandpass", 1600, .5, .8);
+      nz(t0, total, .24, bus, "bandpass", 420, .8, 1.2);
       let t = t0, n = 0;
       while (t < t0 + total){
         const p = (t - t0) / total, dens = p < .08 ? p / .08 : p > .62 ? Math.max(.06, 1 - (p - .62) / .38) : 1;   /* quick swell → full → fade */
         const gap = .012 + Math.random() * .035 / Math.max(.15, dens);
         t += gap; n++;
         if (Math.random() > dens * .95) continue;
-        const v = (.09 + Math.random() * .15) * (.5 + dens * .5), f = 900 + Math.random() * 1800;
+        const v = (.14 + Math.random() * .22) * (.5 + dens * .5), f = 900 + Math.random() * 1800;
         nz(t, .03 + Math.random() * .03, v, bus, "bandpass", f, 1.2 + Math.random(), .001);
-        if (n > 2000) break;
+        if (n > 3000) break;
       }
       /* whistles and cheers, more for the big prizes */
-      for (let k = 0; k < (tr >= 3 ? 6 : tr === 2 ? 4 : 3); k++){ const w = t0 + .5 + Math.random() * (total * .45), f0 = 1800 + Math.random() * 900;
-        osc("sine", f0, w, .5 + Math.random() * .3, .04, bus, {to:f0 * (1.25 + Math.random() * .2), glide:.25, a:.05}); }
+      for (let k = 0; k < (tr >= 3 ? 7 : tr === 2 ? 5 : 4); k++){ const w = t0 + .5 + Math.random() * (total * .5), f0 = 1800 + Math.random() * 900;
+        osc("sine", f0, w, .5 + Math.random() * .3, .06, bus, {to:f0 * (1.25 + Math.random() * .2), glide:.25, a:.05}); }
       bus.gain.setValueAtTime(1, t0 + total); bus.gain.linearRampToValueAtTime(0, t0 + total + .4);
     },
     stop(){ this.mode("wait", tier); }
@@ -4169,7 +4176,7 @@ const MUSIC = (function(){
   return {
     valid: u => isFile(u) || YTM.valid(u),
     isFile,
-    play(u, label, vol, loop){
+    play(u, label, vol, loop, quiet){
       u = String(u || "").trim();
       try{ if (window.frameElement && !window.frameElement.classList.contains("on")) return Promise.resolve(false); }catch(e){}   /* a page waiting hidden in the viewer stays silent */
       if (isFile(u)){
@@ -4179,16 +4186,16 @@ const MUSIC = (function(){
         if (a){ delete ready[u]; try{ a.currentTime = 0; }catch(e){} }
         else { a = new Audio(pm ? pm + (u.indexOf("#") >= 0 ? u.slice(u.indexOf("#")) : "") : u); a.preload = "auto"; }
         a.loop = !!loop; a.volume = 0;
-        base = Math.min(.8, (vol || 80) / 100);   /* kept below full volume so big speakers don't distort */
+        base = Math.min(.5, (vol || 80) / 100 * .6);   /* all MP3s at about 60%: the hall's amplifier does the rest, and the laptop needn't sit at 20% */
         audio = a; playing.add(a);
         let pr; try{ pr = a.play(); }catch(e){ pr = Promise.reject(e); }
         a.onended = () => { if (!a.loop) kill(a); };
         const quick = /^(Countdown|Spin)/.test(label || ""); if (quick) a.volume = base;   /* countdown: the first "ten" must be heard; spin: in time with the click */
         return (pr && pr.then ? pr : Promise.resolve()).then(() => { if (audio === a){ fade(a, base, quick ? 40 : 1200); MBTN.mp3(true); } else kill(a); return true; })
-          .catch(() => { toast("Couldn’t play the music file “" + u + "”. Check the file name on GitHub. Using the built-in music instead."); return false; });
+          .catch(() => { if (!quiet) toast("Couldn’t play the music file “" + u + "”. Check the file name on GitHub. Using the built-in music instead."); return false; });
       }
-      ytBase = vol || 85;
-      return YTM.play(u, label, vol);
+      ytBase = Math.round((vol || 85) * .6);
+      return YTM.play(u, label, ytBase);
     },
     /* load an MP3 now so that play() later starts it at once (used for spin.mp3 on the lucky draw page) */
     preload(u){ u = String(u || "").trim(); if (!isFile(u) || window.__PREVIEW_MP3 || u.indexOf("#") >= 0 || ready[u]) return;
@@ -5599,7 +5606,7 @@ function viewAwards(pin){
 
 /* ---------- lucky draw (staff PIN, landscape stage) ---------- */
 function viewDraw(pin){
-  document.body.classList.add("drawmode"); clear(); liteOnBigScreen();
+  document.body.classList.add("drawmode", "ldpage"); clear(); liteOnBigScreen();   /* ldpage: this screen fills the whole display */
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let S = null, busy = false, chosen = "";
   /* sessions: which of the (up to 4) lucky draw sessions this screen is on; remembered on this laptop */
@@ -5625,7 +5632,7 @@ function viewDraw(pin){
   }
   const sel = el("select", {class:"ld-select", "aria-label":"Prize being drawn"});
   const line = el("p", {class:"ld-line"});
-  const num = el("p", {class:"ld-num idle", "aria-live":"assertive", text:"000"});
+  const num = el("p", {class:"ld-num idle", "aria-live":"assertive", text:"0000"});
   const sub = el("p", {class:"ld-sub"});
   const winCard = el("div", {class:"ld-card"});
   const btns = el("div", {class:"ld-btns"});
@@ -5845,16 +5852,23 @@ function viewDraw(pin){
     if (k === "second" && tm.third) return tm.third;
     return k === "second" ? (autoMusic.second || autoMusic.third) : (autoMusic[k] || "");
   }
-  ["background", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if (k === "background" && curTrack === "bg"){ curTrack = null; render(); } }));
+  ["background", "intro", "runway", "awards", "winner"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; if ((k === "background" || k === "intro") && curTrack === "bg"){ curTrack = null; render(); } }));
   /* music for each moment:  waiting = none · drawing = none (sound effects only) ·
      winner walking up = awards.mp3 for big / grand prizes, runway.mp3 for the others (winner.mp3 or the setting if you prefer) */
   let curTrack = null, walkTimer = null;
+  let bgRetry = false;   /* the waiting song couldn't start yet (no click on the page so far): try again on the next key or click */
   function setMusic(kind, tr, id){
     const k = kind === "walk" ? "walk-" + id : kind;
     if (curTrack === k) return; curTrack = k; clearTimeout(walkTimer);
     if (kind === "none"){ MUSIC.stop(0); Sound.mode("draw", tr); return; }
-    /* waiting to draw: quiet (no background song); music only plays once a number is drawn and the winner is called */
-    if (kind === "bg"){ MUSIC.stop(600); Sound.mode("draw", tr); return; }
+    /* waiting to draw: a gentle waiting song (background.mp3 on GitHub, else Intro.mp3) plays softly until Draw winner is pressed */
+    if (kind === "bg"){
+      Sound.mode("draw", tr);
+      const f = autoMusic.background || autoMusic.intro;
+      MUSIC.stop(600);
+      if (f) walkTimer = setTimeout(() => { if (curTrack !== "bg") return; MUSIC.play(f, "Waiting music", 55, true, true).then(ok => { if (!ok && curTrack === "bg") bgRetry = true; }); }, 700);
+      return;
+    }
     if (!revealedJustNow){ MUSIC.stop(0); Sound.mode("draw", tr); return; }   /* opened / refreshed later: stay quiet */
     const wn = S && S.winners.find(x => x.id === id);
     const f = prizeSong(wn && wn.prize) || (S.settings && S.settings.winnerMusic) || autoMusic.winner || (tr >= 2 ? autoMusic.awards : autoMusic.runway);   /* winner MP3 (Winner.mp3 / menang.mp3) */
@@ -6220,7 +6234,7 @@ function viewDraw(pin){
       pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner"); pphoto.hidden = true;
       const sNow = activeSession(), sNext = cur ? 0 : nextSession();
       line.textContent = cur ? "" : sNext ? "Session " + sNow + " is complete" : (S.prizes.length ? "All prizes have been drawn" : "Add prizes in Settings");
-      if (!busy){ num.className = "ld-num idle"; num.textContent = "000"; }
+      if (!busy){ num.className = "ld-num idle"; num.textContent = "0000"; }   /* four digits: lucky numbers go up to 1000 */
       if (sNext){   /* this session's prizes are all drawn: hand over to the next session */
         winCard.append(el("p", {class:"ld-label ld-ready", text:"Session " + sNow + " done"}), prizeTitle("See you in Session " + sNext),
           el("p", {class:"ld-meta", text:"Press “Start Session " + sNext + "” when the emcee is ready"}));
@@ -6237,12 +6251,15 @@ function viewDraw(pin){
     drawnCount.textContent = "Already drawn (" + S.winners.length + ")";
     S.winners.forEach(w => chips.append(el("span", {class:"chip " + ({Collected:"collected", "No-show":"noshow", Removed:"removedc"}[w.status] || ""), title:w.status + (w.prize ? ", " + prizeLabel(w.prize) + (sessionOf(w.prize) ? " (Session " + sessionOf(w.prize) + ")" : "") : ""), text:String(w.luckyNo)})));
   }
-  async function refresh(){ try{ S = await call("apiDrawState", pin); render(); }catch(e){ handle(e); } }
+  /* stateVer: goes up on every action taken on this screen (collected, call again, draw…). A refresh that was already on its way
+     when the action happened is thrown away, so an older state can never put a collected winner back on the screen. */
+  let stateVer = 0;
+  async function refresh(){ const v = stateVer; try{ const r = await call("apiDrawState", pin); if (v !== stateVer) return; S = r; render(); }catch(e){ handle(e); } }
   function handle(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); }
   let syncP = Promise.resolve();
   /* prize collected: silence and a clean "ready" screen straight away */
   /* stop the winner music (Continue on the CONGRATULATIONS screen, or Prize collected) */
-  function musicOff(){ const p = pending(); curTrack = p ? "walk-" + p.id : "bg"; clearTimeout(walkTimer); try{ MUSIC.stop(700); }catch(e){} try{ Sound.mode("draw", 1); }catch(e){} }
+  function musicOff(){ const p = pending(); curTrack = p ? "walk-" + p.id : "off"; clearTimeout(walkTimer); try{ MUSIC.stop(700); }catch(e){} try{ Sound.mode("draw", 1); }catch(e){} }   /* "off": the next render starts the waiting song */
   function quietNow(){
     musicOff();
     document.querySelectorAll(".coin-canvas,.grand-banner,.bolt,.shock-ring,.land-burst,.lasers").forEach(e => e.remove());
@@ -6250,23 +6267,24 @@ function viewDraw(pin){
   }
   async function act(id, action, redraw){
     if (busy) return;
+    const v = ++stateVer;   /* anything fetched before this moment is out of date */
     /* Call again and Prize collected update the screen at once; the sheet is saved in the background */
     const w = S && S.winners.find(x => x.id === id);
     if (w && (action === "call" || action === "collected")){
       const before = JSON.stringify(S);
-      if (action === "call") w.calls = (w.calls || 0) + 1; else { w.status = "Collected"; quietNow(); curTrack = "bg"; }
+      if (action === "call") w.calls = (w.calls || 0) + 1; else { w.status = "Collected"; quietNow(); curTrack = "off"; }
       render();
-      syncP = call("apiWinnerAction", pin, id, action).then(r => { if (!busy){ S = r; render(); } if (dlg.open) renderSettings(); })
+      syncP = call("apiWinnerAction", pin, id, action).then(r => { if (!busy && v === stateVer){ S = r; render(); } if (dlg.open) renderSettings(); })
         .catch(e => { S = JSON.parse(before); render(); handle(e); });
       return;
     }
     if (w && action === "noshow"){
-      w.status = "No-show"; quietNow(); curTrack = "bg";
+      w.status = "No-show"; quietNow(); curTrack = "off";
       const pz = S.prizes.find(x => x.name === w.prize); if (pz) pz.remaining = Math.min(pz.qty, pz.remaining + 1);   /* the same prize is drawn again */
       if (pz) chosen = pz.name;
       S.poolCount = Math.max(0, (S.poolCount || 1) - 1); render();
       toast("Not present after 3 calls. Number removed, drawing again.");
-      syncP = call("apiWinnerAction", pin, id, "noshow").then(r => { if (!busy){ S = r; render(); } if (dlg.open) renderSettings(); })
+      syncP = call("apiWinnerAction", pin, id, "noshow").then(r => { if (!busy && v === stateVer){ S = r; render(); } if (dlg.open) renderSettings(); })
         .catch(e => { handle(e); refresh(); });
       if (redraw) setTimeout(draw, 200);
       return;
@@ -6283,13 +6301,14 @@ function viewDraw(pin){
     const cur = currentPrize(); if (!cur){ toast("All prizes have been drawn."); return; }
     if (!S.poolCount){ toast("No numbers left in the draw."); return; }
     const tr = tierOf(cur.name);
-    curTrack = "none"; clearTimeout(walkTimer); MUSIC.stop(0); ambientOff();
+    stateVer++;
+    curTrack = "none"; clearTimeout(walkTimer); MUSIC.stop(0); ambientOff();   /* the waiting song stops at once; the spin song starts below */
     busy = true; chosen = cur.name; Sound.mode("draw", tr); render();
     pphoto.hidden = true;
     line.textContent = (tr >= 3 ? "🏆 Drawing the GRAND PRIZE…" : "Drawing for " + cur.name + "…"); btns.innerHTML = ""; num.className = "ld-num spinning" + (tr >= 2 ? " hot" : ""); pname.textContent = ""; pmeta.textContent = ""; panel.classList.remove("has-winner", "grand");
     const src = S.poolSample.length ? S.poolSample : [0];
     const secs = reduce ? 1 : (S.settings.duration || 8), D = secs * 1000, start = performance.now();
-    let spinMp3 = false;
+    let spinMp3 = false, fading = false;
     const spinStart = f => { if (f && busy){ spinMp3 = true; MUSIC.play(f, "Spin", 90, true); } };
     if (autoMusic.spin === null) mp3Default("spin.mp3").then(spinStart); else spinStart(autoMusic.spin);   /* the spin song starts on the click itself */
     const rank = rankOf(cur.name);
@@ -6298,15 +6317,16 @@ function viewDraw(pin){
     let res = null, err = null; syncP.catch(() => {}).then(() => call("apiDraw", pin, cur.name)).then(r => res = r, e => err = e);
     /* the reel: every digit rolls, fast at first and easing off gently towards the end (it never crawls);
        the width stays fixed (as many digits as the biggest number in the pool) so the number never jumps about */
-    const L = Math.max.apply(null, src.map(n => String(n).length).concat([2]));
+    const L = Math.max.apply(null, src.map(n => String(n).length).concat([String((S.settings && S.settings.to) || 0).length, 2]));   /* 1000 in the range = four reels */
     const reel = () => { let s = ""; for (let k = 0; k < L; k++) s += Math.floor(Math.random() * 10); return s; };
     (function step(){
       const t = (performance.now() - start) / D;
+      if (!fading && t >= .8){ fading = true; try{ MUSIC.stop(D * .2 + 1600); }catch(e){} }   /* the spin song fades out gently as the number is about to land */
       if (t >= 1 && (res || err)){
         if (err){ stopSpin(); busy = false; Sound.stop(); handle(err); refresh(); return; }
         const wonW = res.state.winners.find(w => w.status === "Called") || {}, won = wonW.luckyNo;
         winnerPhoto(wonW.staffId);   /* fetched while the digits lock in */
-        lockDigits(String(won), tr, () => { stopSpin(); try{ MUSIC.stop(250); }catch(e){} busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
+        lockDigits(String(won).padStart(L, "0"), tr, () => {   /* all reels lock left to right; the real number shows as it lands */ stopSpin(); try{ MUSIC.stop(250); }catch(e){} busy = false; S = res.state; revealedJustNow = true; render(); num.className = "ld-num" + (tr >= 3 ? " grandnum" : ""); Sound.win(tr); landFx(tr); revealFx(tr); rankLand(rank);
           playApplause(tr);   /* tepukan gemuruh the moment the winning number lands; the winner music joins in a moment later */
           /* let everyone see the number explode first, then the CONGRATULATIONS screen */
           setTimeout(() => celebrate(pending(), tr), rank >= 4 ? 1300 : 900); });
@@ -6336,6 +6356,8 @@ function viewDraw(pin){
   }
   sel.addEventListener("change", () => { chosen = sel.value; render(); });
   document.addEventListener("pointerdown", () => Sound.unlock(), {once:true});
+  const bgAgain = () => { if (bgRetry && curTrack === "bg"){ bgRetry = false; curTrack = null; render(); } };
+  document.addEventListener("pointerdown", bgAgain); document.addEventListener("keydown", bgAgain);
   document.addEventListener("keydown", e => {
     const tag = (e.target.tagName || "").toLowerCase(); if (["input","textarea"].includes(tag) || dlg.open || startOn) return;
     if (tag === "select" || tag === "button"){ if (!/^[5321gGfFsSlL ]$/.test(e.key)) return; e.target.blur(); }

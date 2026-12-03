@@ -2558,7 +2558,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "126";
+const APP_BUILD = "127";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3292,14 +3292,14 @@ function viewDashboard(){
   const ansOf = v => { const t = String(v || "").trim().toLowerCase(); if (!t) return "yes";
     if (/^(n|no|tidak|tak|not|decline|unable|cannot|can't|maaf)/.test(t) || /not attend|tidak hadir|unable/.test(t)) return "no"; return "yes"; };
   let rsvpTab = "all", jfAuto = null;
-  /* one person per row: staff who sent the RSVP form twice are merged (same staff ID, else same email, else same name);
-     the latest answer counts, and the copies are listed under "Double RSVP" */
+  /* one person per row: staff who sent the RSVP form twice are merged by NAME only (the secretariat's choice: a shared
+     email address is not a double RSVP); the latest answer counts, and the copies are listed under "Double RSVP" */
   function rsvpPeople(){
     const m = rsvp.map, byKey = {}, people = [];
     rsvp.rows.forEach((x, i) => {
       const p = {name: m.name >= 0 ? x[m.name] : "", sid: m.sid >= 0 ? x[m.sid] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : "", ans: m.ans >= 0 ? ansOf(x[m.ans]) : "yes", row:i + 1, times:1, copies:[]};
       if (!p.name && !p.sid && !p.email) return;
-      const keys = [normId(p.sid) && "s:" + normId(p.sid), normEmail(p.email) && "e:" + normEmail(p.email), normName(p.name) && "n:" + normName(p.name)].filter(Boolean);
+      const keys = normName(p.name) ? ["n:" + normName(p.name)] : [];
       const prev = keys.map(k => byKey[k]).find(Boolean);
       if (prev){   /* later submission wins; the earlier copies stay in the table (marked, not counted) */
         p.times = prev.times + 1; p.rows = (prev.rows || [prev.row]).concat([p.row]); p.first = prev.first || prev.ans;
@@ -3385,7 +3385,7 @@ function viewDashboard(){
         const map = same && JSON.stringify(rsvp.head) === JSON.stringify(head) ? rsvp.map : guessMap(head);   /* keep the column choices on a refresh */
         rsvp = {file:"Jotform · " + (f ? f.title : jf.formId), at:new Date().toLocaleString(), head, rows:out, map, jf:jf.formId};
         try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){ toast("The list is too big to keep on this laptop; it will be checked until you close the page."); }
-        if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Check the columns, then press Lock."));
+        if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Press “Lock to RSVP list” when ready."));
         else if (out.length !== before) toast("Jotform: " + out.length + " RSVP responses now (" + (out.length - before > 0 ? "+" : "") + (out.length - before) + ").");
         paintRsvp(); return true;
       }catch(e){ if (!silent) toast(errText(e)); return false; }
@@ -3405,11 +3405,9 @@ function viewDashboard(){
       el("div", {class:"row"}, jfForm, jfImport));
     rsvpBody.append(lockBar());
     if (!rsvp){ rsvpBody.append(el("div", {class:"row"}, upBtn, pick), jfBox); return; }
-    /* column choices (guessed from the headings, can be changed) */
-    const colSel = (key, label) => { const s2 = el("select", {"aria-label":label}, el("option", {value:"-1", text:"— none —"}), rsvp.head.map((h, i) => el("option", {value:String(i), text:h || ("Column " + (i + 1))})));
-      s2.value = String(rsvp.map[key]); s2.addEventListener("change", () => { rsvp.map[key] = parseInt(s2.value, 10); try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){} paintRsvp(); });
-      return el("label", {class:"rs-col"}, el("small", {text:label}), s2); };
+    /* columns are recognised from the headings (Name, Email, Staff ID, Department, the Yes/No question); only a missing Name column is worth a note */
     const R = rsvpCompare();
+    const colNote = rsvp.map.name < 0 ? el("p", {class:"msg", text:"No “Name” column was found in this list, so names cannot be matched. Headings seen: " + rsvp.head.join(", ")}) : null;
     const tile = (k, icon, n, t, tone) => el("button", {type:"button", class:"rs-tile t-" + tone + (rsvpTab === k ? " on" : ""), onclick:() => { rsvpTab = k; paintRsvp(); }},
       el("span", {class:"rs-n", text:String(n)}), el("span", {class:"rs-t", text:icon + " " + t}));
     /* one table for every view: a row per person, with the earlier copies of a double RSVP kept right under it (marked, not counted) */
@@ -3424,7 +3422,7 @@ function viewDashboard(){
       missing: {title:"RSVP yes but not registered yet", items:R.yesMissing.map(personRow)},
       walkin: {title:"Registered without RSVP", items:R.walkIn.map(walkRow)},
       noreg: {title:"Said no to RSVP but registered", items:R.noReg.map(personRow)},
-      dups: {title:"Double RSVP (counted once, latest answer kept)", items:R.dups.map(personRow)}
+      dups: {title:"Double RSVP (same name sent more than once · counted once, latest answer kept)", items:R.dups.map(personRow)}
     };
     const byRowName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, {sensitivity:"base"}) || a.row - b.row;
     Object.keys(lists).forEach(k => lists[k].items.sort(byRowName));
@@ -3460,7 +3458,7 @@ function viewDashboard(){
     const clr = el("button", {class:"btn mini", type:"button", text:"Clear RSVP list", onclick:() => { if (!confirm("Remove the RSVP list from this laptop?")) return; rsvp = null; try{ localStorage.removeItem(RSVP_KEY); }catch(e){} paintRsvp(); }});
     rsvpBody.append(
       el("p", {class:"muted small", text:"📄 " + rsvp.file + " · " + rsvp.rows.length + " responses · " + R.people + " staff" + (R.dups.length ? " (" + R.dups.length + " sent it more than once, counted once)" : "") + " · loaded " + rsvp.at + " · registrations update live" + (rsvp.jf ? " · Jotform refreshes every 5 min while this card is open" : "")}),
-      el("div", {class:"rs-cols"}, colSel("sid", "Staff ID column"), colSel("email", "Email column"), colSel("name", "Name column"), colSel("dept", "Department column"), colSel("ans", "RSVP answer column (Yes / No)")),
+      colNote,
       el("div", {class:"rs-tiles"},
         tile("all", "📋", R.people, "All RSVP (" + R.yesTotal + " yes · " + (R.people - R.yesTotal) + " no)", "gold"),
         tile("ok", "✅", R.yesReg.length, "RSVP & registered", "teal"),

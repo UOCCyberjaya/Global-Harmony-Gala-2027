@@ -2574,7 +2574,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "133";
+const APP_BUILD = "134";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -3953,7 +3953,7 @@ function viewDashboard(){
   const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, " + ID_LABEL.toLowerCase() + ", department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
   const sBody = el("tbody"), sInfo = el("span", {class:"db-pill"});
   const staffCard = el("div", {class:"card db-staff"}, el("div", {class:"db-head"}, el("h2", {text:"Staff List"}), sInfo), sq,
-    el("div", {class:"db-tbl-wrap"}, el("table", {class:"db-tbl"}, el("thead", null, el("tr", null, ["No.", "Name", ID_LABEL, "Department", "Table", "Time"].map(t => el("th", {text:t})))), sBody)), lastAt);
+    el("div", {class:"db-tbl-wrap"}, el("table", {class:"db-tbl"}, el("thead", null, el("tr", null, ["Lucky No.", "Name", ID_LABEL, "Department", "Table", "Time"].map(t => el("th", {text:t})))), sBody)), lastAt);
   let sTimer = null; sq.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(paintStaff, 120); });
   function paintStaff(){
     const q = sq.value.trim().toLowerCase();

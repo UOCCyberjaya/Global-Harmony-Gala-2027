@@ -1593,8 +1593,13 @@ html body .awn .awn-card:nth-child(3) .awn-name{animation-delay:1s!important}
 .rs-tile.t-teal .rs-n{color:#5EF0D8}.rs-tile.t-orange .rs-n{color:#FFB15E}.rs-tile.t-violet .rs-n{color:#C9A6FF}.rs-tile.t-magenta .rs-n{color:#FF7AC6}.rs-tile.t-gold .rs-n{color:#FFE08A}
 .rs-t{font-size:.85rem;font-weight:700}
 .rs-att{margin:.8rem 0 0;font-weight:800;color:#FFE08A}
-.rs-list{max-height:46vh;overflow:auto;margin:.6rem 0;padding-left:1.6rem;line-height:1.6}
+.rs-list{max-height:46vh;overflow:auto;margin:.6rem 0;padding-left:3rem;line-height:1.7}
+.rs-list li{padding-left:.2rem}
+.rs-list li::marker{color:#FFE08A;font-family:var(--display);font-weight:800;font-size:1.05em}
 .rs-list small{color:var(--muted)}
+.rs-list .rs-more{list-style:none;margin-left:-2.4rem;color:#FFB15E;font-weight:700}
+.rs-h3{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.rs-h3 .rs-cnt{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:.15rem .7rem;border-radius:999px;background:rgba(242,207,115,.16);color:#FFE08A;border:1px solid rgba(242,207,115,.45)}
 /* ===== King & Queen: QR page = "Voting is OPEN now" | QR | "Scan to Vote" ===== */
 .awq-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw;width:min(96vw,1500px);margin-top:1.4vh}
 .awq-side{font-family:var(--display);font-weight:800;text-transform:none;line-height:1.05;font-size:clamp(1.6rem,5vh,3.6rem);letter-spacing:.04em}
@@ -2548,7 +2553,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "124";
+const APP_BUILD = "125";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3398,10 +3403,13 @@ function viewDashboard(){
     Object.keys(lists).forEach(k => lists[k].items.sort(byNameSort));
     const q = el("input", {type:"text", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
     const ul = el("ol", {class:"rs-list"});
+    const cnt = el("span", {class:"rs-cnt"});
     const paintList = () => { const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); ul.innerHTML = "";
       const items = L.items.filter(it => !t || it.join(" ").toLowerCase().indexOf(t) >= 0);
-      if (!items.length) ul.append(el("li", {class:"muted", text: L.items.length ? "No match." : "Nobody in this list."}));
-      items.slice(0, 400).forEach(it => ul.append(el("li", null, el("b", {text:it[0] || "(no name)"}), el("small", {text:" " + it.slice(1).filter(Boolean).join(" · ")})))); };
+      cnt.textContent = t ? items.length + " of " + L.items.length : "Total " + L.items.length;
+      if (!items.length) ul.append(el("li", {class:"muted rs-more", text: L.items.length ? "No match." : "Nobody in this list."}));
+      items.slice(0, 400).forEach(it => ul.append(el("li", null, el("b", {text:it[0] || "(no name)"}), el("small", {text:" " + it.slice(1).filter(Boolean).join(" · ")}))));
+      if (items.length > 400) ul.append(el("li", {class:"rs-more", text:"… and " + (items.length - 400) + " more. Use the search box to find a name, or Download RSVP check for the full list."})); };
     q.addEventListener("input", paintList);
     const dl = el("button", {class:"btn", type:"button", text:"⬇ Download RSVP check", onclick:() => {
       const t = [["RSVP CHECK · " + rsvp.file], ["Checked", new Date().toLocaleString()], [],
@@ -3420,7 +3428,7 @@ function viewDashboard(){
         tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta"),
         tile("dups", "🔁", R.dups.length, "Double RSVP", "gold")),
       el("p", {class:"rs-att", text:"Attendance: " + R.yesReg.length + " of " + R.yesTotal + " RSVP’d staff have registered" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
-      el("h3", {text:lists[rsvpTab].title}), q, ul,
+      el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), q, ul,
       el("div", {class:"row"}, upBtn, pick, dl, clr), jfBox);
     paintList();
   }

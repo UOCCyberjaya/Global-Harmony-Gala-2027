@@ -1590,7 +1590,7 @@ html body .awn .awn-card:nth-child(3) .awn-name{animation-delay:1s!important}
 .rs-tile:hover{transform:translateY(-2px)}
 .rs-tile.on{border-color:#F2CF73;background:rgba(242,207,115,.12)}
 .rs-n{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1;color:#FFE08A}
-.rs-tile.t-teal .rs-n{color:#5EF0D8}.rs-tile.t-orange .rs-n{color:#FFB15E}.rs-tile.t-violet .rs-n{color:#C9A6FF}.rs-tile.t-magenta .rs-n{color:#FF7AC6}
+.rs-tile.t-teal .rs-n{color:#5EF0D8}.rs-tile.t-orange .rs-n{color:#FFB15E}.rs-tile.t-violet .rs-n{color:#C9A6FF}.rs-tile.t-magenta .rs-n{color:#FF7AC6}.rs-tile.t-gold .rs-n{color:#FFE08A}
 .rs-t{font-size:.85rem;font-weight:700}
 .rs-att{margin:.8rem 0 0;font-weight:800;color:#FFE08A}
 .rs-list{max-height:46vh;overflow:auto;margin:.6rem 0;padding-left:1.6rem;line-height:1.6}
@@ -2548,7 +2548,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "123";
+const APP_BUILD = "124";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3282,20 +3282,40 @@ function viewDashboard(){
   const ansOf = v => { const t = String(v || "").trim().toLowerCase(); if (!t) return "yes";
     if (/^(n|no|tidak|tak|not|decline|unable|cannot|can't|maaf)/.test(t) || /not attend|tidak hadir|unable/.test(t)) return "no"; return "yes"; };
   let rsvpTab = "missing";
-  function rsvpCompare(){
-    const m = rsvp.map, bySid = {}, byEmail = {}, byName = {};
-    rows.forEach(r => { if (normId(r.staffId)) bySid[normId(r.staffId)] = r; if (normEmail(r.email)) byEmail[normEmail(r.email)] = r; if (normName(r.name)) byName[normName(r.name)] = r; });
-    const used = new Set(), yesReg = [], yesMissing = [], noReg = [], noRest = [];
-    rsvp.rows.forEach(x => {
-      const p = {name: m.name >= 0 ? x[m.name] : "", sid: m.sid >= 0 ? x[m.sid] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : "", ans: m.ans >= 0 ? ansOf(x[m.ans]) : "yes"};
+  /* one person per row: staff who sent the RSVP form twice are merged (same staff ID, else same email, else same name);
+     the latest answer counts, and the copies are listed under "Double RSVP" */
+  function rsvpPeople(){
+    const m = rsvp.map, byKey = {}, people = [];
+    rsvp.rows.forEach((x, i) => {
+      const p = {name: m.name >= 0 ? x[m.name] : "", sid: m.sid >= 0 ? x[m.sid] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : "", ans: m.ans >= 0 ? ansOf(x[m.ans]) : "yes", row:i + 1, times:1};
       if (!p.name && !p.sid && !p.email) return;
+      const keys = [normId(p.sid) && "s:" + normId(p.sid), normEmail(p.email) && "e:" + normEmail(p.email), normName(p.name) && "n:" + normName(p.name)].filter(Boolean);
+      const prev = keys.map(k => byKey[k]).find(Boolean);
+      if (prev){   /* later submission wins; keep anything the earlier one had and this one left blank */
+        p.times = prev.times + 1; p.rows = (prev.rows || [prev.row]).concat([p.row]); p.first = prev.first || prev.ans;
+        ["name", "sid", "email", "dept"].forEach(k => { if (!p[k]) p[k] = prev[k]; });
+        people[people.indexOf(prev)] = p;
+        (prev.keys || []).forEach(k => { byKey[k] = p; });
+      } else people.push(p);
+      p.keys = keys.concat(prev ? prev.keys || [] : []); p.keys.forEach(k => { byKey[k] = p; });
+    });
+    return people;
+  }
+  const byNameSort = (a, b) => String(a[0] || "").localeCompare(String(b[0] || ""), undefined, {sensitivity:"base"});
+  function rsvpCompare(){
+    const bySid = {}, byEmail = {}, byName = {};
+    rows.forEach(r => { if (normId(r.staffId)) bySid[normId(r.staffId)] = r; if (normEmail(r.email)) byEmail[normEmail(r.email)] = r; if (normName(r.name)) byName[normName(r.name)] = r; });
+    const used = new Set(), yesReg = [], yesMissing = [], noReg = [], noRest = [], dups = [];
+    const people = rsvpPeople();
+    people.forEach(p => {
       const r = (p.sid && bySid[normId(p.sid)]) || (p.email && byEmail[normEmail(p.email)]) || (p.name && byName[normName(p.name)]) || null;
       if (r) used.add(r);
       const item = {p, r};
+      if (p.times > 1) dups.push(item);
       if (p.ans === "yes") (r ? yesReg : yesMissing).push(item); else (r ? noReg : noRest).push(item);
     });
     const walkIn = rows.filter(r => !used.has(r));
-    return {yesReg, yesMissing, noReg, noRest, walkIn, yesTotal: yesReg.length + yesMissing.length};
+    return {yesReg, yesMissing, noReg, noRest, walkIn, dups, people: people.length, yesTotal: yesReg.length + yesMissing.length};
   }
   function paintRsvp(){
     if (!rsvpCard.open) return;
@@ -3334,7 +3354,8 @@ function viewDashboard(){
       jfImport.disabled = true; jfImport.textContent = "Importing…";
       try{
         const qs = await jfGet("/form/" + jf.formId + "/questions");
-        const cols = Object.values(qs || {}).filter(q => q && q.type && !/control_(head|text|button|pagebreak|divider|image|collapse|captcha|widget)/.test(q.type))
+        /* skip layout-only questions; "control_text" is a static paragraph, but control_textbox / control_textarea are real answers */
+        const cols = Object.values(qs || {}).filter(q => q && q.type && !/^control_(head|text|button|pagebreak|divider|image|collapse|captcha|widget)$/.test(q.type))
           .sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map(q => ({qid:String(q.qid), text:String(q.text || q.name || "").replace(/<[^>]+>/g, "").trim()}));
         const head = cols.map(c => c.text).concat(["Submitted at"]);
         /* answers come as text, a list (checkboxes) or an object (full name, address): make each a plain string */
@@ -3371,8 +3392,10 @@ function viewDashboard(){
       ok: {title:"RSVP yes and registered", items:R.yesReg.map(x => [x.r.name, x.r.staffId || "", x.r.dept || "", "No. " + x.r.luckyNo + (x.r.table ? " · Table " + x.r.table : "")])},
       missing: {title:"RSVP yes but not registered yet", items:R.yesMissing.map(x => [x.p.name, x.p.sid, x.p.dept, x.p.email])},
       walkin: {title:"Registered without RSVP", items:R.walkIn.map(r => [r.name, r.staffId || "", r.dept || "", "No. " + r.luckyNo])},
-      noreg: {title:"Said no to RSVP but registered", items:R.noReg.map(x => [x.r.name, x.r.staffId || "", x.r.dept || "", "No. " + x.r.luckyNo])}
+      noreg: {title:"Said no to RSVP but registered", items:R.noReg.map(x => [x.r.name, x.r.staffId || "", x.r.dept || "", "No. " + x.r.luckyNo])},
+      dups: {title:"Double RSVP (counted once, latest answer kept)", items:R.dups.map(x => [x.p.name, x.p.sid, x.p.dept, "sent " + x.p.times + "× (rows " + x.p.rows.join(", ") + ") · latest: " + (x.p.ans === "yes" ? "Yes" : "No") + (x.p.first && x.p.first !== x.p.ans ? " (was " + (x.p.first === "yes" ? "Yes" : "No") + ")" : "") + (x.r ? " · registered" : "")])}
     };
+    Object.keys(lists).forEach(k => lists[k].items.sort(byNameSort));
     const q = el("input", {type:"text", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
     const ul = el("ol", {class:"rs-list"});
     const paintList = () => { const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); ul.innerHTML = "";
@@ -3382,18 +3405,20 @@ function viewDashboard(){
     q.addEventListener("input", paintList);
     const dl = el("button", {class:"btn", type:"button", text:"⬇ Download RSVP check", onclick:() => {
       const t = [["RSVP CHECK · " + rsvp.file], ["Checked", new Date().toLocaleString()], [],
+        ["Rows in the list", rsvp.rows.length], ["Staff (double RSVPs merged)", R.people], ["Double RSVP", R.dups.length],
         ["RSVP yes", R.yesTotal], ["RSVP yes and registered", R.yesReg.length], ["RSVP yes but not registered", R.yesMissing.length], ["Registered without RSVP", R.walkIn.length], ["Said no but registered", R.noReg.length], []];
       Object.keys(lists).forEach(k => { t.push([lists[k].title.toUpperCase()], ["Name", "Staff ID", "Department", "Details"]); lists[k].items.forEach(it => t.push(it)); t.push([]); });
       saveCsv("Gala-RSVP-check-" + stamp() + ".csv", t); }});
     const clr = el("button", {class:"btn mini", type:"button", text:"Clear RSVP list", onclick:() => { if (!confirm("Remove the RSVP list from this laptop?")) return; rsvp = null; try{ localStorage.removeItem(RSVP_KEY); }catch(e){} paintRsvp(); }});
     rsvpBody.append(
-      el("p", {class:"muted small", text:"📄 " + rsvp.file + " · " + rsvp.rows.length + " rows · loaded " + rsvp.at + " · updates live as staff register"}),
+      el("p", {class:"muted small", text:"📄 " + rsvp.file + " · " + rsvp.rows.length + " rows · " + R.people + " staff" + (R.dups.length ? " (" + R.dups.length + " sent it more than once, counted once)" : "") + " · loaded " + rsvp.at + " · updates live as staff register"}),
       el("div", {class:"rs-cols"}, colSel("sid", "Staff ID column"), colSel("email", "Email column"), colSel("name", "Name column"), colSel("dept", "Department column"), colSel("ans", "RSVP answer column (Yes / No)")),
       el("div", {class:"rs-tiles"},
         tile("ok", "✅", R.yesReg.length, "RSVP & registered", "teal"),
         tile("missing", "⏳", R.yesMissing.length, "RSVP, not registered yet", "orange"),
         tile("walkin", "🚶", R.walkIn.length, "Registered, no RSVP", "violet"),
-        tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta")),
+        tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta"),
+        tile("dups", "🔁", R.dups.length, "Double RSVP", "gold")),
       el("p", {class:"rs-att", text:"Attendance: " + R.yesReg.length + " of " + R.yesTotal + " RSVP’d staff have registered" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
       el("h3", {text:lists[rsvpTab].title}), q, ul,
       el("div", {class:"row"}, upBtn, pick, dl, clr), jfBox);
@@ -3405,10 +3430,9 @@ function viewDashboard(){
   function lockBar(){
     if (!lockAsked){ lockAsked = true; call("apiConfig").then(c => { lockInfo = {count: c.allowList || 0}; paintRsvp(); }).catch(() => {}); }
     const locked = !!(lockInfo && lockInfo.count);
-    const yesRows = () => { if (!rsvp) return []; const m = rsvp.map;
-      return rsvp.rows.filter(x => (m.ans < 0 || ansOf(x[m.ans]) === "yes"))
-        .map(x => ({sid: m.sid >= 0 ? x[m.sid] : "", name: m.name >= 0 ? x[m.name] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : ""}))
-        .filter(x => x.sid || x.email || x.name); };
+    /* one entry per person (double RSVPs merged, latest answer), so the lock list has no repeats */
+    const yesRows = () => { if (!rsvp) return [];
+      return rsvpPeople().filter(p => p.ans === "yes").map(p => ({sid:p.sid, name:p.name, email:p.email, dept:p.dept})); };
     const btn = el("button", {class:"btn mini " + (locked ? "" : "primary"), type:"button", text: locked ? "🔓 Unlock" : "🔒 Lock to RSVP list", onclick:async () => {
       if (locked){
         if (!confirm("Unlock? Every staff member can register, with or without an RSVP.")) return;

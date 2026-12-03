@@ -825,6 +825,8 @@ body.dashmode #app>details,body.dashmode #app>.card.db-vote{content-visibility:a
 .db-staff>.db-sub{margin:.5rem 0 0;font-size:.75rem}
 .db-sec{margin:1.4rem 0 .6rem;font-family:var(--display);letter-spacing:.14em;text-transform:uppercase;font-size:1rem;color:#C9A6FF}
 .db-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+.db-tools-1{grid-template-columns:1fr!important}
+.db-tools-1 .db-tool-row{align-items:center}
 .db-tool{margin:0;display:flex;flex-direction:column;gap:.7rem}
 .db-tool h3{margin:0;font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.95rem;color:#F2CF73}
 .db-tool.danger{border-color:rgba(255,61,154,.5)}
@@ -2564,7 +2566,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "128";
+const APP_BUILD = "129";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3904,7 +3906,7 @@ function viewDashboard(){
   { const c = peek("apiAwardsState", PIN.get()); if (c) paintVote(c.open); }
   /* ===== layout: tiles · staff list + totals · Best Dressed results · staff tools ===== */
   const tile = (icon, numEl, label, extra, tone) => el("div", {class:"db-tile t-" + tone}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:icon}), el("div", {class:"db-tile-t"}, numEl, el("p", {class:"db-tile-l", text:label}), extra || null));
-  const drawNum = el("span", {class:"db-tile-n", text:"–"});
+  const drawNum = el("span", {class:"db-tile-n", text:"–"}), drawInfo = el("p", {class:"rs-tile-sub"});   /* "N lucky numbers still in the draw · N prizes collected" */
   totalNum.classList.add("db-tile-n"); voteNum.className = "db-tile-n";
   /* RSVP tile: registered / RSVP'd at a glance, ↻ pulls the latest Jotform responses and rechecks; the tile itself opens RSVP Check */
   const rsNum = el("span", {class:"db-tile-n", text:"–"}), rsSub = el("p", {class:"db-tile-l", text:"RSVP Check"}), rsMore = el("p", {class:"rs-tile-sub"});
@@ -3927,7 +3929,7 @@ function viewDashboard(){
   paintRsvpTile();
   const tiles = el("section", {class:"db-tiles"},
     tile("👥", totalNum, "Staff registered", el("div", {class:"db-live-row"}, live, regSw), "teal"),
-    tile("🎁", drawNum, "Prizes drawn", null, "gold"),
+    tile("🎁", drawNum, "Prizes drawn", drawInfo, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
     el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)),
     rsvpTile);
@@ -3950,7 +3952,6 @@ function viewDashboard(){
   }
   /* staff tools */
   const toolBtn = (text, fn, cls) => el("button", {type:"button", class:"btn " + (cls || ""), onclick:fn, text:text});
-  const drawInfo = el("p", {class:"muted small db-tool-note"});
   function openStage(n){
     try{ localStorage.setItem("ghg-stage-mode", JSON.stringify({top:n, at:Date.now()})); }catch(e){}
     const a = el("a", {href:pageUrl("bestdress&slide=" + (n ? 2 : 7)), target:"_blank", rel:"noopener"}); document.body.append(a); a.click(); a.remove();
@@ -3964,11 +3965,9 @@ function viewDashboard(){
       toast("✓ Done: " + what.replace(/ \(.*\)/, "") + " removed."); lastSig = ""; load(); loadDraw(); }
     catch(e){ toast(/Unknown|apiClearData/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); }
   }
-  const tools = el("section", {class:"db-tools"},
-    el("div", {class:"card db-tool"}, el("h3", {text:"🎰 Lucky Draw & Voting"}),
-      toolBtn("⚙ Prizes & draw settings", () => openSet("prizes"), "primary db-wide"),
-      el("div", {class:"db-tool-row"}, toolBtn("🗳 Voting settings", () => openSet("vote")), toolBtn("🎤 Top 3 on stage", () => openStage(3)), toolBtn("👑 Reveal winners", () => openStage(0))),
-      drawInfo),
+  /* the "Lucky Draw & Voting" shortcut card is gone (the settings card below and the side menu already have those);
+     its draw summary line now sits in the Prizes drawn tile */
+  const tools = el("section", {class:"db-tools db-tools-1"},
     el("div", {class:"card db-tool"}, el("h3", {text:"🖨 Print & Export"}),
       el("div", {class:"db-tool-row"}, toolBtn("⬇ Staff QR A4", () => qrPoster("reg", "A4")), toolBtn("⬇ Staff QR A3", () => qrPoster("reg", "A3")), toolBtn("⬇ Voting QR A4", () => qrPoster("vote", "A4")), toolBtn("⬇ Export CSV", dlRegistrations)),
       el("p", {class:"muted small db-tool-note", text:"QR posters download as PNG pictures, ready to print. The CSV has the full staff list with lucky numbers and tables."})),

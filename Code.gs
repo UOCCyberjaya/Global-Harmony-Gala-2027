@@ -1,0 +1,1430 @@
+/**
+ * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
+ * University of Cyberjaya Annual Dinner
+ *
+ * Event: Friday, 29 January 2027, Mövenpick Hotel & Convention Centre KLIA.
+ * Guests scan the poster QR code, enter name, staff ID, phone number, organisation and department,
+ * and get a random lucky draw number. No guest list, no sign-in.
+ *
+ * ONE REGISTRATION PER PERSON
+ *  - A staff ID can be registered only once.
+ *  - A name can be registered only once (capital letters, spaces and punctuation are ignored).
+ *  - A phone number can be registered only once (012-345 6789 and +60123456789 count as the same).
+ *  - Each phone can register only one person. Only the registration desk (?page=kiosk,
+ *    protected by the staff PIN) can register several people on one device.
+ *
+ * WEBSITE VERSION: the file index.html (hosted on the UoC website or GitHub Pages) uses this
+ * script through doPost below. Keep this script deployed as a web app with access "Anyone".
+ *
+ * TO UPDATE AN EXISTING DEPLOYMENT (keeps the same link and QR code):
+ *  1. In the Apps Script editor, select everything (Ctrl+A), paste this whole file, Save (Ctrl+S).
+ *  2. Refresh the page, choose the function "setup" and click Run.
+ *  3. Deploy > Manage deployments > pencil (Edit) > Version: New version > Deploy.
+ *     Do NOT use "New deployment", which creates a different link.
+ *
+ * THIS COPY (2026-12-03, from the GitHub repo Global-Harmony-Gala-2027/Code.gs) includes the WORK-EMAIL patch:
+ *  with the Settings row "Staff ID required" = NO, staff register with their work email instead of a Staff ID
+ *  (see PATCH-work-email-Code.gs.md). The speed patch and the HD-photo patch (SPEED-PATCH-Code.gs.md,
+ *  PATCH-hd-photo-Code.gs.md) are NOT included here.
+ *
+ * LUCKY DRAW (same system, no copy-paste needed)
+ *  - <link>?page=draw (staff PIN) draws only from registered numbers.
+ *  - Drawn numbers are removed automatically and can never be drawn again.
+ *  - A winner is called up to 3 times. After the 3rd call with no one collecting,
+ *    "No-show" removes the number and draws again for the same prize.
+ *  - Prizes and quantities: the "Prizes" tab. Results: the "Lucky Draw" tab.
+ *
+ * PAGES
+ *   <link>                  registration form (what the poster QR opens)
+ *   <link>?page=kiosk       registration desk (staff PIN); registers several people on one device
+ *   <link>?page=dashboard   live count by department (staff PIN, default 2468)
+ *   <link>?page=draw        lucky draw for the big screen (staff PIN)
+ *   <link>?page=poster      printable poster
+ *
+ * SETTINGS live in the "Settings" tab of the Google Sheet:
+ *   Registration open (YES/NO), Staff PIN, Departments (optional drop-down list),
+ *   Staff ID required (YES/NO).
+ * After a rehearsal, run the function "clearAllRegistrations" from this editor.
+ */
+
+const SHEET = 'Registrations';
+const SETTINGS = 'Settings';
+const HEADERS = ['Lucky No', 'Name', 'Staff ID', 'Department', 'Registered At', 'Device', 'Phone', 'Organisation', 'Email', 'Table', 'Gender'];
+const C = { NO: 0, NAME: 1, SID: 2, DEPT: 3, AT: 4, DEV: 5, PHONE: 6, ORG: 7, EMAIL: 8, TABLE: 9, GENDER: 10 };
+const ORGS = ['Cyberjaya Education Group', 'University of Cyberjaya', 'Cyberjaya College Central', 'SMR HR Group'];
+const DEFAULT_DEPARTMENTS = [
+  'Centre for Academic Development a.k.a. Academic Management and Development', 'Admission and Records', 'Academic Administration Department',
+  'Centre for Collaborative Partnerships', 'Centre for Foundation, Language & General Studies', 'Centre for Graduate Studies', 'Centre of Postgraduate Studies',
+  'Centre of Quality Assurance', 'Centre of Research and Development', 'Centre for Learning & Teaching', 'Chancellery', 'Continuing Education and Training',
+  'Cyberjaya College Central', 'Examinations', 'Facilities and Logistics Management', 'Faculty of Business & Technology', 'Faculty of Creative Arts and Design',
+  'Faculty of Medicine', 'Faculty of Pharmacy', 'Faculty of Psychology and Social Sciences', 'Faculty of Safety & Health', 'Faculty of Health',
+  'Group Corporate and Marketing Communications', 'Group Directorate', 'Group Finance', 'Group Governance', 'Group Human Resources',
+  'Group Information Technology', 'Group Procurement', 'Group Property Development Department', 'Group Regional Recruitment',
+  'Industry Engagement & Graduate Employability Department (pka GED, IIED)', 'Internal Audit and Risk Management',
+  'International Student Recruitment Department', 'International Student Visa Department', 'Laboratory', 'Library and Knowledge Management',
+  'Malaysian Student Recruitment Department', 'Oxbridge Language Centre', 'Quality Management and Enhancement Centre (QUAMEC)', 'Registry',
+  'Regulatory and Governance Department', 'Research Management Department', 'School of Biomedical Engineering',
+  'Student Experience and Support Department (pka STAD)', 'Tabung Amanah Zakat UOC'
+];
+const PRIZES = 'Prizes';
+const WINNERS = 'Lucky Draw';
+const NOMINEES = 'Nominees';
+const VOTES = 'Votes';
+const STAFFLIST = 'Staff List';
+const VIPS = 'VIP Guests';
+const PHOTOS = 'Award Photos';
+const LSA = 'Long Service';
+const STAFF_PH = 'Staff Photos';
+const SP_HEAD = ['Staff ID', 'Name', 'Photo', 'Thumb', 'Updated At'];
+const LSA_HEAD = ['Order', 'Staff ID', 'Name', 'Department', 'Organisation', 'Years', 'Note', 'Photo', 'Updated At', 'Music'];
+const PH_HEAD = ['Nominee ID', 'Name', 'Photo', 'Updated At', 'Thumb'];
+const VIP_HEAD = ['Name', 'Title / Organisation', 'Table', 'Notes', 'Added At'];
+const SL_HEAD = ['Staff ID', 'Name', 'Organisation', 'Department', 'Phone', 'Email'];
+const N_HEAD = ['ID', 'Category', 'Name', 'Staff ID', 'Department', 'Organisation'];
+const V_HEAD = ['Voted At', 'Voter Staff ID', 'Voter Name', 'Category', 'Nominee ID', 'Nominee Name', 'Device'];
+const CATS = ['QUEEN', 'KING'];
+const W_HEAD = ['ID', 'Drawn At', 'Prize', 'Lucky No', 'Name', 'Staff ID', 'Department', 'Calls', 'Status', 'Phone', 'Organisation'];
+const W = { ID: 0, AT: 1, PRIZE: 2, NO: 3, NAME: 4, SID: 5, DEPT: 6, CALLS: 7, STATUS: 8, PHONE: 9, ORG: 10 };
+const PRIZE_DEFAULTS = [['Prize', 'Quantity', 'Level'], ['Consolation prize', 5, ''], ['Third prize', 3, ''], ['Second prize', 2, ''], ['First prize', 1, ''], ['Grand prize', 1, '']];
+/** Level decides how big the draw music and effects are: NORMAL, BIG or GRAND. Empty = automatic (last prize GRAND, the two before it BIG). */
+function level_(v) { const t = String(v || '').trim().toUpperCase(); return ['NORMAL', 'BIG', 'GRAND'].indexOf(t) >= 0 ? t : ''; }
+const DEFAULTS = [
+  ['Setting', 'Value', 'Notes'],
+  ['Registration open', 'YES', 'Set to NO to close registration.'],
+  ['Staff PIN', '2468', 'PIN for the dashboard and registration desk pages. Change this.'],
+  ['Departments', '', 'Optional. Leave empty to use the built-in UoC department list. To use your own list, put one department per line (Alt+Enter) or separate them with ;'],
+  ['Staff ID required', 'YES', 'YES makes Staff ID compulsory. NO lets guests without a staff ID register.'],
+  ['Phone number required', 'YES', 'YES makes the phone number compulsory. NO makes it optional.'],
+  ['Lucky number from', '1', 'Lowest lucky number. Can also be changed on the lucky draw page (Settings).'],
+  ['Lucky number to', '1000', 'Highest lucky number. Can also be changed on the lucky draw page (Settings).'],
+  ['Draw duration (seconds)', '8', 'How long the numbers spin before the winner shows: 5, 8 or 10.'],
+  ['Winner music (YouTube)', '', 'Optional. MP3 file name next to index.html (sound only, e.g. winner.mp3) or a YouTube link, played while a winner walks up to collect. Empty = built-in victory music.'],
+  ['Intro music (YouTube)', '', 'Optional. MP3 file name (sound only, e.g. intro.mp3) or a YouTube link, played during the "Are you ready?" intro; it stops at the 3-2-1 countdown. Empty = built-in intro sound.'],
+  ['Staff email required', 'YES', 'YES = staff must enter their official email to register (guests do not).'],
+  ['Staff email domains', 'cyberjaya.edu.my, *.cyberjaya.edu.my, smrhrgroup.com, *.smrhrgroup.com', 'Email domains allowed for staff. *.cyberjaya.edu.my allows kk.cyberjaya.edu.my, kh.cyberjaya.edu.my and so on.'],
+  ['Blocked email domains', 'st.cyberjaya.edu.my', 'Email domains that can never register as staff (for example student emails).'],
+  ['Allowed staff ID prefixes', '', 'Optional. For example: UOC, MG, SMR (add KU, KK later if needed). Only staff IDs starting with these can register. Empty = any staff ID.'],
+  ['Voting open', 'NO', 'YES opens Best Dressed (King & Queen) voting. Can also be changed on the awards page.'],
+  ['Voter check', 'STAFF ID (SAME PHONE)', 'Who can vote: STAFF ID (SAME PHONE) (staff ID only on the phone used to register; other phones also need the last 4 phone digits), STAFF ID + PHONE (staff ID and last 4 phone digits), STAFF ID (staff ID only) or OPEN (anyone with the QR, one vote per phone).'],
+  ['Finalists on stage', 3, 'How many top nominees (by votes) are called to the stage before the winner is revealed. 0 = all nominees.'],
+  ['Queen award name', 'Queen of the Night', 'Title for the Best Dressed (female) award.'],
+  ['King award name', 'King of the Night', 'Title for the Best Dressed (male) award.'],
+  ['Finalists music', '', 'Optional. MP3 file name (e.g. runway.mp3) or YouTube link played while the top finalists walk up to the stage. Empty = built-in catwalk music.'],
+  ['Awards music', '', 'Optional. MP3 file name (e.g. awards.mp3) or YouTube link played while the King or Queen walks up.'],
+  ['Intro video', '', 'Optional. Link or file name of an MP4 to play before the lucky draw (for example intro.mp4 next to index.html). Empty = built-in animated intro.'],
+  ['Draw from', 'REGISTERED', 'REGISTERED draws only numbers people registered with. RANGE draws any number in the range.'],
+  ['Long service award title', 'Long Service Award', 'Title shown on the Long Service Award screen.'],
+  ['Long service music', '', 'Optional. MP3 file name (e.g. longservice.mp3) or YouTube link played during the Long Service Award. Empty = longservice.mp3 if it is on GitHub.'],
+  ['Third prize music', '', 'Optional. MP3 file name (e.g. third.mp3) or YouTube link played when the Third prize winner is called. Empty = third.mp3 if it is on GitHub, else Winner music.'],
+  ['Second prize music', '', 'Optional. MP3 file name (e.g. second.mp3) or YouTube link for the Second prize winner. Empty = Third prize music / second.mp3, else Winner music.'],
+  ['First prize music', '', 'Optional. MP3 file name (e.g. first.mp3) or YouTube link for the First prize winner. Empty = first.mp3 if it is on GitHub, else Winner music.'],
+  ['Grand prize music', '', 'Optional. MP3 file name (e.g. grand.mp3) or YouTube link for the Grand prize winner. Empty = grand.mp3 if it is on GitHub, else Awards music.'],
+  ['Seats per table', 10, 'How many people sit at one table. Staff of the same department are seated together.'],
+  ['Number of tables', 40, 'How many tables there are. 0 = not decided yet (tables are added as needed).'],
+  ['Department tables', '', 'Optional. Tables kept for a department, set from the dashboard (Tables tab).'],
+  ['Reserved tables', '', 'VIP tables, e.g. 1, 2, 3. Staff are not seated here; VIP guests (the "VIP Guests" tab) are.'],
+  ['Show table number', 'YES', 'YES shows the table number to staff after they register.']
+];
+
+/** Run once (and again after updating this file). Prepares the sheet. */
+function setup() {
+  const ss = ss_();
+  Logger.log('Your registration sheet: ' + ss.getUrl());
+  Logger.log('Sheet is ready. If you updated the code: Deploy > Manage deployments > Edit > New version.');
+}
+
+/**
+ * FOR A DEMO / TEST COPY ONLY: run from the editor to fill the sheet with 40 sample guests
+ * and sample prizes, and show a "DEMO" label on every page. Do not run this on the live sheet.
+ */
+function loadDemoData() {
+  const ss = ss_();
+  const r = ss.getSheetByName(SHEET);
+  if (r.getLastRow() > 1) r.getRange(2, 1, r.getLastRow() - 1, HEADERS.length).clearContent();
+  const wn = ss.getSheetByName(WINNERS);
+  if (wn.getLastRow() > 1) wn.getRange(2, 1, wn.getLastRow() - 1, W_HEAD.length).clearContent();
+  const names = ['Aisyah Rahman', 'Daniel Okafor', 'Mei Ling Tan', 'Arjun Nair', 'Sofia Martinez', 'Hafiz Iskandar', 'Chen Wei', 'Priya Raman',
+    'Omar Al-Farsi', 'Nurul Huda', 'Kenji Sato', 'Fatima Zahra', 'Lucas Silva', 'Siti Aminah', 'Ravi Kumar', 'Grace Mensah', 'Amir Hakimi',
+    'Lim Jia Hui', 'Elena Petrova', 'Muhammad Faris', 'Anjali Menon', 'Yusuf Demir', 'Hannah Schmidt', 'Wong Kar Seng', 'Zainab Bello',
+    'Farid Hassan', 'Nadia Karimova', 'Thomas Nguyen', 'Kavitha Suresh', 'Ibrahim Musa', 'Chloe Dubois', 'Aiman Zulkifli', 'Park Ji-woo',
+    'Leila Moradi', 'Rizal Hamdan', 'Ama Owusu', 'Ng Siew Lan', 'Mateo Rossi', 'Dewi Lestari', 'Sanjay Pillai'];
+  const rg = range_(settings_()), used = new Set(), now = Date.now();
+  const rows = names.map((n, i) => {
+    let k; do { k = rg.from + Math.floor(Math.random() * (rg.to - rg.from + 1)); } while (used.has(k)); used.add(k);
+    return [k, n, 'DEMO' + (1001 + i), DEFAULT_DEPARTMENTS[(i * 7) % DEFAULT_DEPARTMENTS.length], new Date(now - (names.length - i) * 4 * 60000),
+      'demo-' + i, '01' + String(20000000 + i * 1371), ORGS[i % ORGS.length], ''];
+  });
+  r.getRange(2, 1, rows.length, HEADERS.length).setNumberFormats(rows.map(() => ['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@'])).setValues(rows);
+  const pz = ss.getSheetByName(PRIZES);
+  if (pz.getLastRow() > 1) pz.getRange(2, 1, pz.getLastRow() - 1, 2).clearContent();
+  const prizes = [['Consolation prize: RM50 voucher', 10], ['Third prize: Smart watch', 3], ['Second prize: Tablet', 2], ['First prize: Smartphone', 1], ['Grand prize: Holiday package', 1]];
+  pz.getRange(2, 1, prizes.length, 2).setValues(prizes);
+  setSetting_('Demo label', 'YES');
+  SpreadsheetApp.flush();
+  Logger.log('Demo data loaded: ' + rows.length + ' sample guests and ' + prizes.length + ' prizes. Pages now show a DEMO label.');
+}
+
+/** Run from the editor after a rehearsal to remove every registration. */
+function clearAllRegistrations() {
+  const r = ss_().getSheetByName(SHEET);
+  if (r.getLastRow() > 1) r.getRange(2, 1, r.getLastRow() - 1, HEADERS.length).clearContent();
+  Logger.log('All registrations cleared.');
+}
+
+function ss_() {
+  const props = PropertiesService.getScriptProperties();
+  let ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { /* standalone script */ }
+  if (!ss) {
+    const id = props.getProperty('SHEET_ID');
+    if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { /* deleted: make a new one */ } }
+  }
+  if (!ss) ss = SpreadsheetApp.create('Global Harmony Gala Registrations');
+  let r = ss.getSheetByName(SHEET);
+  if (!r) {
+    const first = ss.getSheets()[0];
+    r = (ss.getSheets().length === 1 && first.getLastRow() === 0) ? first.setName(SHEET) : ss.insertSheet(SHEET, 0);
+    r.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    r.setFrozenRows(1);
+  } else {
+    // Upgrade from earlier versions: add Staff ID after Name, and Device at the end.
+    if (String(r.getRange(1, 3).getValue()).trim() !== 'Staff ID') {
+      r.insertColumnAfter(2);
+      r.getRange(1, 3).setValue('Staff ID').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 6).getValue()).trim() !== 'Device') {
+      r.getRange(1, 6).setValue('Device').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 7).getValue()).trim() !== 'Phone') {
+      r.getRange(1, 7).setValue('Phone').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 8).getValue()).trim() !== 'Organisation') {
+      r.getRange(1, 8).setValue('Organisation').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 9).getValue()).trim() !== 'Email') {
+      r.getRange(1, 9).setValue('Email').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 10).getValue()).trim() !== 'Table') {
+      r.getRange(1, 10).setValue('Table').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 11).getValue()).trim() !== 'Gender') {
+      r.getRange(1, 11).setValue('Gender').setFontWeight('bold');
+    }
+  }
+  if (!ss.getSheetByName(PRIZES)) {
+    const pz = ss.insertSheet(PRIZES);
+    pz.getRange(1, 1, PRIZE_DEFAULTS.length, 3).setValues(PRIZE_DEFAULTS);
+    pz.getRange('1:1').setFontWeight('bold');
+    pz.setFrozenRows(1);
+  } else {
+    const pz = ss.getSheetByName(PRIZES);
+    if (String(pz.getRange(1, 3).getValue()).trim() !== 'Level') pz.getRange(1, 3).setValue('Level').setFontWeight('bold');
+  }
+  if (!ss.getSheetByName(STAFFLIST)) {
+    const sl = ss.insertSheet(STAFFLIST);
+    sl.getRange(1, 1, 1, SL_HEAD.length).setValues([SL_HEAD]).setFontWeight('bold'); sl.setFrozenRows(1);
+    sl.getRange(1, 7, 1, 1).setValues([['Paste the staff list from HR here (at least Staff ID and Name). When this list has names: staff must register with a Staff ID on the list, and anyone on the list cannot register as a guest.']]);
+  }
+  if (!ss.getSheetByName(NOMINEES)) {
+    const ns = ss.insertSheet(NOMINEES);
+    ns.getRange(1, 1, 1, N_HEAD.length).setValues([N_HEAD]).setFontWeight('bold'); ns.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName(STAFF_PH)) {
+    const sp = ss.insertSheet(STAFF_PH);
+    sp.getRange(1, 1, 1, SP_HEAD.length).setValues([SP_HEAD]).setFontWeight('bold'); sp.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName(LSA)) {
+    const ls = ss.insertSheet(LSA);
+    ls.getRange(1, 1, 1, LSA_HEAD.length).setValues([LSA_HEAD]).setFontWeight('bold'); ls.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName(PHOTOS)) {
+    const ph = ss.insertSheet(PHOTOS);
+    ph.getRange(1, 1, 1, PH_HEAD.length).setValues([PH_HEAD]).setFontWeight('bold'); ph.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName(VIPS)) {
+    const vp = ss.insertSheet(VIPS);
+    vp.getRange(1, 1, 1, VIP_HEAD.length).setValues([VIP_HEAD]).setFontWeight('bold'); vp.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName(VOTES)) {
+    const vs = ss.insertSheet(VOTES);
+    vs.getRange(1, 1, 1, V_HEAD.length).setValues([V_HEAD]).setFontWeight('bold'); vs.setFrozenRows(1);
+  }
+  if (!ss.getSheetByName(WINNERS)) {
+    const wn = ss.insertSheet(WINNERS);
+    wn.getRange(1, 1, 1, W_HEAD.length).setValues([W_HEAD]).setFontWeight('bold');
+    wn.setFrozenRows(1);
+  } else {
+    const wn = ss.getSheetByName(WINNERS);
+    if (String(wn.getRange(1, W.PHONE + 1).getValue()).trim() !== 'Phone') wn.getRange(1, W.PHONE + 1).setValue('Phone').setFontWeight('bold');
+    if (String(wn.getRange(1, W.ORG + 1).getValue()).trim() !== 'Organisation') wn.getRange(1, W.ORG + 1).setValue('Organisation').setFontWeight('bold');
+  }
+  let s = ss.getSheetByName(SETTINGS);
+  if (!s) {
+    s = ss.insertSheet(SETTINGS);
+    s.getRange(1, 1, DEFAULTS.length, 3).setValues(DEFAULTS);
+    s.getRange('1:1').setFontWeight('bold');
+    s.setFrozenRows(1);
+    s.autoResizeColumns(1, 3);
+  } else {
+    const have = new Set(s.getDataRange().getValues().map(x => String(x[0]).trim()));
+    DEFAULTS.slice(1).forEach(x => { if (!have.has(x[0])) s.appendRow(x); });
+  }
+  if (props.getProperty('SHEET_ID') !== ss.getId()) props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+function settings_() {
+  const out = {};
+  const s = ss_().getSheetByName(SETTINGS);
+  if (s) s.getDataRange().getValues().slice(1).forEach(x => { if (x[0]) out[String(x[0]).trim()] = x[1]; });
+  return out;
+}
+function yes_(v, dflt) { const t = String(v == null || v === '' ? dflt : v).trim(); return /^(y|yes|ya|true)$/i.test(t); }
+function isOpen_(s) { return !/^(n|no|tidak|false)$/i.test(String(s['Registration open'] || 'YES').trim()); }
+function clean_(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').slice(0, 120); }
+function norm_(v) { return clean_(v).toLowerCase(); }
+/** "ALIF  SYAZWAN", "Alif Syazwan" and "alif syazwan." all count as the same name. */
+/* official staff email: domain must match an allowed pattern and not a blocked one */
+function domList_(v) { return String(v || '').toLowerCase().split(/[\s,;]+/).map(x => x.replace(/^@/, '')).filter(Boolean); }
+function domMatch_(dom, pat) { return pat.indexOf('*.') === 0 ? (dom.length > pat.length - 2 && dom.slice(-(pat.length - 1)) === pat.slice(1)) : dom === pat; }
+function blockedDom_(dom, list) { return list.some(b => dom === b || dom.slice(-(b.length + 1)) === '.' + b); }
+function emailCheck_(email, s) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return yes_(s['Staff email required'], 'YES') ? 'Please enter your staff email.' : '';
+  if (!/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)) return 'Please check your email address.';
+  const dom = e.split('@')[1], allow = domList_(s['Staff email domains']), block = domList_(s['Blocked email domains']);
+  if (blockedDom_(dom, block)) return 'This email can’t be used to register as staff. Please use your official staff email.';
+  if (allow.length && !allow.some(p => domMatch_(dom, p))) return 'Please use your official staff email (' + allow.filter(p => p.indexOf('*.') !== 0).map(p => '@' + p).join(' or ') + ').';
+  return '';
+}
+function prefixes_(s) { const v = String(s['Allowed staff ID prefixes'] || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean); return v.length ? v : ['UOC', 'MG', 'SMR']; }
+/** Organisation from the staff ID: UOC = University of Cyberjaya, MG = Cyberjaya Education Group, SMR = SMR HR Group. */
+function orgFromSid_(sid, want) { const t = String(sid || '').toUpperCase(); return /^UOC/.test(t) ? (want === 'Cyberjaya College Central' ? 'Cyberjaya College Central' : 'University of Cyberjaya') : /^MG/.test(t) ? 'Cyberjaya Education Group' : /^SMR/.test(t) ? 'SMR HR Group' : /^CCC/.test(t) ? 'Cyberjaya College Central' : ''; }
+/** The staff list from HR (optional). Empty list = no checks. */
+function staffList_() {
+  const sh = ss_().getSheetByName(STAFFLIST);
+  const out = { ids: new Set(), names: new Set(), phones: new Set(), emails: new Set(), nameList: [], size: 0 };
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, SL_HEAD.length).getValues().forEach(r => {
+    const id = idKey_(r[0]), nm = nameKey_(r[1]), ph = phoneKey_(r[4]), em = String(r[5] || '').trim().toLowerCase();
+    if (!id && !nm && !em) return;
+    out.size++; if (id) out.ids.add(id); if (nm){ out.names.add(nm); out.nameList.push(nm); } if (ph) out.phones.add(ph); if (em) out.emails.add(em);
+  });
+  return out;
+}
+function nameKey_(v) { return norm_(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+/** "uoc 1234" and "UOC-1234" count as the same staff ID. */
+function idKey_(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+/** "012-345 6789", "+6012 345 6789" and "60123456789" all become "0123456789". */
+function phoneKey_(v) {
+  let d = String(v == null ? '' : v).replace(/\D/g, '');
+  if (d.indexOf('60') === 0 && d.length >= 11) d = '0' + d.slice(2);
+  return d;
+}
+function rows_(r) { return r.getLastRow() > 1 ? r.getRange(2, 1, r.getLastRow() - 1, HEADERS.length).getValues() : []; }
+function staffPin_(s) { return String(s['Staff PIN'] || '').trim(); }
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  /* Health check for the website version: open <link>?api=ping — it should show {"ok":true,...} */
+  if (String(p.api || '') === 'ping') {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, api: 'ready', version: '2026-12-01', voteByLuckyNo: typeof apiVoteList === 'function' })).setMimeType(ContentService.MimeType.JSON);
+  }
+  const page = String(p.page || '').toLowerCase();
+  const s = settings_();
+  const boot = JSON.stringify({
+    view: ['kiosk', 'dashboard', 'poster', 'draw', 'vote', 'awards', 'vote-poster'].indexOf(page) >= 0 ? page : 'form',
+    appUrl: ScriptApp.getService().getUrl(),
+    open: isOpen_(s),
+    staffIdRequired: yes_(s['Staff ID required'], 'YES'),
+    phoneRequired: yes_(s['Phone number required'], 'YES'),
+    votingOpen: yes_(s['Voting open'], 'NO'),
+    emailRequired: yes_(s['Staff email required'], 'YES'), emailDomains: domList_(s['Staff email domains']), emailBlocked: domList_(s['Blocked email domains']),
+    guestOpen: false, showTable: showTable_(s),
+    orgs: ORGS,
+    demo: yes_(s['Demo label'], 'NO'),
+    departments: departments_(s)
+  }).replace(/</g, '\\u003c');
+  return HtmlService.createHtmlOutput(PAGE_HTML.replace('%%BOOT_JSON%%', () => boot))
+    .setTitle('Global Harmony Gala Registration')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function departments_(s) {
+  const own = String(s['Departments'] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean);
+  return own.length ? own : DEFAULT_DEPARTMENTS;
+}
+
+function already_(x) {
+  return { status: 'already', luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]),
+    table: showTable_(settings_()) ? (x[C.TABLE] || '') : '' };
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables: staff of the same department sit together                   */
+/* ------------------------------------------------------------------ */
+function tableSettings_(s) {
+  const seats = Math.max(1, Math.min(50, parseInt(s['Seats per table'], 10) || 10));
+  const count = Math.max(0, Math.min(500, parseInt(s['Number of tables'], 10) || 0));
+  const reserved = String(s['Reserved tables'] || '').split(/[^0-9]+/).map(x => parseInt(x, 10)).filter(x => x > 0);
+  /* department → its own tables (e.g. Finance: 5, 6) */
+  let map = {}; try { map = JSON.parse(String(s['Department tables'] || '{}')) || {}; } catch (e) { map = {}; }
+  const deptMap = {}, mapped = new Set();
+  Object.keys(map).forEach(d => { const ns = (Array.isArray(map[d]) ? map[d] : String(map[d]).split(/[^0-9]+/)).map(x => parseInt(x, 10)).filter(x => x > 0);
+    if (ns.length) { deptMap[norm_(d)] = ns; ns.forEach(n => mapped.add(n)); } });
+  return { seats: seats, count: count, reserved: reserved, deptMap: deptMap, mapped: mapped, raw: map };
+}
+function gender_(v) { const t = String(v || '').trim().toLowerCase(); return /^(m|male|lelaki|l)$/.test(t) ? 'Male' : /^(f|female|perempuan|p)$/.test(t) ? 'Female' : ''; }
+function showTable_(s) { return yes_(s['Show table number'], 'YES'); }
+/** Next table for someone from this department: a table their department already uses with a free seat,
+ *  else the next empty table, else (all tables in use) any table with a free seat. '' when every seat is taken. */
+function assignTable_(rows, dept, t) {
+  const use = {}, deptAt = {};
+  rows.forEach(x => { const n = parseInt(x[C.TABLE], 10); if (n > 0) { use[n] = (use[n] || 0) + 1; (deptAt[n] = deptAt[n] || {})[norm_(x[C.DEPT])] = true; } });
+  const skip = new Set(t.reserved), dk = norm_(dept), own = (t.deptMap && t.deptMap[dk]) || [];
+  /* 1) the department's own tables first */
+  for (let i = 0; i < own.length; i++) if (!skip.has(own[i]) && (use[own[i]] || 0) < t.seats) return own[i];
+  /* tables kept for other departments are skipped by the automatic seating */
+  (t.mapped || new Set()).forEach(n => { if (own.indexOf(n) < 0) skip.add(n); });
+  const max = t.count || (Math.max.apply(null, [0].concat(Object.keys(use).map(Number), t.reserved, Array.from(t.mapped || []))) + 1);
+  const ok = n => !skip.has(n) && (use[n] || 0) < t.seats;
+  for (let n = 1; n <= max; n++) if (ok(n) && use[n] && deptAt[n][dk]) return n;
+  for (let n = 1; n <= max; n++) if (ok(n) && !use[n]) return n;
+  if (!t.count) { let n = max; while (skip.has(n)) n++; return n; }
+  for (let n = 1; n <= max; n++) if (ok(n)) return n;
+  return '';
+}
+/** Staff: seat everyone again from scratch, department by department (after the table details are confirmed). */
+function apiReassignTables(pin) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const s = settings_(), t = tableSettings_(s), r = ss_().getSheetByName(SHEET), all = rows_(r);
+    const order = departments_(s).map(norm_);
+    const idx = all.map((x, i) => i).filter(i => String(all[i][C.NAME]).trim() !== '');
+    const rank = d => { const k = order.indexOf(norm_(d)); return k < 0 ? 9999 : k; };
+    const time = x => x[C.AT] instanceof Date ? x[C.AT].getTime() : 0;
+    idx.sort((a, b) => rank(all[a][C.DEPT]) - rank(all[b][C.DEPT]) || String(all[a][C.DEPT]).localeCompare(String(all[b][C.DEPT])) || time(all[a]) - time(all[b]));
+    const done = [], out = all.map(x => [x[C.TABLE]]);
+    idx.forEach(i => { const tb = assignTable_(done, all[i][C.DEPT], t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
+    if (all.length) r.getRange(2, C.TABLE + 1, all.length, 1).setNumberFormat('0').setValues(out.map(x => [x[0] === undefined ? '' : x[0]]));
+    SpreadsheetApp.flush();
+    return apiRegSettings(pin);
+  } finally { lock.releaseLock(); }
+}
+/** Staff: set table numbers by hand, e.g. [{staffId:'UOC1001', table:5}] ('' clears). */
+function apiSetTables(pin, list) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const r = ss_().getSheetByName(SHEET), all = rows_(r), want = {};
+    (list || []).slice(0, 2000).forEach(x => { const k = idKey_(x && x.staffId); if (k) want[k] = parseInt(x.table, 10) > 0 ? Math.min(500, parseInt(x.table, 10)) : ''; });
+    let n = 0;
+    all.forEach((x, i) => { const k = idKey_(x[C.SID]); if (k && Object.prototype.hasOwnProperty.call(want, k)) { r.getRange(i + 2, C.TABLE + 1).setNumberFormat('0').setValue(want[k]); n++; } });
+    SpreadsheetApp.flush();
+    return { changed: n };
+  } finally { lock.releaseLock(); }
+}
+/** Staff: who sits where, one line per table (VIP guests included). */
+function tablesSummary_() {
+  const rows = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() !== '');
+  const vipT = new Set(tableSettings_(settings_()).reserved);
+  const by = {}, add = (n, d) => { const k = n > 0 ? n : 0; (by[k] = by[k] || { table: k, count: 0, depts: {} }).count++; by[k].depts[d] = (by[k].depts[d] || 0) + 1; };
+  vips_().forEach(v => add(parseInt(v.table, 10), 'VIP'));
+  rows.forEach(x => add(parseInt(x[C.TABLE], 10), String(x[C.DEPT] || '')));
+  vipT.forEach(k => { if (!by[k]) by[k] = { table: k, count: 0, depts: {} }; });
+  return Object.keys(by).map(Number).sort((a, b) => (a || 1e9) - (b || 1e9)).map(k => ({ table: k, vip: vipT.has(k), count: by[k].count, depts: Object.keys(by[k].depts).map(d => d + (by[k].depts[d] > 1 ? ' (' + by[k].depts[d] + ')' : '')) }));
+}
+
+/* ------------------------------------------------------------------ */
+/* VIP guests: added by the committee (no lucky draw, no voting)        */
+/* ------------------------------------------------------------------ */
+function vips_() {
+  const sh = ss_().getSheetByName(VIPS);
+  return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, VIP_HEAD.length).getValues().filter(x => String(x[0]).trim())
+    .map(x => ({ name: String(x[0]).trim(), title: String(x[1] || '').trim(), table: parseInt(x[2], 10) > 0 ? parseInt(x[2], 10) : '', notes: String(x[3] || '').trim() })) : [];
+}
+/** Staff: save the whole VIP list. VIPs without a table are seated at a VIP table with a free seat. */
+function apiSaveVips(pin, list) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const s = settings_(), t = tableSettings_(s);
+    const vs = (list || []).map(v => ({ name: clean_(v && v.name), title: clean_(v && v.title), table: parseInt(v && v.table, 10) > 0 ? parseInt(v.table, 10) : '', notes: clean_(v && v.notes) }))
+      .filter(v => v.name).slice(0, 300);
+    const use = {};
+    rows_(ss_().getSheetByName(SHEET)).forEach(x => { const n = parseInt(x[C.TABLE], 10); if (n > 0) use[n] = (use[n] || 0) + 1; });
+    vs.forEach(v => { if (v.table) use[v.table] = (use[v.table] || 0) + 1; });
+    vs.forEach(v => { if (v.table) return; const k = t.reserved.find(n => (use[n] || 0) < t.seats); if (k) { v.table = k; use[k] = (use[k] || 0) + 1; } });
+    const sh = ss_().getSheetByName(VIPS);
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, VIP_HEAD.length).clearContent();
+    if (vs.length) sh.getRange(2, 1, vs.length, VIP_HEAD.length).setValues(vs.map(v => [v.name, v.title, v.table, v.notes, new Date()]));
+    SpreadsheetApp.flush();
+    return apiRegSettings(pin);
+  } finally { lock.releaseLock(); }
+}
+
+/** Register one person with a random lucky number. One registration per staff ID, per name and per phone. */
+/* ------------------------------------------------------------------ */
+/* Staff photos (selfie or full body, taken when registering)           */
+/* ------------------------------------------------------------------ */
+const imgOk_ = (v, max) => { v = String(v || ''); return v && v.length <= max && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : ''; };
+function savePhoto_(sid, name, photo, thumb) {
+  sid = idKey_(sid); photo = imgOk_(photo, 49000); thumb = imgOk_(thumb, 20000);
+  if (!sid || !photo) return false;
+  const sh = ss_().getSheetByName(STAFF_PH);
+  const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => idKey_(x[0])) : [];
+  const i = ids.indexOf(sid), row = [sid, clean_(name), photo, thumb, new Date()];
+  if (i >= 0) sh.getRange(i + 2, 1, 1, SP_HEAD.length).setValues([row]);
+  else sh.getRange(sh.getLastRow() + 1, 1, 1, SP_HEAD.length).setNumberFormat('@').setValues([row]);
+  return true;
+}
+/** Photos of a few staff members: {sid: {photo, thumb}} (reads only the rows needed). */
+function staffPhotos_(sids) {
+  const want = new Set((sids || []).map(idKey_).filter(Boolean)), out = {};
+  const sh = ss_().getSheetByName(STAFF_PH);
+  if (!want.size || !sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach((x, i) => {
+    const k = idKey_(x[0]); if (!want.has(k) || out[k]) return;
+    const v = sh.getRange(i + 2, 3, 1, 2).getValues()[0]; out[k] = { photo: String(v[0] || ''), thumb: String(v[1] || '') };
+  });
+  return out;
+}
+function apiRegister(form) {
+  const r = apiRegisterRow_(form);
+  if (form && form.photo && r && r.staffId) { try { if (savePhoto_(r.staffId, r.name, form.photo, form.thumb)) r.hasPhoto = true; } catch (e) {} }
+  return r;
+}
+/** Public: add or change your own photo (staff ID + name must match your registration). */
+function apiSetMyPhoto(form) {
+  form = form || {};
+  const sid = idKey_(form.staffId), nk = nameKey_(form.name);
+  const x = sid && nk ? rows_(ss_().getSheetByName(SHEET)).find(r => idKey_(r[C.SID]) === sid && nameKey_(r[C.NAME]) === nk) : null;
+  if (!x) throw new Error('We couldn’t find your registration. Please register first.');
+  if (!imgOk_(form.photo, 49000)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
+  const lock = lockOrFail_();
+  try { savePhoto_(sid, String(x[C.NAME]), form.photo, form.thumb); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+/** Staff: a winner's photo for the big screen. */
+function apiStaffPhoto(pin, sid) {
+  apiCheckPin(pin);
+  const p = staffPhotos_([sid])[idKey_(sid)];
+  return p ? p.photo : '';
+}
+function apiRegisterRow_(form) {
+  form = form || {};
+  const s = settings_();
+  const desk = String(form.pin || '') !== '';
+  if (desk && String(form.pin).trim() !== staffPin_(s)) throw new Error('Wrong staff PIN. Reload the registration desk page and enter it again.');
+  /* WORK EMAIL: with "Staff ID required" = NO, staff may register with their work email as the ID */
+  const rawId = String(form.staffId || '').trim().toLowerCase();
+  const emailId = !yes_(s['Staff ID required'], 'YES') && /^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(rawId);
+  /* Guests without a staff ID (VIPs, partners, invited guests): at the registration desk, or on their own phone with the guest QR. */
+  /* internal staff event: no guest registration */
+  const guest = false;
+  if (form.guest === true) throw new Error('Registration is for staff only. Please register with your Staff ID.');
+  const name = clean_(form.name), sid = guest ? '' : (emailId ? rawId : idKey_(form.staffId)), phone = phoneKey_(form.phone);
+  const org = guest ? 'Guest' : emailId ? (ORGS.find(o => o === String(form.org || '').trim()) || 'Other')
+    : (orgFromSid_(idKey_(form.staffId), String(form.org || '').trim()) || ORGS.find(o => o === String(form.org || '').trim()) || 'Other');   /* UOC = University of Cyberjaya or Cyberjaya College Central (staff choose) */
+  const dept = guest ? (clean_(form.company) || 'Guest') : clean_(form.dept);
+  const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  if (!name) throw new Error('Please enter your name.');
+  if (!sid) throw new Error(emailId || !yes_(s['Staff ID required'], 'YES') ? 'Please enter your work email.' : 'Please enter your staff ID.');
+  const gender = gender_(form.gender);   /* Male / Female: puts them in the King or the Queen list */
+  /* gender is no longer asked: Best Dress nominees are chosen by the committee */
+  if (!phone && guest && !desk) throw new Error('Please enter your phone number. You’ll also use it to vote for King & Queen.');
+  const email = guest ? '' : (emailId ? rawId : String(form.email || '').trim().toLowerCase());
+  if (!guest && email){ const em = emailCheck_(email, s); if (em) throw new Error(em); }   /* official email domains (Settings: "Staff email domains" / "Blocked email domains") */
+  /* only staff IDs that start with an allowed prefix (e.g. UOC, MG, SMR); a work email is not checked against the prefixes */
+  const pre = prefixes_(s);
+  if (!guest && !emailId && sid && pre.length && !pre.some(p => sid.indexOf(p) === 0))
+    throw new Error('Staff ID must start with ' + pre.join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Please check it, or go to the registration counter.');
+  /* staff register as staff only: checked against the HR staff list when it has been pasted in */
+  /* allowed list (RSVP / HR, uploaded on the dashboard): only staff on it can register on their phone; the registration desk can still register walk-ins */
+  const sl = staffList_();
+  if (sl.size && !desk && !guest) {
+    const okId = sid && sl.ids.has(sid);
+    const okEmail = email && sl.emails.has(email);
+    const nk0 = nameKey_(name), toks = nk0.split(' ').filter(w => w && !/^(bin|binti|bt|b|al|ap|a\/l|a\/p)$/.test(w));
+    const okName = !sl.ids.size && !sl.emails.size && toks.length && sl.nameList.some(n => n === nk0 || (toks.length >= 2 && toks.every(w => (' ' + n + ' ').indexOf(' ' + w + ' ') >= 0)));
+    if (!(okId || okEmail || okName)) {
+      if (!sl.ids.size && sl.emails.size && !email) throw new Error('Please enter the email you used for the RSVP.');
+      throw new Error('We couldn’t find you on the RSVP list. Please check your ' + (sl.ids.size ? 'Staff ID' : sl.emails.size ? 'email' : 'name') + ', or go to the registration counter.');
+    }
+  }
+  if (phone && (phone.length < 9 || phone.length > 15)) throw new Error('Please check your phone number.');
+  if (!org) throw new Error('Please choose your organisation.');
+  if (!dept) throw new Error('Please choose your department.');
+  if (!isOpen_(s)) throw new Error('Registration is closed. Please ask at the registration counter.');
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) throw new Error('Lots of people are registering right now. Please try again.');
+  try {
+    const r = ss_().getSheetByName(SHEET);
+    const data = rows_(r).filter(x => String(x[C.NAME]).trim() !== '');
+    const nk = nameKey_(name);
+    const byId = sid ? data.find(x => idKey_(x[C.SID]) === idKey_(sid)) : null;
+    const byName = data.find(x => nameKey_(x[C.NAME]) === nk);
+
+    // The same person coming back (same staff ID / email with the same name, or on the same phone): show their original number.
+    if (byId && (nameKey_(byId[C.NAME]) === nk || (device && String(byId[C.DEV]) === device))) return already_(byId);
+    if (!sid && byName && !idKey_(byName[C.SID])) return already_(byName);
+    // Registered before Staff ID was added to the form: attach the staff ID to that row.
+    if (sid && !byId && byName && !idKey_(byName[C.SID])) {
+      const all = rows_(r);
+      const i = all.findIndex(x => x === byName || (Number(x[C.NO]) === Number(byName[C.NO]) && nameKey_(x[C.NAME]) === nk));
+      if (i >= 0) r.getRange(i + 2, C.SID + 1).setNumberFormat('@').setValue(sid);
+      byName[C.SID] = sid;
+      return already_(byName);
+    }
+
+    // Someone else's details: refuse without revealing anything.
+    if (byId) throw new Error((emailId ? 'This email' : 'This staff ID') + ' has already been registered. If it’s yours, please go to the registration counter.');
+    /* names can be short ("Ali"), so two people may share one: only the staff ID must be unique */
+    if (phone && data.some(x => phoneKey_(x[C.PHONE]) === phone)) throw new Error('This phone number has already been registered. If it’s yours, please go to the registration counter.');
+    if (email && data.some(x => String(x[C.EMAIL] || '').trim().toLowerCase() === email)) throw new Error('This email has already been registered. If it’s yours, please go to the registration counter.');
+
+    // One person per phone (the registration desk is exempt).
+    if (!desk && device) {
+      const byDevice = data.find(x => String(x[C.DEV]) === device);
+      if (byDevice) throw new Error('This phone has already been used to register ' + String(byDevice[C.NAME]) + '. Each person registers on their own phone. For help, please go to the registration counter.');
+    }
+
+    const used = new Set(data.map(x => Number(x[C.NO])).filter(n => n > 0));
+    const rg = range_(s), lo = rg.from, hi = rg.to;
+    let free = 0; for (let k = lo; k <= hi && free === 0; k++) if (!used.has(k)) free++;
+    if (!free) throw new Error('All lucky numbers are taken. Please ask at the registration counter.');
+    let n;
+    do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
+    const table = assignTable_(data, dept, tableSettings_(s));
+    const row = r.getLastRow() + 1;
+    r.getRange(row, 1, 1, HEADERS.length)
+      .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@']])
+      .setValues([[n, name, sid, dept, new Date(), desk ? 'Registration desk' : device, phone, org, email, table, gender]]);
+    SpreadsheetApp.flush();
+    return { status: 'ok', luckyNo: n, name: name, staffId: sid, org: org, dept: dept, table: showTable_(s) ? table : '' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Public: the latest details of someone already registered (e.g. their table after re-seating). */
+function apiMyReg(form) {
+  const sid = idKey_(form && form.staffId), nk = nameKey_(form && form.name);
+  if (!sid || !nk) return { status: 'none' };
+  const x = rows_(ss_().getSheetByName(SHEET)).find(r => idKey_(r[C.SID]) === sid && nameKey_(r[C.NAME]) === nk);
+  return x ? already_(x) : { status: 'none' };
+}
+
+/** Staff: everything the offline backup (offline.html) needs: registrations, prizes, winners, settings, votes and photos. */
+function apiOfflineExport(pin) {
+  apiCheckPin(pin);
+  const ss = ss_(), out = { at: new Date().toISOString() };
+  [SHEET, PRIZES, WINNERS, SETTINGS, VOTES, PHOTOS, LSA].forEach(n => {
+    const sh = ss.getSheetByName(n);
+    out[n] = sh && sh.getLastRow() ? sh.getDataRange().getValues().map(r => r.map(v => v instanceof Date ? { __d: v.toISOString() } : v)) : [];
+  });
+  return out;
+}
+
+/** Staff: winners drawn on the offline backup, sent back after the event. Rows in the 'Lucky Draw' column order.
+ *  A winner already in the sheet (same ID), or a lucky number already won, is skipped. */
+function apiImportWinners(pin, rows) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const wn = ss_().getSheetByName(WINNERS);
+    const have = wn.getLastRow() > 1 ? wn.getRange(2, 1, wn.getLastRow() - 1, W_HEAD.length).getValues() : [];
+    const ids = new Set(have.map(x => String(x[W.ID]).trim()));
+    const won = new Set(have.filter(x => x[W.STATUS] === 'Called' || x[W.STATUS] === 'Collected').map(x => Number(x[W.NO])));
+    let added = 0, skipped = 0;
+    (rows || []).slice(0, 500).forEach(r => {
+      if (!Array.isArray(r) || r.length < 9) { skipped++; return; }
+      const id = String(r[0] || '').trim(), no = Number(r[3]);
+      if (!id || ids.has(id) || (won.has(no) && (r[8] === 'Called' || r[8] === 'Collected'))) { skipped++; return; }
+      const at = r[1] && r[1].__d ? new Date(r[1].__d) : (r[1] ? new Date(r[1]) : new Date());
+      wn.appendRow([id, isNaN(at) ? new Date() : at, clean_(r[2]), no, clean_(r[4]), clean_(r[5]), clean_(r[6]), Number(r[7]) || 0,
+        ['Called', 'Collected', 'Not present', 'Removed'].indexOf(String(r[8])) >= 0 ? String(r[8]) : 'Collected', "'" + String(r[9] || ''), clean_(r[10])]);
+      ids.add(id); if (r[8] === 'Called' || r[8] === 'Collected') won.add(no); added++;
+    });
+    SpreadsheetApp.flush();
+    return { added: added, skipped: skipped };
+  } finally { lock.releaseLock(); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Long Service Award: recipients picked from the registrations         */
+/* ------------------------------------------------------------------ */
+function lsaRows_() {
+  const sh = ss_().getSheetByName(LSA);
+  return sh && sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, LSA_HEAD.length).getValues().filter(r => String(r[2]).trim()) : [];
+}
+function apiLsaState(pin) {
+  apiCheckPin(pin);
+  const s = settings_();
+  const list = lsaRows_().sort((a, b) => (Number(a[0]) || 999) - (Number(b[0]) || 999)).map(r => ({
+    staffId: String(r[1] || '').trim(), name: String(r[2]).trim(), dept: String(r[3] || '').trim(), org: String(r[4] || '').trim(),
+    years: String(r[5] || '').trim(), note: String(r[6] || '').trim(), music: String(r[9] || '').trim(), hasPhoto: String(r[7] || '').indexOf('data:image/') === 0 }));
+  return { title: String(s['Long service award title'] || 'Long Service Award').trim() || 'Long Service Award', music: String(s['Long service music'] || '').trim(), recipients: list };
+}
+function apiLsaPhotos(pin) {
+  apiCheckPin(pin);
+  const out = {}; lsaRows_().forEach(r => { const k = String(r[1] || r[2]).trim(); if (String(r[7] || '').indexOf('data:image/') === 0) out[k] = String(r[7]); });
+  return out;
+}
+/** Staff: save the recipients (in order) and the title / music. Photos stay with each person. */
+function apiSaveLsa(pin, o) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const sh = ss_().getSheetByName(LSA), old = {};
+    lsaRows_().forEach(r => { old[String(r[1] || r[2]).trim()] = String(r[7] || ''); });
+    const songOk = m => !m || /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(m) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(m);
+    const list = ((o && o.recipients) || []).slice(0, 200).map((x, i) => ({ sid: idKey_(x.staffId), name: clean_(x.name), dept: clean_(x.dept), org: clean_(x.org), years: clean_(x.years), note: clean_(x.note), music: String((x && x.music) || '').trim().slice(0, 300) })).filter(x => x.name);
+    list.forEach(x => { if (!songOk(x.music)) throw new Error('Music for ' + x.name + ' must be an MP3 file name (like song.mp3) or a YouTube link.'); });
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, LSA_HEAD.length).clearContent();
+    if (typeof sh.getLastColumn === 'function' && sh.getLastColumn() < LSA_HEAD.length) sh.getRange(1, LSA_HEAD.length).setValue(LSA_HEAD[LSA_HEAD.length - 1]).setFontWeight('bold');
+    if (list.length) sh.getRange(2, 1, list.length, LSA_HEAD.length).setNumberFormat('@').setValues(list.map((x, i) => [i + 1, x.sid, x.name, x.dept, x.org, x.years, x.note, old[x.sid || x.name] || '', new Date(), x.music]));
+    if (o && o.title !== undefined) setSetting_('Long service award title', clean_(o.title) || 'Long Service Award');
+    if (o && o.music !== undefined) {
+      const m = String(o.music || '').trim().slice(0, 300);
+      if (m && !(/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(m) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(m))) throw new Error('Music must be an MP3 file name (like longservice.mp3) or a YouTube link.');
+      setSetting_('Long service music', m);
+    }
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return apiLsaState(pin);
+}
+function apiSaveLsaPhoto(pin, key, photo) {
+  apiCheckPin(pin);
+  key = clean_(key); photo = String(photo || '');
+  if (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(photo)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
+  if (photo.length > 49000) throw new Error('That photo is too large. Please choose a smaller picture.');
+  const lock = lockOrFail_();
+  try {
+    const sh = ss_().getSheetByName(LSA), rows = lsaRows_();
+    const i = rows.findIndex(r => String(r[1] || r[2]).trim() === key);
+    if (i < 0) throw new Error('Save the recipient list first, then add the photo.');
+    const all = sh.getRange(2, 1, sh.getLastRow() - 1, LSA_HEAD.length).getValues();
+    const j = all.findIndex(r => String(r[1] || r[2]).trim() === key);
+    sh.getRange(j + 2, 8, 1, 2).setValues([[photo, new Date()]]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { ok: true, key: key };
+}
+
+function apiCheckPin(pin) {
+  const p = staffPin_(settings_());
+  if (!p || String(pin || '').trim() !== p) { Utilities.sleep(400); throw new Error('Wrong staff PIN.'); }
+  return true;
+}
+
+function apiDashboard(pin) {
+  apiCheckPin(pin);
+  const tz = Session.getScriptTimeZone();
+  const ts = tableSettings_(settings_());
+  return {
+    vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw,
+    rows: rows_(ss_().getSheetByName(SHEET)).filter(x => x[C.NAME] !== '').map(x => ({
+      luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), phone: String(x[C.PHONE] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]), email: String(x[C.EMAIL] || ''), table: x[C.TABLE] || '', gender: gender_(x[C.GENDER]),
+      time: x[C.AT] instanceof Date ? Utilities.formatDate(x[C.AT], tz, 'h:mm a') : ''
+    }))
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Lucky draw                                                          */
+/* ------------------------------------------------------------------ */
+function range_(s) {
+  let from = parseInt(s['Lucky number from'], 10), to = parseInt(s['Lucky number to'], 10);
+  if (!(from >= 0)) from = 1;
+  if (!(to > from)) to = Math.max(from + 1, 1000);
+  return { from: from, to: Math.min(to, from + 99999) };
+}
+function drawSettings_(s) {
+  const rg = range_(s);
+  const dur = [5, 8, 10].indexOf(parseInt(s['Draw duration (seconds)'], 10)) >= 0 ? parseInt(s['Draw duration (seconds)'], 10) : 8;
+  return { from: rg.from, to: rg.to, duration: dur, source: /^range$/i.test(String(s['Draw from'] || '').trim()) ? 'RANGE' : 'REGISTERED',
+    introVideo: String(s['Intro video'] || '').trim(),
+    winnerMusic: String(s['Winner music (YouTube)'] || '').trim(),
+    tierMusic: { third: String(s['Third prize music'] || '').trim(), second: String(s['Second prize music'] || '').trim(), first: String(s['First prize music'] || '').trim(), grand: String(s['Grand prize music'] || '').trim() },
+    prizeMusic: (function () { try { return JSON.parse(String(s['Prize music'] || '{}')) || {}; } catch (e) { return {}; } })(),
+    introMusic: String(s['Intro music (YouTube)'] || '').trim(),
+    guestsInDraw: true };
+}
+function setSetting_(key, value) {
+  const sh = ss_().getSheetByName(SETTINGS);
+  const vals = sh.getDataRange().getValues();
+  const i = vals.findIndex(x => String(x[0]).trim() === key);
+  if (i >= 0) sh.getRange(i + 1, 2).setValue(value); else sh.appendRow([key, value, '']);
+}
+function drawData_() {
+  const ss = ss_();
+  const reg = rows_(ss.getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() !== '' && Number(x[C.NO]) > 0);
+  const pz = ss.getSheetByName(PRIZES), wn = ss.getSheetByName(WINNERS);
+  const prizes = pz.getLastRow() > 1 ? pz.getRange(2, 1, pz.getLastRow() - 1, 3).getValues()
+    .filter(x => String(x[0]).trim()).map(x => ({ name: String(x[0]).trim(), qty: Math.max(0, parseInt(x[1], 10) || 0), level: level_(x[2]) })) : [];
+  const winners = wn.getLastRow() > 1 ? wn.getRange(2, 1, wn.getLastRow() - 1, W_HEAD.length).getValues().filter(x => String(x[W.ID]).trim()) : [];
+  return { ss, reg, prizes, winners, wn, settings: drawSettings_(settings_()) };
+}
+/** The numbers that can still be drawn, depending on "Draw from". */
+const isGuestRow_ = x => String(x[C.ORG] || '').trim() === 'Guest' && !idKey_(x[C.SID]);
+function poolNumbers_(d) {
+  const out = new Set(d.winners.map(w => Number(w[W.NO])));
+  /* when guests are not in the lucky draw, their numbers are left out of the pool */
+  if (!d.settings.guestsInDraw) d.reg.filter(isGuestRow_).forEach(x => out.add(Number(x[C.NO])));
+  if (d.settings.source === 'RANGE') {
+    const nums = [];
+    for (let n = d.settings.from; n <= d.settings.to; n++) if (!out.has(n)) nums.push(n);
+    return nums;
+  }
+  return d.reg.map(x => Number(x[C.NO])).filter(n => !out.has(n));
+}
+function drawState_(d) {
+  d = d || drawData_();
+  const pool = poolNumbers_(d);
+  const taken = name => d.winners.filter(w => w[W.PRIZE] === name && (w[W.STATUS] === 'Called' || w[W.STATUS] === 'Collected')).length;
+  const sample = pool.slice();
+  for (let i = sample.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sample[i], sample[j]] = [sample[j], sample[i]]; }
+  return {
+    registered: d.reg.length, guests: d.reg.filter(isGuestRow_).length,
+    poolCount: pool.length,
+    poolSample: sample.slice(0, 300),
+    settings: d.settings,
+    prizes: d.prizes.map(p => ({ name: p.name, qty: p.qty, level: p.level || '', remaining: Math.max(0, p.qty - taken(p.name)) })),
+    winners: d.winners.map(w => ({ id: String(w[W.ID]), prize: String(w[W.PRIZE] || ''), luckyNo: Number(w[W.NO]), name: String(w[W.NAME]), staffId: String(w[W.SID] || ''),
+      dept: String(w[W.DEPT] || ''), phone: String(w[W.PHONE] || ''), org: String(w[W.ORG] || ''), calls: Number(w[W.CALLS]) || 0, status: String(w[W.STATUS]) }))
+  };
+}
+function lockOrFail_() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) throw new Error('The system is busy. Please try again.');
+  return lock;
+}
+function winnerRow_(prize, n, x, calls, status) {
+  x = x || [];
+  return [Utilities.getUuid().slice(0, 8), new Date(), prize, n, x.length ? String(x[C.NAME]) : 'Not registered', String(x[C.SID] || ''), String(x[C.DEPT] || ''),
+    calls, status, "'" + String(x[C.PHONE] || ''), String(x[C.ORG] || '')];
+}
+
+function apiDrawState(pin) { apiCheckPin(pin); return drawState_(); }
+
+/** Draw one random number that has never been drawn or removed. */
+function apiDraw(pin, prizeName) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const d = drawData_();
+    if (d.winners.some(w => w[W.STATUS] === 'Called')) throw new Error('Finish the current winner first: mark the prize collected, or not present after 3 calls.');
+    const st = drawState_(d);
+    const open = st.prizes.filter(p => p.remaining > 0);
+    const prize = open.find(p => p.name === prizeName) || open[0];
+    if (!prize) throw new Error('All prizes have been drawn.');
+    const pool = poolNumbers_(d);
+    if (!pool.length) throw new Error('No numbers left in the draw.');
+    const n = pool[Math.floor(Math.random() * pool.length)];
+    d.wn.appendRow(winnerRow_(prize.name, n, d.reg.find(r => Number(r[C.NO]) === n), 1, 'Called'));
+    SpreadsheetApp.flush();
+    return { state: drawState_() };
+  } finally { lock.releaseLock(); }
+}
+
+/** call = call the number again (max 3), collected, noshow (only after 3 calls), undo (put the number back). */
+function apiWinnerAction(pin, id, action) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const wn = ss_().getSheetByName(WINNERS);
+    const vals = wn.getLastRow() > 1 ? wn.getRange(2, 1, wn.getLastRow() - 1, W_HEAD.length).getValues() : [];
+    const i = vals.findIndex(x => String(x[W.ID]) === String(id));
+    if (i < 0) throw new Error('That result no longer exists. The page will refresh.');
+    const row = i + 2, w = vals[i], calls = Number(w[W.CALLS]) || 0;
+    if (action === 'call') {
+      if (w[W.STATUS] !== 'Called') throw new Error('This winner has already been settled.');
+      wn.getRange(row, W.CALLS + 1).setValue(Math.min(3, calls + 1));
+    } else if (action === 'collected') {
+      wn.getRange(row, W.STATUS + 1).setValue('Collected');
+    } else if (action === 'noshow') {
+      if (calls < 3) throw new Error('Call the number 3 times before marking not present.');
+      wn.getRange(row, W.STATUS + 1).setValue('No-show');
+    } else if (action === 'undo') {
+      wn.deleteRow(row);
+    } else throw new Error('Unknown action.');
+    SpreadsheetApp.flush();
+    return drawState_();
+  } finally { lock.releaseLock(); }
+}
+
+/** Remove numbers by hand, for example guests who left early. */
+function apiRemoveNumbers(pin, text) {
+  apiCheckPin(pin);
+  const nums = (String(text || '').match(/\d+/g) || []).map(Number);
+  const lock = lockOrFail_();
+  try {
+    const d = drawData_();
+    const out = new Set(d.winners.map(w => Number(w[W.NO])));
+    const inRange = n => n >= d.settings.from && n <= d.settings.to;
+    let removed = 0; const missing = [];
+    nums.forEach(n => {
+      const x = d.reg.find(r => Number(r[C.NO]) === n);
+      if (!x && !(d.settings.source === 'RANGE' && inRange(n))) { missing.push(n); return; }
+      if (out.has(n)) return;
+      d.wn.appendRow(winnerRow_('', n, x, 0, 'Removed'));
+      out.add(n); removed++;
+    });
+    SpreadsheetApp.flush();
+    return { state: drawState_(), message: (removed ? removed + ' removed from the draw.' : 'Nothing removed.') + (missing.length ? ' Not in the draw: ' + missing.join(', ') + '.' : '') };
+  } finally { lock.releaseLock(); }
+}
+
+/** Save the draw settings from the lucky draw page. */
+function apiSaveDrawSettings(pin, o) {
+  apiCheckPin(pin);
+  o = o || {};
+  const from = parseInt(o.from, 10), to = parseInt(o.to, 10), dur = parseInt(o.duration, 10);
+  if (!(from >= 0) || !(to > from)) throw new Error('The lucky number range must go from a lower number to a higher number, for example 1 to 1000.');
+  if (to - from > 99999) throw new Error('The range can have at most 100,000 numbers.');
+  if ([5, 8, 10].indexOf(dur) < 0) throw new Error('Choose 5, 8 or 10 seconds.');
+  const lock = lockOrFail_();
+  try {
+    const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => Number(x[C.NO]) > 0).length;
+    if (to - from + 1 < regs) throw new Error('The range is too small: ' + regs + ' people have already registered.');
+    setSetting_('Lucky number from', from);
+    setSetting_('Lucky number to', to);
+    setSetting_('Draw duration (seconds)', dur);
+    setSetting_('Draw from', o.source === 'RANGE' ? 'RANGE' : 'REGISTERED');
+    if (o.guestsInDraw !== undefined) setSetting_('Guests in lucky draw', o.guestsInDraw ? 'YES' : 'NO');
+    const vid = String(o.introVideo || '').trim().slice(0, 300);
+    if (vid && !/^(https:\/\/[^\s"'<>]+|[\w\-. \/]+\.(mp4|webm|mov))$/i.test(vid)) throw new Error('The intro video must be a file name like intro.mp4 or a link starting with https://');
+    setSetting_('Intro video', vid);
+    const yt = v => { v = String(v || '').trim().slice(0, 300);
+      const isYt = /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(v);
+      const isFile = /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(v);
+      if (v && !isYt && !isFile) throw new Error('Music must be an MP3 file name (like winner.mp3) or a YouTube link.'); return v; };
+    if (o.winnerMusic !== undefined) setSetting_('Winner music (YouTube)', yt(o.winnerMusic));
+    if (o.introMusic !== undefined) setSetting_('Intro music (YouTube)', yt(o.introMusic));
+    SpreadsheetApp.flush();
+    return drawState_();
+  } finally { lock.releaseLock(); }
+}
+
+/** Staff: a song for each prize, e.g. {"First prize":"first.mp3"} (MP3 file name or YouTube link; empty = automatic). */
+function apiSavePrizeMusic(pin, map) {
+  apiCheckPin(pin);
+  const out = {};
+  Object.keys(map || {}).slice(0, 50).forEach(k => {
+    const v = String(map[k] || '').trim().slice(0, 300), name = clean_(k);
+    if (!v || !name) return;
+    const ok = /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(v) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(v);
+    if (!ok) throw new Error('Music for “' + name + '” must be an MP3 file name (like first.mp3) or a YouTube link.');
+    out[name] = v;
+  });
+  setSetting_('Prize music', JSON.stringify(out));
+  SpreadsheetApp.flush();
+  return drawState_();
+}
+
+/** Replace the prize list (name + quantity, in draw order). */
+function apiSavePrizes(pin, list) {
+  apiCheckPin(pin);
+  const seen = new Set();
+  const rows = (list || []).map(p => [clean_(p && p.name), Math.max(1, Math.min(999, parseInt(p && p.qty, 10) || 1)), level_(p && p.level)])
+    .filter(r => r[0] && !seen.has(r[0].toLowerCase()) && seen.add(r[0].toLowerCase()));
+  if (!rows.length) throw new Error('Add at least one prize.');
+  const lock = lockOrFail_();
+  try {
+    const pz = ss_().getSheetByName(PRIZES);
+    if (pz.getLastRow() > 1) pz.getRange(2, 1, pz.getLastRow() - 1, 3).clearContent();
+    pz.getRange(2, 1, rows.length, 3).setValues(rows);
+    SpreadsheetApp.flush();
+    return drawState_();
+  } finally { lock.releaseLock(); }
+}
+
+/** After testing: scope "draw" clears draw results; scope "all" also clears every registration. */
+function apiReset(pin, scope) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const ss = ss_();
+    const wn = ss.getSheetByName(WINNERS);
+    if (wn.getLastRow() > 1) wn.getRange(2, 1, wn.getLastRow() - 1, W_HEAD.length).clearContent();
+    if (scope === 'all') {
+      const vsh = ss.getSheetByName(VOTES);
+      if (vsh && vsh.getLastRow() > 1) vsh.getRange(2, 1, vsh.getLastRow() - 1, V_HEAD.length).clearContent();
+      const r = ss.getSheetByName(SHEET);
+      if (r.getLastRow() > 1) r.getRange(2, 1, r.getLastRow() - 1, HEADERS.length).clearContent();
+    }
+    SpreadsheetApp.flush();
+    return drawState_();
+  } finally { lock.releaseLock(); }
+}
+
+/* ------------------------------------------------------------------ */
+/* JSON API for pages hosted outside Google (UoC website / GitHub Pages) */
+/* ------------------------------------------------------------------ */
+/** Form settings for the registration page. */
+function apiConfig() {
+  const s = settings_();
+  return {
+    open: isOpen_(s),
+    staffIdRequired: yes_(s['Staff ID required'], 'YES'),
+    phoneRequired: yes_(s['Phone number required'], 'YES'),
+    orgs: ORGS,
+    departments: departments_(s),
+    demo: yes_(s['Demo label'], 'NO'),
+    votingOpen: yes_(s['Voting open'], 'NO'),
+    guestOpen: false, showTable: showTable_(s),
+    emailRequired: yes_(s['Staff email required'], 'YES'),
+    emailDomains: domList_(s['Staff email domains']), emailBlocked: domList_(s['Blocked email domains']),
+    resetAt: String(s['Data reset at'] || ''),
+    askEmail: askEmail_(s),
+    allowList: staffList_().size,
+    voteFrom: /ALL STAFF ONLY/i.test(String(s['Vote from'] || '')) ? 'ALL' : 'NOM'
+  };
+}
+/** Ask for email on the form: when Settings "Ask staff email" = YES, or the uploaded RSVP list matches people by email (no staff IDs on it). */
+function askEmail_(s) {
+  if (yes_(s['Ask staff email'], 'NO')) return true;
+  const sl = staffList_(); return sl.size > 0 && sl.emails.size > 0 && sl.ids.size === 0;
+}
+/** Staff: save the allowed list (RSVP / HR). rows = [{sid, name, dept, email}]; an empty list turns the check off. */
+function apiSaveStaffList(pin, rows) {
+  apiCheckPin(pin);
+  rows = Array.isArray(rows) ? rows.slice(0, 6000) : [];
+  const lock = lockOrFail_();
+  try {
+    const sh = ss_().getSheetByName(STAFFLIST);
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SL_HEAD.length).clearContent();
+    sh.getRange(1, 1, 1, SL_HEAD.length).setValues([SL_HEAD]).setFontWeight('bold');
+    const vals = rows.map(r => [idKey_(r.sid), clean_(r.name), '', clean_(r.dept), '', String(r.email || '').trim().toLowerCase()]).filter(r => r[0] || r[1] || r[5]);
+    if (vals.length) sh.getRange(2, 1, vals.length, SL_HEAD.length).setNumberFormat('@').setValues(vals);
+    SpreadsheetApp.flush();
+    const sl = staffList_();
+    return { count: sl.size, ids: sl.ids.size, emails: sl.emails.size, names: sl.names.size };
+  } finally { lock.releaseLock(); }
+}
+
+/* ------------------------------------------------------------------ */
+/* Best Dressed voting: King & Queen of the Night                      */
+/* ------------------------------------------------------------------ */
+let NOM_CACHE = null;   /* read once per request */
+function nominees_() {
+  if (NOM_CACHE) return NOM_CACHE;
+  const ns = ss_().getSheetByName(NOMINEES);
+  return NOM_CACHE = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues()
+    .filter(x => String(x[0]).trim() && String(x[2]).trim() && CATS.indexOf(String(x[1]).trim().toUpperCase()) >= 0)
+    .map(x => ({ id: String(x[0]).trim(), cat: String(x[1]).trim().toUpperCase(), name: String(x[2]).trim(), staffId: String(x[3] || '').trim(), dept: String(x[4] || '').trim(), org: String(x[5] || '').trim() })) : [];
+}
+function votes_() {
+  const vs = ss_().getSheetByName(VOTES);
+  return vs.getLastRow() > 1 ? vs.getRange(2, 1, vs.getLastRow() - 1, V_HEAD.length).getValues().filter(x => String(x[1]).trim()) : [];
+}
+function voteMode_(s) { const v = String(s['Voter check'] || '').toUpperCase(); return /OPEN/.test(v) ? 'OPEN' : /SAME|AUTO/.test(v) ? 'AUTO' : /PHONE/.test(v) ? 'FULL' : 'STAFFID'; }
+function awardLabels_(s) {
+  return { QUEEN: String(s['Queen award name'] || 'Queen of the Night').trim(), KING: String(s['King award name'] || 'King of the Night').trim() };
+}
+
+/** Public: what the voting page needs (no vote counts). */
+function apiVoteConfig() {
+  const s = settings_();
+  return { open: yes_(s['Voting open'], 'NO'), check: voteMode_(s), guestsVote: false, labels: awardLabels_(s), nominees: [], allStaff: true };
+}
+/* a short code for each staff member on the voting list (the staff ID itself is not shown to voters) */
+function cid_(sid) {
+  let h = 2166136261; const t = 'ghg|' + idKey_(sid);
+  for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return 'c' + h.toString(36);
+}
+/** Registration photos of the nominees, as small pictures (by nominee id). */
+function staffThumbs_() {
+  const out = {}, noms = nominees_();
+  const ph = staffPhotos_(noms.map(n => n.staffId));
+  noms.forEach(n => { const p = ph[idKey_(n.staffId)]; if (p && (p.thumb || p.photo)) out[n.id] = p.thumb || p.photo; });
+  return out;
+}
+/** Thumbnails of the nominees (small pictures for the voting page). */
+function thumbs_() {
+  const out = staffThumbs_();
+  const sh = ss_().getSheetByName(PHOTOS);
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, PH_HEAD.length).getValues().forEach(x => {
+    const t = String(x[4] || '').indexOf('data:image/') === 0 ? String(x[4]) : (String(x[2] || '').length < 16000 && String(x[2] || '').indexOf('data:image/') === 0 ? String(x[2]) : '');
+    if (t) out[String(x[0]).trim()] = t; });
+  return out;
+}
+/** Who can be voted for in one award: the nominees picked at the counter, or (if there are none) everyone registered. */
+/** Who staff vote for: every registered staff member (default), or only the counter nominees when Settings "Vote from" = Nominees. */
+/* Best Dress: once the committee adds nominees (with photos), staff vote only for them; "ALL STAFF ONLY" keeps the whole staff list */
+function nomMode_() { return !/ALL STAFF ONLY/i.test(String(settings_()['Vote from'] || '')); }   /* staff vote only for the nominees the committee added */
+/** Staff: who staff vote for. mode = 'NOMINEES' or 'ALL STAFF ONLY'. */
+function apiSetVoteFrom(pin, mode) { apiCheckPin(pin); setSetting_('Vote from', /ALL/i.test(String(mode)) ? 'ALL STAFF ONLY' : 'NOMINEES'); SpreadsheetApp.flush(); return { voteFrom: nomMode_() ? 'NOMINEES' : 'ALL STAFF', nominees: nominees_().length }; }
+function pool_(cat, exceptSid) {
+  if (!nomMode_()) return candidates_(exceptSid);
+  const noms = nominees_();
+  const reg = {}; rows_(ss_().getSheetByName(SHEET)).forEach(x => { if (idKey_(x[C.SID])) reg[idKey_(x[C.SID])] = x; });
+  return noms.filter(n => n.cat === cat).map(n => { const r = reg[idKey_(n.staffId)];
+    return { id: n.id, cat: n.cat, name: n.name || (r ? String(r[C.NAME]).trim() : ''), dept: n.dept || (r ? String(r[C.DEPT] || '') : '') || '', org: (r ? String(r[C.ORG] || '') : n.org) || '', sid: idKey_(n.staffId) }; });
+}
+/** Everyone registered (with a staff ID) can be voted for, listed by department. */
+/* a person's vote key: their staff ID, or (rows typed into the sheet without one) their lucky number */
+function pkey_(x) { return idKey_(x[C.SID]) || (Number(x[C.NO]) ? idKey_('NO' + Number(x[C.NO])) : ''); }
+function candidates_(exceptSid) {
+  const me = idKey_(exceptSid || '');
+  return rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() !== '' && pkey_(x) && (!me || pkey_(x) !== me))
+    .map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', org: String(x[C.ORG] || '').trim(), sid: idKey_(x[C.SID]), gender: gender_(x[C.GENDER]) }));
+}
+
+/** Public: check the voter (staff ID + last 4 digits of the phone used to register). */
+/** Voters are known by their lucky draw number (no staff ID or sign-in needed). */
+function voterByNo_(no) {
+  const n = parseInt(no, 10); if (!n) throw new Error('Please enter your lucky draw number.');
+  const r = rows_(ss_().getSheetByName(SHEET)).find(x => Number(x[C.NO]) === n && String(x[C.NAME]).trim());
+  if (!r) throw new Error('That lucky number isn’t registered. Please check the number on your registration screen.');
+  return { sid: pkey_(r), name: String(r[C.NAME]) };
+}
+/* King list = men, Queen list = women: from the gender column, else the name (bin / binti, a/l / a/p, s/o / d/o, titles, common first names); unknown names appear in both */
+const MALE_N_ = ['muhammad','mohd','mohamad','mohammad','mohamed','muhamad','muhd','mohd.','ahmad','abdul','abd','abdullah','amir','amirul','hafiz','haziq','faris','hakim','hafizuddin','iskandar','ismail','ibrahim','yusof','yusuf','zulkifli','zul','azman','azlan','khairul','syed','shahrul','shahril','faizal','firdaus','arif','arjun','ravi','kumar','raj','rajesh','suresh','ganesh','john','james','david','michael','daniel','peter','paul','mark','kevin','jason','ryan','adam','alex','kenji','lucas','muhammed','mustafa','hassan','hussein','omar','ali','aiman','danial','irfan','izzat','luqman','nabil','rizal','rosli','razak'];
+const FEMALE_N_ = ['nur','nurul','siti','noor','nor','norhayati','puteri','sharifah','aisyah','aishah','fatimah','fatima','zahra','nadia','nabila','farah','aina','ain','amira','amirah','hidayah','izzati','syafiqah','syazwani','zulaikha','maria','mary','sarah','sofia','sophia','grace','elena','anna','emily','jessica','jennifer','michelle','priya','devi','lakshmi','kavitha','mei','ling','hui','emma','olivia','chloe','rachel','nancy','linda','susan','rosnah','rohani','salmah','hasnah','zaleha','norazlina','nik nur'];
+function genderOf_(name, col) {
+  const g = gender_(col); if (g) return g;
+  const n = ' ' + String(name || '').toLowerCase().replace(/[.,()]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  if (/ (binti|bt|bte|binte|bintu) /.test(n) || / (a\/p|d\/o|ap) /.test(n) || /^ (puan|pn|cik|ms|mrs|miss|madam|mdm|datin|puteri|sharifah) /.test(n)) return 'Female';
+  if (/ (bin|b|ibni) /.test(n) || / (a\/l|s\/o|al) /.test(n) || /^ (encik|en|mr|tuan|sir|datuk|dato|syed|tengku) /.test(n)) return 'Male';
+  const words = n.trim().split(' ').filter(w => !/^(dr|prof|ir|ts|hj|haji|hjh|hajah|assoc|ap)$/.test(w)), first = words[0] || '';
+  if (FEMALE_N_.indexOf(first) >= 0) return 'Female';
+  if (MALE_N_.indexOf(first) >= 0) return 'Male';
+  if (/^(hjh|hajah)$/.test(n.trim().split(' ')[0])) return 'Female';
+  const f = words.some(w => FEMALE_N_.indexOf(w) >= 0), m = words.some(w => MALE_N_.indexOf(w) >= 0);
+  return f && !m ? 'Female' : m && !f ? 'Male' : '';
+}
+/** Public: the voting list (King = men, Queen = women) and, when a lucky number is given, whether that person has voted. */
+function apiVoteList(form) {
+  const s = settings_(), labels = awardLabels_(s);
+  if (!yes_(s['Voting open'], 'NO')) return { open: false, labels: labels };
+  const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() && pkey_(x));
+  const list = regs.map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', staffId: idKey_(x[C.SID]), g: genderOf_(x[C.NAME], x[C.GENDER]) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  let out = { open: true, labels: labels, kings: list.filter(p => p.g !== 'Female'), queens: list.filter(p => p.g !== 'Male') };
+  if (nomMode_()) {   /* nominees chosen by the committee, with their photos */
+    const th = thumbs_(), one = cat => pool_(cat, '').slice(0, 40).map(n => ({ id: n.id, name: n.name, dept: n.dept || '', staffId: n.sid || '', photo: th[n.id] || '' }));
+    out = { open: true, labels: labels, nominees: true, kings: one('KING'), queens: one('QUEEN') };
+  }
+  const no = parseInt(form && form.luckyNo, 10);
+  if (no) { const me = regs.find(x => Number(x[C.NO]) === no);
+    if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; } }
+  return out;
+}
+function voter_(form) {
+  if (form && form.luckyNo) return voterByNo_(form.luckyNo);
+  const mode = voteMode_(settings_());
+  if (mode === 'OPEN') {
+    const dev = String((form && form.deviceId) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+    if (!dev) throw new Error('Please allow this page to save on your phone (turn off private browsing), then try again.');
+    return { sid: idKey_('PHONE' + dev), name: 'Guest', open: true };
+  }
+  const raw = String((form && form.staffId) || '').trim();
+  if (raw && !/[A-Za-z]/.test(raw) && raw.replace(/\D/g, '').length >= 9) throw new Error('Please vote with your staff ID.');
+  if (false) {
+    const pk = phoneKey_(raw);
+    const g = rows_(ss_().getSheetByName(SHEET)).find(x => phoneKey_(x[C.PHONE]) === pk && String(x[C.NAME]).trim());
+    if (!g) throw new Error('This phone number hasn’t registered for the gala. Please register first, then vote.');
+    if (idKey_(g[C.SID])) throw new Error('Staff, please vote with your staff ID.');
+    if (!yes_(settings_()['Guests can vote'], 'YES')) throw new Error('King & Queen voting is for staff only. Thank you for joining us tonight!');
+    return { sid: idKey_('GUEST' + pk), name: String(g[C.NAME]) };
+  }
+  const sid = idKey_(raw), last4 = String((form && form.phone4) || '').replace(/\D/g, '');
+  if (!sid) throw new Error('Please enter your staff ID.');
+  const r = rows_(ss_().getSheetByName(SHEET)).find(x => idKey_(x[C.SID]) === sid && String(x[C.NAME]).trim());
+  if (!r) throw new Error('This staff ID hasn’t registered for the gala. Please register first, then vote.');
+  const ph = phoneKey_(r[C.PHONE]);
+  if (mode === 'FULL' && ph && ph.slice(-4) !== last4) throw new Error('The last 4 digits of your phone number don’t match your registration.');
+  /* AUTO: staff ID is enough on the phone used to register; on any other phone, also the last 4 digits of the registered phone number */
+  if (mode === 'AUTO' && ph) {
+    const dev = String((form && form.deviceId) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+    if (!(dev && String(r[C.DEV] || '') === dev)) {
+      if (!last4) throw new Error('This isn’t the phone you registered with. Please also enter the last 4 digits of your registered phone number.');
+      if (ph.slice(-4) !== last4) throw new Error('The last 4 digits of your phone number don’t match your registration.');
+    }
+  }
+  return { sid: sid, name: String(r[C.NAME]) };
+}
+function apiVoteCheck(form) {
+  const v = voter_(form);
+  const mine = votes_().filter(x => idKey_(x[1]) === v.sid);
+  const voted = { QUEEN: mine.some(x => x[3] === 'QUEEN'), KING: mine.some(x => x[3] === 'KING') };
+  if (nomMode_()) {
+    /* nominee mode: the photographed nominees for each award, with a small photo */
+    const th = thumbs_(), noms = [];
+    CATS.forEach(cat => pool_(cat, '').forEach(c => noms.push({ id: c.id, cat: cat, name: c.name, dept: c.dept, org: c.org, staffId: c.sid, photo: th[c.id] || '' })));
+    return { name: v.name, voted: voted, nomineeMode: true, nominees: noms };
+  }
+  const list = candidates_(v.open ? '' : v.sid).map(c => ({ id: c.id, name: c.name, dept: c.dept, org: c.org, staffId: c.sid }))
+    .sort((a, b) => a.dept.localeCompare(b.dept) || a.name.localeCompare(b.name));
+  return { name: v.name, voted: voted, candidates: list };
+}
+
+/** Public: cast votes. One vote per staff ID per award, and one voter per phone. */
+function apiVote(form) {
+  form = form || {};
+  const s = settings_();
+  if (!yes_(s['Voting open'], 'NO')) throw new Error('Voting is closed.');
+  const v = voter_(form);
+  const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  const lock = lockOrFail_();
+  try {
+    const nomMode = nomMode_(), noms = nomMode ? null : candidates_(''), vs = ss_().getSheetByName(VOTES), all = votes_();
+    if (device && !v.open) { const other = all.find(x => String(x[6]) === device && idKey_(x[1]) !== v.sid); if (other) throw new Error('This phone has already been used to vote by someone else. Each person votes on their own phone.'); }
+    const rows = []; const done = {};
+    CATS.forEach(cat => {
+      const pick = String(form[cat.toLowerCase()] || '').trim(); if (!pick) return;
+      const n = (nomMode ? pool_(cat, '') : noms).find(x => x.id === pick); if (!n) throw new Error('That person can’t be chosen. Please reload the page and choose again.');
+      if (all.some(x => idKey_(x[1]) === v.sid && x[3] === cat)) { done[cat] = 'already'; return; }
+      rows.push([new Date(), v.sid, v.name, cat, n.id, n.name, device]); done[cat] = 'ok';
+    });
+    if (!rows.length && !Object.keys(done).length) throw new Error('Please choose who you’re voting for.');
+    const hadVoted = all.some(x => idKey_(x[1]) === v.sid);
+    if (!hadVoted && CATS.some(c => !String(form[c.toLowerCase()] || '').trim())) throw new Error('Please choose one King and one Queen, then send your vote.');
+    if (rows.length) { vs.getRange(vs.getLastRow() + 1, 1, rows.length, V_HEAD.length).setValues(rows); SpreadsheetApp.flush(); }
+    return { name: v.name, result: done };
+  } finally { lock.releaseLock(); }
+}
+
+/** Staff: full awards state with live counts. */
+function awardsState_() {
+  const s = settings_(), all = votes_();
+  /* nominees = everyone who received at least one vote, per award */
+  const people = {}; candidates_('').forEach(c => { people[c.id] = c; });
+  const count = {}, noms = [];
+  (nomMode_() ? nominees_() : []).forEach(n => { const k = n.cat + '|' + n.id; if (count[k] === undefined){ count[k] = 0; const p = people[n.id] || {}; noms.push({ id: n.id, cat: n.cat, name: p.name || n.name, staffId: p.sid || idKey_(n.staffId), dept: p.dept || n.dept, org: p.org || n.org || '' }); } });
+  all.forEach(x => { const k = x[3] + '|' + x[4]; if (count[k] === undefined) { count[k] = 0; const p = people[x[4]] || {}; noms.push({ id: String(x[4]), cat: String(x[3]), name: p.name || String(x[5]), staffId: p.sid || '', dept: p.dept || '', org: p.org || '' }); } count[k]++; });
+  const voters = new Set(all.map(x => idKey_(x[1])));
+  return {
+    open: yes_(s['Voting open'], 'NO'), check: voteMode_(s), labels: awardLabels_(s), music: String(s['Awards music'] || '').trim(),
+    finalMusic: String(s['Finalists music'] || '').trim(), bgMusic: String(s['Awards background music'] || '').trim(),
+    guestsVote: false,
+    finalists: Math.max(0, Math.min(20, parseInt(s['Finalists on stage'], 10) || 0)) || (String(s['Finalists on stage']).trim() === '0' ? 0 : 3),
+    voters: voters.size, totalVotes: all.length,
+    perCat: { QUEEN: all.filter(x => x[3] === 'QUEEN').length, KING: all.filter(x => x[3] === 'KING').length },
+    allStaff: true,
+    nominees: noms.map(n => ({ id: n.id, cat: n.cat, name: n.name, staffId: n.staffId, dept: n.dept, org: n.org || '', votes: count[n.cat + '|' + n.id] || 0 }))
+      .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name))
+  };
+}
+function apiAwardsState(pin) { apiCheckPin(pin); return awardsState_(); }
+/** Staff: registration switches (used by the dashboard settings). */
+function apiRegSettings(pin) {
+  apiCheckPin(pin); const s = settings_();
+  const t = tableSettings_(s);
+  const regRows = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() !== '');
+  const deptCounts = {}; regRows.forEach(x => { const d = String(x[C.DEPT] || 'Other'); deptCounts[d] = (deptCounts[d] || 0) + 1; });
+  return { open: isOpen_(s), staffIdRequired: yes_(s['Staff ID required'], 'YES'), guestOpen: false, departments: departments_(s), deptCounts: deptCounts, deptTables: t.raw, staffList: staffList_().size, prefixes: prefixes_(s).join(', '),
+    seats: t.seats, tables: t.count, reserved: t.reserved.join(', '), showTable: showTable_(s), tableList: tablesSummary_(), vips: vips_(),
+    emailRequired: yes_(s['Staff email required'], 'YES'), emailDomains: domList_(s['Staff email domains']).join(', '), emailBlocked: domList_(s['Blocked email domains']).join(', ') };
+}
+function apiSaveRegSettings(pin, o) {
+  apiCheckPin(pin); o = o || {};
+  if (o.open !== undefined) setSetting_('Registration open', o.open ? 'YES' : 'NO');
+  if (o.staffIdRequired !== undefined) setSetting_('Staff ID required', o.staffIdRequired ? 'YES' : 'NO');   /* YES = Staff ID, NO = work email */
+  if (o.seats !== undefined) setSetting_('Seats per table', Math.max(1, Math.min(50, parseInt(o.seats, 10) || 10)));
+  if (o.tables !== undefined) setSetting_('Number of tables', Math.max(0, Math.min(500, parseInt(o.tables, 10) || 0)));
+  if (o.reserved !== undefined) setSetting_('Reserved tables', String(o.reserved || '').split(/[^0-9]+/).filter(Boolean).slice(0, 100).join(', '));
+  if (o.showTable !== undefined) setSetting_('Show table number', o.showTable ? 'YES' : 'NO');
+  if (o.deptTables !== undefined) {
+    const out = {}; Object.keys(o.deptTables || {}).slice(0, 200).forEach(d => {
+      const ns = String(o.deptTables[d] || '').split(/[^0-9]+/).map(x => parseInt(x, 10)).filter(x => x > 0 && x <= 500);
+      if (ns.length) out[clean_(d)] = ns; });
+    setSetting_('Department tables', JSON.stringify(out));
+  }
+  if (o.emailRequired !== undefined) setSetting_('Staff email required', o.emailRequired ? 'YES' : 'NO');
+  if (o.emailDomains !== undefined) setSetting_('Staff email domains', domList_(o.emailDomains).slice(0, 20).join(', '));
+  if (o.emailBlocked !== undefined) setSetting_('Blocked email domains', domList_(o.emailBlocked).slice(0, 20).join(', '));
+  if (o.prefixes !== undefined) setSetting_('Allowed staff ID prefixes', String(o.prefixes || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).slice(0, 20).join(', '));
+  SpreadsheetApp.flush();
+  return apiRegSettings(pin);
+}
+/** Staff: everything the dashboard settings need, in one round trip (faster). */
+function apiAdminState(pin) {
+  apiCheckPin(pin); const s = settings_();
+  return { reg: apiRegSettings(pin), draw: drawState_(), awards: awardsState_() };
+}
+/** Staff: every vote, for the "All votes" download. */
+function apiVoteRows(pin) {
+  apiCheckPin(pin);
+  let tz = 'Asia/Kuala_Lumpur'; try { tz = Session.getScriptTimeZone(); } catch (e) {}
+  const fmt = d => { try { return Utilities.formatDate(d, tz, 'd MMM yyyy h:mm a'); } catch (e) { return d.toLocaleString(); } };
+  return votes_().map(x => ({ time: x[0] instanceof Date ? fmt(x[0]) : String(x[0]), voterId: String(x[1]).indexOf('PHONE') === 0 ? '(open vote)' : String(x[1]),
+    voter: String(x[2]), cat: String(x[3]), nominee: String(x[5]) }));
+}
+
+function apiSaveNominees(pin, list) {
+  apiCheckPin(pin);
+  const rows = (list || []).map(n => [idKey_(n && n.staffId) ? cid_(n.staffId) : (String((n && n.id) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 20) || Utilities.getUuid().slice(0, 8)),
+    CATS.indexOf(String(n && n.cat).toUpperCase()) >= 0 ? String(n.cat).toUpperCase() : '', clean_(n && n.name), idKey_(n && n.staffId), clean_(n && n.dept), clean_(n && n.org)])
+    .filter(r => r[1] && r[2]);
+  const lock = lockOrFail_();
+  try {
+    const ns = ss_().getSheetByName(NOMINEES);
+    if (ns.getLastRow() > 1) ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).clearContent();
+    if (rows.length) ns.getRange(2, 1, rows.length, N_HEAD.length).setNumberFormat('@').setValues(rows);
+    SpreadsheetApp.flush(); NOM_CACHE = null;
+    return awardsState_();
+  } finally { lock.releaseLock(); }
+}
+function apiSetVoting(pin, open) { apiCheckPin(pin); setSetting_('Voting open', open ? 'YES' : 'NO'); SpreadsheetApp.flush(); return awardsState_(); }
+function apiSaveAwardSettings(pin, o) {
+  apiCheckPin(pin); o = o || {};
+  const m = String(o.music || '').trim().slice(0, 300);
+  const ok = !m || /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(m) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(m);
+  if (!ok) throw new Error('Music must be an MP3 file name (like awards.mp3) or a YouTube link.');
+  if (o.queen !== undefined) setSetting_('Queen award name', clean_(o.queen) || 'Queen of the Night');
+  if (o.king !== undefined) setSetting_('King award name', clean_(o.king) || 'King of the Night');
+  if (o.music !== undefined) setSetting_('Awards music', m);
+  if (o.finalMusic !== undefined) {
+    const fm = String(o.finalMusic || '').trim().slice(0, 300);
+    const okf = !fm || /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(fm) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(fm);
+    if (!okf) throw new Error('Finalists music must be an MP3 file name (like runway.mp3) or a YouTube link.');
+    setSetting_('Finalists music', fm);
+  }
+  if (o.bgMusic !== undefined) {
+    const bm = String(o.bgMusic || '').trim().slice(0, 300);
+    const okb = !bm || /^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(bm) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(bm);
+    if (!okb) throw new Error('Background music must be an MP3 file name (like kingqueen.mp3) or a YouTube link.');
+    setSetting_('Awards background music', bm);
+  }
+  if (o.finalists !== undefined) setSetting_('Finalists on stage', Math.max(0, Math.min(20, parseInt(o.finalists, 10) || 0)));
+  if (o.guestsVote !== undefined) setSetting_('Guests can vote', o.guestsVote ? 'YES' : 'NO');
+  if (o.check) setSetting_('Voter check', o.check === 'OPEN' ? 'OPEN' : o.check === 'STAFFID' ? 'STAFF ID' : o.check === 'AUTO' ? 'STAFF ID (SAME PHONE)' : 'STAFF ID + PHONE');
+  SpreadsheetApp.flush();
+  return awardsState_();
+}
+/* ------------------------------------------------------------------ */
+/* Finalist photos for the King & Queen screen (small JPEGs kept in the sheet) */
+/* ------------------------------------------------------------------ */
+function apiAwardPhotos(pin) {
+  apiCheckPin(pin);
+  const sh = ss_().getSheetByName(PHOTOS), out = {};
+  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, PH_HEAD.length).getValues().forEach(x => { if (String(x[0]).trim() && String(x[2]).indexOf('data:image/') === 0) out[String(x[0]).trim()] = String(x[2]); });
+  /* nominees and voted-for staff without an award photo: their registration photo */
+  const need = {};
+  nominees_().forEach(n => { if (!out[n.id] && idKey_(n.staffId)) need[n.id] = idKey_(n.staffId); });
+  const people = {}; candidates_('').forEach(c => { people[c.id] = c.sid; });
+  votes_().forEach(x => { const id = String(x[4]); if (!out[id] && people[id]) need[id] = people[id]; });
+  const ph = staffPhotos_(Object.values(need));
+  Object.keys(need).forEach(id => { const p = ph[need[id]]; if (p && p.photo) out[id] = p.photo; });
+  return out;
+}
+function apiSaveAwardPhoto(pin, id, name, photo, thumb) {
+  apiCheckPin(pin);
+  id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40); photo = String(photo || '');
+  if (!id) throw new Error('Choose a nominee first.');
+  if (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(photo)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
+  if (photo.length > 49000) throw new Error('That photo is too large. Please choose a smaller picture.');
+  thumb = String(thumb || ''); if (thumb && (thumb.length > 20000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(thumb))) thumb = '';
+  const lock = lockOrFail_();
+  try {
+    const sh = ss_().getSheetByName(PHOTOS);
+    if (typeof sh.getLastColumn === 'function' && sh.getLastColumn() < PH_HEAD.length) sh.getRange(1, PH_HEAD.length).setValue('Thumb').setFontWeight('bold');
+    const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]).trim()) : [];
+    const i = ids.indexOf(id);
+    if (!photo) { if (i >= 0) sh.deleteRow(i + 2); }
+    else if (i >= 0) sh.getRange(i + 2, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]);
+    else sh.appendRow([id, clean_(name), photo, new Date(), thumb]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return apiAwardPhotos(pin);
+}
+/** Counter staff: list of nominees with small photos. */
+function apiNominees(pin) {
+  apiCheckPin(pin);
+  const th = thumbs_(), reg = {};
+  rows_(ss_().getSheetByName(SHEET)).forEach(x => { if (idKey_(x[C.SID])) reg[idKey_(x[C.SID])] = x; });
+  return nominees_().map(n => { const r = reg[idKey_(n.staffId)];
+    return { id: n.id, cat: n.cat, name: n.name || (r ? String(r[C.NAME]).trim() : ''), staffId: n.staffId, dept: n.dept || (r ? String(r[C.DEPT] || '') : ''), org: r ? String(r[C.ORG] || '') : n.org, photo: th[n.id] || '' }; });
+}
+/** Counter staff: add (or update) a nominee from the registrations, with the photo taken at the counter. */
+function apiAddNominee(pin, o) {
+  apiCheckPin(pin); o = o || {};
+  const cat = String(o.cat || '').toUpperCase(); if (CATS.indexOf(cat) < 0) throw new Error('Choose King or Queen.');
+  const sid = idKey_(o.staffId);
+  const r = sid ? rows_(ss_().getSheetByName(SHEET)).find(x => idKey_(x[C.SID]) === sid && String(x[C.NAME]).trim()) : null;
+  if (sid && !r && !o.manual) throw new Error('That staff ID hasn’t registered yet. Register them first.');
+  const name = clean_(o.name) && o.manual ? clean_(o.name) : r ? String(r[C.NAME]).trim() : clean_(o.name); if (!name) throw new Error('Type the nominee’s name.');
+  const id = sid ? cid_(sid) : Utilities.getUuid().slice(0, 8);
+  const lock = lockOrFail_();
+  try {
+    const ns = ss_().getSheetByName(NOMINEES);
+    if (typeof ns.getLastColumn === 'function' && ns.getLastColumn() < N_HEAD.length) ns.getRange(1, N_HEAD.length).setValue('Organisation').setFontWeight('bold');
+    const all = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues() : [];
+    const i = all.findIndex(x => String(x[0]).trim() === id && String(x[1]).trim().toUpperCase() === cat);
+    const row = [id, cat, name, sid, (o.manual && clean_(o.dept)) || (r ? String(r[C.DEPT] || '') : clean_(o.dept)), r ? String(r[C.ORG] || '') : (clean_(o.org) || (typeof orgFromSid_ === 'function' ? orgFromSid_(sid) : ''))];
+    if (i >= 0) ns.getRange(i + 2, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
+    else ns.getRange(ns.getLastRow() + 1, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
+    SpreadsheetApp.flush(); NOM_CACHE = null;
+  } finally { lock.releaseLock(); }
+  if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb);
+  return apiNominees(pin);
+}
+function apiRemoveNominee(pin, id, cat) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const ns = ss_().getSheetByName(NOMINEES);
+    const all = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues() : [];
+    for (let i = all.length - 1; i >= 0; i--) if (String(all[i][0]).trim() === String(id) && (!cat || String(all[i][1]).toUpperCase() === String(cat).toUpperCase())) ns.deleteRow(i + 2);
+    SpreadsheetApp.flush(); NOM_CACHE = null;
+  } finally { lock.releaseLock(); }
+  return apiNominees(pin);
+}
+/** Staff: clear test data before the real event. Settings, prizes and the staff PIN stay.
+ *  Phones used for testing can register and vote again: pages compare 'Data reset at' and forget what they remembered. */
+function apiClearData(pin, o) {
+  apiCheckPin(pin); o = o || {};
+  const lock = lockOrFail_();
+  const wipe = (name, width) => { const sh = ss_().getSheetByName(name); if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(width || 1, typeof sh.getLastColumn === 'function' ? sh.getLastColumn() : 0)).clearContent(); };
+  const done = [];
+  try {
+    if (o.regs) { wipe(SHEET, HEADERS.length); wipe(STAFF_PH, SP_HEAD.length); done.push('registrations, photos, lucky numbers and tables'); }
+    if (o.draw || o.regs) { wipe(WINNERS, W_HEAD.length); done.push('lucky draw winners'); }
+    if (o.votes || o.regs) { wipe(VOTES, V_HEAD.length); done.push('King & Queen votes'); }
+    if (o.noms) { NOM_CACHE = null; wipe(NOMINEES, N_HEAD.length); wipe(PHOTOS, PH_HEAD.length); done.push('nominees and their photos'); }
+    if (o.lsa) { wipe(LSA, LSA_HEAD.length); done.push('Long Service Award recipients'); }
+    if (o.vip) { wipe(VIPS, VIP_HEAD.length); done.push('VIP guests'); }
+    if (o.closeVoting) setSetting_('Voting open', 'NO');
+    setSetting_('Data reset at', new Date().toISOString());
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { cleared: done, resetAt: String(settings_()['Data reset at'] || '') };
+}
+function apiResetVotes(pin) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try { const vs = ss_().getSheetByName(VOTES); if (vs.getLastRow() > 1) vs.getRange(2, 1, vs.getLastRow() - 1, V_HEAD.length).clearContent(); SpreadsheetApp.flush(); return awardsState_(); }
+  finally { lock.releaseLock(); }
+}
+
+/**
+ * The website version of the pages sends {action, args} here.
+ * Because it is called without Google sign-in, phones signed in to several Google
+ * accounts no longer see "Sorry, unable to open the file at present".
+ * Staff actions still check the staff PIN inside each function.
+ */
+function doPost(e) {
+  const allowed = {
+    apiConfig: apiConfig, apiRegister: apiRegister, apiMyReg: apiMyReg, apiCheckPin: apiCheckPin, apiDashboard: apiDashboard,
+    apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
+    apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
+    apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes
+  };
+  let out;
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const fn = allowed[body.action];
+    if (!fn) throw new Error('Unknown request.');
+    out = { ok: true, result: fn.apply(null, Array.isArray(body.args) ? body.args : []) };
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err).replace(/^Exception:\s*/, '') };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}

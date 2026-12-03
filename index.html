@@ -1246,6 +1246,7 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 /* nominee manual entry */
 .nm-add{display:flex;gap:.7rem;align-items:flex-start;padding:.6rem;border-radius:12px;border:1px dashed rgba(242,207,115,.5);background:rgba(242,207,115,.05);margin-bottom:.4rem}
 .nm-new{width:84px!important;flex:none}
+.nm-prev{cursor:default;opacity:.92}.nm-prev span{opacity:.55;font-size:1.9rem}
 .nm-new img{width:100%;height:100%;object-fit:cover}
 .nm-fields{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem;align-items:center}
 .nm-fields input,.nm-fields select{padding:.42rem .6rem;font-size:.8rem;min-height:0;border-radius:9px}
@@ -2540,7 +2541,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "121";
+const APP_BUILD = "122";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3447,7 +3448,8 @@ function viewDashboard(){
     }
     const nImg = el("img", {alt:"", hidden:true}), nPick = el("input", {type:"file", accept:"image/*", hidden:true}), nCam = el("input", {type:"file", accept:"image/*", capture:"environment", hidden:true});
     const nNote = el("small", {class:"nm-note muted"});
-    const nBox = el("button", {type:"button", class:"nm-pic nm-new", title:"Photo", onclick:() => nPick.click()}, nImg, el("span", {text:"📷"}));
+    /* preview only: the picture comes from Camera or Gallery below, or from the registration */
+    const nBox = el("div", {class:"nm-pic nm-new nm-prev", title:"Photo preview"}, nImg, el("span", {text:"🖼"}));
     const usePhoto = async f => { if (!f) return; nNote.textContent = "Preparing photo…";
       try{ nPh = await regPhotoFile(f); nTh = await thumbFromFile(f); nHd = await hdPhotoFile(f); nImg.src = nPh; nImg.hidden = false; nBox.querySelector("span").hidden = true; nNote.textContent = "✓ Photo ready: it uploads with Add nominee."; }
       catch(e){ nNote.textContent = ""; toast(errText(e)); } };

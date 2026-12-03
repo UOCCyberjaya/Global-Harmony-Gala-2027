@@ -729,6 +729,11 @@ body.dashmode .pbar-r{position:fixed;top:.6rem;right:.6rem}
 .pbar-btn b{display:none!important}
 .pbar-btn{justify-content:center;width:42px;height:42px;min-height:0;padding:0!important;border-radius:50%}
 .pbar-btn span{font-size:1.2rem}
+/* Logout keeps its word next to the door, except on a phone */
+.pbar-btn.pbar-out{width:auto;padding:0 .95rem 0 .7rem!important;border-radius:999px;gap:.35rem;border-color:rgba(255,156,203,.55);color:#FFC1DE}
+.pbar-btn.pbar-out b{display:inline!important;font-size:.78rem;letter-spacing:.04em}
+.pbar-btn.pbar-out:hover{background:rgba(255,120,180,.18)}
+@media (max-width:640px){ .pbar-btn.pbar-out{width:42px;padding:0!important;border-radius:50%} .pbar-btn.pbar-out b{display:none!important} }
 .pbar-btn.on{background:rgba(242,207,115,.25)}
 /* side menu sections */
 .sb-sec{margin:0;padding:.55rem .2rem .25rem;font-size:.56rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;text-align:center;color:#C9A6FF;border-bottom:1px solid rgba(242,207,115,.14)}
@@ -999,6 +1004,8 @@ body.dashmode #app{max-width:1500px}
 body:not(.sb-open) .sb .sb-head{width:72px!important}
 body.dashmode.sb-open{padding-left:66px!important}
 .pbar-btn{width:34px!important;height:34px!important}
+.pbar-btn.pbar-out{width:auto!important;padding:0 .8rem 0 .6rem!important}
+.pbar-btn.pbar-out b{font-size:.7rem}
 .pbar-btn span{font-size:.95rem!important}
 body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
 .db-rank{gap:.3rem!important}
@@ -2541,7 +2548,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "122";
+const APP_BUILD = "123";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2562,12 +2569,13 @@ function pinGateCard(title, sub, btnText, onPin){
   const msg = el("p", {class:"msg", role:"status", text:note});
   const btn = el("button", {class:"btn primary", type:"submit", text:btnText});
   const f = el("form", null, inp, msg, btn);
-  f.addEventListener("submit", e => { e.preventDefault(); const v = inp.value.trim(); if (!v){ inp.focus(); return; }
-    btn.disabled = true; btn.textContent = "Opening…";
-    /* open straight away; the PIN is checked at the same time (a wrong PIN comes back here with a message) */
-    PIN.set(v);
-    call("apiCheckPin", v).catch(err => { if (isPinErr(err)){ PIN.del(); try{ sessionStorage.setItem("ghg-pinmsg", "Wrong staff PIN. Please try again."); }catch(e2){} location.reload(); } });
-    onPin(v); });
+  f.addEventListener("submit", async e => { e.preventDefault(); const v = inp.value.trim(); if (!v){ inp.focus(); return; }
+    btn.disabled = true; btn.textContent = "Checking PIN…"; msg.textContent = "";
+    /* the PIN is checked here first: a wrong PIN stays on this page with a message */
+    try{ await call("apiCheckPin", v); }
+    catch(err){ btn.disabled = false; btn.textContent = btnText; inp.value = ""; inp.focus();
+      msg.textContent = isPinErr(err) ? "Wrong staff PIN. Please try again." : "Could not check the PIN: " + errText(err); return; }
+    PIN.set(v); btn.textContent = "Opening…"; onPin(v); });
   app.append(el("div", {class:"card center pin-gate"}, el("p", {class:"pg-lock", "aria-hidden":"true", text:"🔐"}), el("h2", {text:title}), el("p", {class:"muted", text:sub}), f));
   setTimeout(() => inp.focus(), 30);
 }
@@ -2576,6 +2584,12 @@ const PIN = {
   set(v){ try{ sessionStorage.setItem("ghg-pin", v); localStorage.setItem("ghg-pin", v); }catch(e){} },
   del(){ try{ sessionStorage.removeItem("ghg-pin"); localStorage.removeItem("ghg-pin"); }catch(e){} }
 };
+/* Logout: forgets the staff PIN on this device and goes back to the PIN page (other staff pages ask for it again too) */
+function logoutStaff(){
+  if (!confirm("Log out of the dashboard?")) return;
+  PIN.del(); try{ sessionStorage.setItem("ghg-pinmsg", "You have logged out."); }catch(e){}
+  location.replace(pageUrl("dashboard"));
+}
 function localUrl(url){   /* in the Claude preview, pages are #views of this same file */
   if (!window.__PREVIEW) return url;
   const h = url.indexOf("#"); return location.href.split("#")[0] + (h >= 0 ? url.slice(h) : "");
@@ -3728,7 +3742,9 @@ function viewDashboard(){
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("📊", "Voting", () => openSet("vote")),
       sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")));   /* "Copy Demo Data" removed from the menu (importDemo stays for the console) */
+      sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger"),   /* "Copy Demo Data" removed from the menu (importDemo stays for the console) */
+      el("p", {class:"sb-sec", text:"Account"}),
+      sideItem("🚪", "Logout", logoutStaff)));
   /* copy registrations from the Demo sheet: read them from the Demo link (AJAX), save them here */
   function importDemo(){
     const DEMO = "https://script.google.com/macros/s/AKfycbz-LqSpkU2MoQ6f_lpfujrstRI8NuJX8VXITolHSNSiU3nIiK0Az_Hj4nz5vJsXv53wRQ/exec";
@@ -3777,11 +3793,11 @@ function viewDashboard(){
   const isRail = () => railMQ.matches;
   function setSide(on){
     if (isRail()){ document.body.classList.add("sb-open"); document.body.classList.toggle("sb-pin", on); side.classList.toggle("hov", false);
-      side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-pin", on ? "1" : "0"); }catch(e){} return; }
+      side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-sbpin", on ? "1" : "0"); }catch(e){} return; }
     document.body.classList.toggle("sb-open", on); side.querySelector(".sb-head").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
   function railMode(){
     document.body.classList.toggle("sb-rail", isRail());
-    if (isRail()){ let pin = null; try{ pin = localStorage.getItem("ghg-pin"); }catch(e){} setSide(pin === "1"); }
+    if (isRail()){ let pin = null; try{ pin = localStorage.getItem("ghg-sbpin"); }catch(e){} setSide(pin === "1"); }
     else { let st = null; try{ st = localStorage.getItem("ghg-side"); }catch(e){} document.body.classList.remove("sb-pin"); setSide(innerWidth >= 900 ? st !== "0" : false); }
   }
   railMode();
@@ -3796,7 +3812,7 @@ function viewDashboard(){
     side.querySelectorAll(".sb-list [title]").forEach(x => { x.dataset.tip = x.title; if (isRail()) x.removeAttribute("title"); });
     side.querySelector(".sb-head").title = "Pin the menu open (☰)"; }
   document.body.append(side, sideBack);
-  pageBar({home:false});
+  pageBar({home:false, logout:true});
   /* voting switch, right on the dashboard */
   const vState = el("span", {class:"vc-state"}, "Voting: …");
   const vBtn = el("button", {class:"btn primary vc-btn", type:"button", text:"…", onclick:async () => {
@@ -5091,7 +5107,8 @@ function pageBar(opts){
   const left = opts.home === false ? el("span") : el("div", {class:"pbar-l"},
     el("button", {class:"pbar-btn", type:"button", title:"Back (B)", "aria-label":"Back", onclick:e => { e.stopPropagation(); goBack(); }}, el("span", {"aria-hidden":"true", text:"‹"})),
     el("button", {class:"pbar-btn", type:"button", title:"Dashboard", "aria-label":"Dashboard", onclick:e => { e.stopPropagation(); goHome(); }}, el("span", {"aria-hidden":"true", text:"⌂"})));
-  const bar = el("nav", {class:"pbar" + (opts.stage ? " stage" : ""), "aria-label":"Page"}, left, el("div", {class:"pbar-r"}, fsBtn));
+  const outBtn = opts.logout ? el("button", {class:"pbar-btn pbar-out", type:"button", title:"Logout", "aria-label":"Logout", onclick:e => { e.stopPropagation(); logoutStaff(); }}, el("span", {"aria-hidden":"true", text:"🚪"}), el("b", {text:"Logout"})) : null;
+  const bar = el("nav", {class:"pbar" + (opts.stage ? " stage" : ""), "aria-label":"Page"}, left, el("div", {class:"pbar-r"}, outBtn, fsBtn));
   document.body.append(bar);
   const paintFs = () => { let on = false; try{ on = !!(IN_VIEWER ? window.top.document : document).fullscreenElement; }catch(e){} fsBtn.title = on ? "Exit full screen (F)" : "Full screen (F)"; fsBtn.classList.toggle("on", on); };
   document.addEventListener("fullscreenchange", paintFs); try{ if (IN_VIEWER) window.top.document.addEventListener("fullscreenchange", paintFs); }catch(e){} paintFs();

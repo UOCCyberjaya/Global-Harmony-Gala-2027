@@ -73,6 +73,7 @@ select option{background:#221650;color:#FBF3DC}
 input::placeholder{color:rgba(200,189,230,.6)}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:.5rem;margin-top:.75rem}
 .msg{color:var(--warn);font-weight:600;min-height:1.2em;margin:.6rem 0 0}
+.msg .rg-srv{display:block;margin-top:.35rem;font-size:.78rem;font-weight:400;opacity:.75;word-break:break-word}
 .status{font-weight:700;margin:0 0 .4rem;color:var(--ok)}
 .status.warn{color:var(--warn)}
 .who{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.4rem);font-weight:700;line-height:1.1;margin:.2rem 0}
@@ -2566,7 +2567,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "129";
+const APP_BUILD = "130";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2893,9 +2894,12 @@ function viewForm(){
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
     }catch(err){
       /* the server still runs the old Code.gs, which only accepts UOC / MG / SMR staff IDs */
-      msg.textContent = emailMode && /must start with|staff ID/i.test(errText(err)) && !/already/i.test(errText(err))
+      const oldServer = emailMode && /must start with|staff ID/i.test(errText(err)) && !/already/i.test(errText(err));
+      msg.textContent = oldServer
         ? "Registration by work email isn’t switched on at the server yet. Please go to the registration counter. (Committee: deploy PATCH-work-email-Code.gs.md, then set “Staff ID required” = NO.)"
         : errText(err);
+      /* the server's own words, so the committee can see which check rejected it */
+      if (oldServer || (err && err.detail)) msg.append(el("small", {class:"rg-srv", text:"Server said: " + (err && err.detail ? err.detail : errText(err))}));
       btn.disabled = false; btn.textContent = "Register"; }
   });
   app.append(el("div", {class:"card rg-card"}, el("h2", {class:"center", text:"Staff Registration"}), form));

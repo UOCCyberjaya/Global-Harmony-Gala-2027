@@ -2567,7 +2567,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "130";
+const APP_BUILD = "131";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2883,6 +2883,9 @@ function viewForm(){
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = "";
     try{
       const r = await call("apiRegister", {name:n, staffId:sv, email: (B.askEmail || emailMode) ? ev : "", org, gender, dept:d, deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
+      /* the server said ok but sent nothing back: apiRegisterRow_ in Code.gs returned undefined (for example a pasted
+         copy of the function sitting inside the old one), so no row was written either */
+      if (!r || typeof r !== "object" || r.luckyNo === undefined){ const e2 = new Error("The server accepted the request but sent no result, so you are not registered yet. Please go to the registration counter."); e2.detail = "apiRegister returned " + JSON.stringify(r) + ". Committee: in Code.gs, apiRegisterRow_ returns nothing. Check that the pasted function is not nested inside the old function apiRegisterRow_ (there must be exactly one), then deploy a New version."; throw e2; }
       if (emailMode && r && !r.staffId) r.staffId = sv;   /* the photo and "my registration" look-ups use the same ID the server stored */
       /* the lucky number shows at once; the photo uploads in the background */
       if (photo && r && r.staffId){

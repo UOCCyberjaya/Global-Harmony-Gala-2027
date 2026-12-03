@@ -794,7 +794,13 @@ body.dashmode #app>details,body.dashmode #app>.card.db-vote{content-visibility:a
 
 
 /* ===== dashboard: tiles, staff list, tools ===== */
-.db-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin:.4rem 0 1rem}
+.db-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin:.4rem 0 1rem}
+.db-tile-rsvp{cursor:pointer;transition:border-color .15s,transform .15s}
+.db-tile-rsvp:hover{border-color:rgba(242,207,115,.8);transform:translateY(-1px)}
+.db-tile-rsvp .db-tile-n small{font-size:.5em;font-weight:700;color:#E9DEFF;letter-spacing:0}
+.rs-tile-row{gap:.4rem!important;margin-top:.15rem}
+.rs-tile-row .rs-ref{padding:.3rem .7rem!important;font-size:.74rem!important;min-height:0;line-height:1.2}
+.rs-tile-sub{margin:0;font-size:.74rem;color:var(--muted);line-height:1.3}
 .db-tile{display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;border-radius:20px;background:linear-gradient(180deg,rgba(32,16,72,.85),rgba(18,8,44,.9));border:1px solid rgba(242,207,115,.4);min-width:0}
 .db-tile-i{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:1.8rem;background:rgba(255,255,255,.07)}
 .db-tile.t-teal .db-tile-i{background:rgba(45,212,191,.16)}.db-tile.t-gold .db-tile-i{background:rgba(242,207,115,.18)}.db-tile.t-magenta .db-tile-i{background:rgba(255,61,154,.16)}.db-tile.t-violet .db-tile-i{background:rgba(181,123,255,.18)}
@@ -837,7 +843,7 @@ body.dashmode #app>details,body.dashmode #app>.card.db-vote{content-visibility:a
 .db-rank .rm small{color:var(--muted);font-size:.75rem}
 .db-rank .dtrack{margin-top:.25rem}
 .db-rank .rv{font-family:var(--display);font-weight:800;font-size:1.3rem;color:#F2CF73}
-@media (max-width:1100px){ .db-tiles{grid-template-columns:repeat(2,1fr)} .db-main,.db-tools{grid-template-columns:1fr} }
+@media (max-width:1100px){ .db-tiles{grid-template-columns:repeat(2,1fr)} .db-tile-rsvp{grid-column:1/-1} .db-main,.db-tools{grid-template-columns:1fr} }
 @media (max-width:640px){ .db-tiles{grid-template-columns:1fr 1fr;gap:.6rem} .db-tile{padding:.7rem;gap:.6rem;flex-direction:column;align-items:flex-start} .db-tile-i{width:42px;height:42px;font-size:1.3rem} .db-res{grid-template-columns:1fr} .db-tbl th:nth-child(6),.db-tbl td:nth-child(6),.db-tbl th:nth-child(5),.db-tbl td:nth-child(5){display:none} }
 /* stage: Top 3 / Top 5 finalists */
 .rs-votes{margin:.6vh 0 0;display:inline-block;padding:.3rem 1rem;border-radius:999px;background:rgba(242,207,115,.18);border:1px solid rgba(242,207,115,.6);color:#FFE08A;font-weight:800;font-size:clamp(.9rem,1.6vw,1.5rem)}
@@ -2558,7 +2564,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "127";
+const APP_BUILD = "128";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3328,24 +3334,56 @@ function viewDashboard(){
     const walkIn = rows.filter(r => !used.has(r));
     return {yesReg, yesMissing, noReg, noRest, walkIn, dups, all: people.map(p => ({p, r:p.r})), people: people.length, yesTotal: yesReg.length + yesMissing.length};
   }
+  /* Import straight from Jotform: the API key stays on this laptop (Jotform → Settings → API → Create new key; Read Only is enough).
+     The Jotform API allows browser calls from any site, so no server change is needed. */
+  const JF_KEY = "ghg-jotform";
+  let jf = {}; try{ jf = JSON.parse(localStorage.getItem(JF_KEY)) || {}; }catch(e){}
+  const jfSave = () => { try{ localStorage.setItem(JF_KEY, JSON.stringify(jf)); }catch(e){} };
+  const jfBase = () => jf.eu ? "https://eu-api.jotform.com" : "https://api.jotform.com";
+  async function jfGet(path, q){
+    const r = await fetch(jfBase() + path + "?apiKey=" + encodeURIComponent(jf.key || "") + (q || ""), {cache:"no-store"});
+    let d = null; try{ d = await r.json(); }catch(e){}
+    if (!r.ok || !d || Number(d.responseCode) >= 400) throw new Error(r.status === 401 || (d && Number(d.responseCode) === 401) ? "Jotform didn’t accept that API key. Check it (and the EU box if your account is on eu.jotform.com)." : "Jotform: " + ((d && d.message) || ("no answer (" + r.status + ")")));
+    return d.content;
+  }
+  /* pull the responses now; silent = the 5-minute auto refresh (only speaks up when the count changed) */
+  async function jfImportNow(silent){
+    jf.key = (jf.key || "").trim(); jfSave();
+    if (!jf.key || !jf.formId){ if (!silent) toast("Choose the RSVP form first (RSVP Check → Import from Jotform)."); return false; }
+    try{
+      const qs = await jfGet("/form/" + jf.formId + "/questions");
+      /* skip layout-only questions; "control_text" is a static paragraph, but control_textbox / control_textarea are real answers */
+      const cols = Object.values(qs || {}).filter(q => q && q.type && !/^control_(head|text|button|pagebreak|divider|image|collapse|captcha|widget)$/.test(q.type))
+        .sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map(q => ({qid:String(q.qid), text:String(q.text || q.name || "").replace(/<[^>]+>/g, "").trim()}));
+      const head = cols.map(c => c.text).concat(["Submitted at"]);
+      /* answers come as text, a list (checkboxes) or an object (full name, address): make each a plain string */
+      const flat = a => a == null ? "" : Array.isArray(a) ? a.map(flat).filter(Boolean).join(", ")
+        : typeof a === "object" ? (a.first !== undefined || a.last !== undefined ? [a.prefix, a.first, a.middle, a.last].filter(Boolean).join(" ") : Object.values(a).map(flat).filter(Boolean).join(" ")) : String(a);
+      const out = []; let off = 0;
+      for (;;){
+        const subs = await jfGet("/form/" + jf.formId + "/submissions", "&limit=1000&offset=" + off + "&orderby=created_at");
+        (subs || []).forEach(s => { if (s.status === "DELETED") return; const an = s.answers || {};
+          out.push(cols.map(c => flat(an[c.qid] && an[c.qid].answer).trim()).concat([String(s.created_at || "")])); });
+        if (!subs || subs.length < 1000 || off >= 20000) break; off += 1000;
+      }
+      if (!out.length) throw new Error("That form has no responses yet.");
+      const f = (jf.forms || []).find(x => x.id === jf.formId);
+      const same = rsvp && rsvp.jf === jf.formId, before = same ? rsvp.rows.length : -1;
+      const map = same && JSON.stringify(rsvp.head) === JSON.stringify(head) ? rsvp.map : guessMap(head);   /* keep the column choices on a refresh */
+      rsvp = {file:"Jotform · " + (f ? f.title : jf.formId), at:new Date().toLocaleString(), head, rows:out, map, jf:jf.formId};
+      try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){ toast("The list is too big to keep on this laptop; it will be checked until you close the page."); }
+      if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Press “Lock to RSVP list” when ready."));
+      else if (out.length !== before) toast("Jotform: " + out.length + " RSVP responses now (" + (out.length - before > 0 ? "+" : "") + (out.length - before) + ").");
+      paintRsvp(); return true;
+    }catch(e){ if (!silent) toast(errText(e)); return false; }
+  }
   function paintRsvp(){
+    try{ paintRsvpTile(); }catch(e){}   /* the small RSVP tile at the top of the dashboard follows the same numbers */
     if (!rsvpCard.open) return;
     rsvpBody.innerHTML = "";
     const pick = el("input", {type:"file", accept:".csv,.xlsx,.xls,text/csv", hidden:true});
     pick.addEventListener("change", async () => { const f = pick.files && pick.files[0]; if (!f) return; try{ toast("Reading " + f.name + "…"); await readRsvpFile(f); toast("RSVP list loaded."); }catch(e){ toast(errText(e)); } });
     const upBtn = el("button", {class:"btn primary mini", type:"button", text: rsvp ? "⬆ Upload new RSVP list" : "⬆ Upload RSVP list", onclick:() => pick.click()});
-    /* Import straight from Jotform: the API key stays on this laptop (Jotform → Settings → API → Create new key; Read Only is enough).
-       The Jotform API allows browser calls from any site, so no server change is needed. */
-    const JF_KEY = "ghg-jotform";
-    let jf = {}; try{ jf = JSON.parse(localStorage.getItem(JF_KEY)) || {}; }catch(e){}
-    const jfSave = () => { try{ localStorage.setItem(JF_KEY, JSON.stringify(jf)); }catch(e){} };
-    const jfBase = () => jf.eu ? "https://eu-api.jotform.com" : "https://api.jotform.com";
-    async function jfGet(path, q){
-      const r = await fetch(jfBase() + path + "?apiKey=" + encodeURIComponent(jf.key || "") + (q || ""), {cache:"no-store"});
-      let d = null; try{ d = await r.json(); }catch(e){}
-      if (!r.ok || !d || Number(d.responseCode) >= 400) throw new Error(r.status === 401 || (d && Number(d.responseCode) === 401) ? "Jotform didn’t accept that API key. Check it (and the EU box if your account is on eu.jotform.com)." : "Jotform: " + ((d && d.message) || ("no answer (" + r.status + ")")));
-      return d.content;
-    }
     const jfKeyIn = el("input", {type:"password", value: jf.key || "", placeholder:"Jotform API key", autocomplete:"off", "aria-label":"Jotform API key", style:"max-width:16rem"});
     const jfEu = el("label", {class:"jf-eu"}, el("input", {type:"checkbox", checked:!!jf.eu, onchange:e => { jf.eu = e.target.checked; jfSave(); }}), el("span", {text:"EU account"}));
     const jfForm = el("select", {"aria-label":"Jotform form", style:"max-width:24rem"},
@@ -3359,38 +3397,8 @@ function viewDashboard(){
         jf.forms = (list || []).filter(f => f.status !== "DELETED").map(f => ({id:String(f.id), title:String(f.title || f.id), count:Number(f.count || 0)})).sort((a, b) => b.count - a.count);
         jfSave(); toast(jf.forms.length + " forms found. Choose the RSVP form."); paintRsvp(); }
       catch(e){ toast(errText(e)); jfLoad.disabled = false; } }});
-    /* pull the responses now; silent = the 5-minute auto refresh (only speaks up when the count changed) */
-    async function jfImportNow(silent){
-      jf.key = (jfKeyIn.value || jf.key || "").trim(); if (!silent) jf.formId = jfForm.value || jf.formId; jfSave();
-      if (!jf.key || !jf.formId){ if (!silent) toast("Choose the RSVP form first."); return false; }
-      try{
-        const qs = await jfGet("/form/" + jf.formId + "/questions");
-        /* skip layout-only questions; "control_text" is a static paragraph, but control_textbox / control_textarea are real answers */
-        const cols = Object.values(qs || {}).filter(q => q && q.type && !/^control_(head|text|button|pagebreak|divider|image|collapse|captcha|widget)$/.test(q.type))
-          .sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map(q => ({qid:String(q.qid), text:String(q.text || q.name || "").replace(/<[^>]+>/g, "").trim()}));
-        const head = cols.map(c => c.text).concat(["Submitted at"]);
-        /* answers come as text, a list (checkboxes) or an object (full name, address): make each a plain string */
-        const flat = a => a == null ? "" : Array.isArray(a) ? a.map(flat).filter(Boolean).join(", ")
-          : typeof a === "object" ? (a.first !== undefined || a.last !== undefined ? [a.prefix, a.first, a.middle, a.last].filter(Boolean).join(" ") : Object.values(a).map(flat).filter(Boolean).join(" ")) : String(a);
-        const out = []; let off = 0;
-        for (;;){
-          const subs = await jfGet("/form/" + jf.formId + "/submissions", "&limit=1000&offset=" + off + "&orderby=created_at");
-          (subs || []).forEach(s => { if (s.status === "DELETED") return; const an = s.answers || {};
-            out.push(cols.map(c => flat(an[c.qid] && an[c.qid].answer).trim()).concat([String(s.created_at || "")])); });
-          if (!subs || subs.length < 1000 || off >= 20000) break; off += 1000;
-        }
-        if (!out.length) throw new Error("That form has no responses yet.");
-        const f = (jf.forms || []).find(x => x.id === jf.formId);
-        const same = rsvp && rsvp.jf === jf.formId, before = same ? rsvp.rows.length : -1;
-        const map = same && JSON.stringify(rsvp.head) === JSON.stringify(head) ? rsvp.map : guessMap(head);   /* keep the column choices on a refresh */
-        rsvp = {file:"Jotform · " + (f ? f.title : jf.formId), at:new Date().toLocaleString(), head, rows:out, map, jf:jf.formId};
-        try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){ toast("The list is too big to keep on this laptop; it will be checked until you close the page."); }
-        if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Press “Lock to RSVP list” when ready."));
-        else if (out.length !== before) toast("Jotform: " + out.length + " RSVP responses now (" + (out.length - before > 0 ? "+" : "") + (out.length - before) + ").");
-        paintRsvp(); return true;
-      }catch(e){ if (!silent) toast(errText(e)); return false; }
-    }
     const jfImport = el("button", {class:"btn primary mini", type:"button", text:"⬇ Import RSVP responses", onclick:async () => {
+      jf.key = jfKeyIn.value.trim(); jf.formId = jfForm.value || jf.formId; jfSave();
       jfImport.disabled = true; jfImport.textContent = "Importing…";
       try{ await jfImportNow(false); } finally { jfImport.disabled = false; jfImport.textContent = "⬇ Import RSVP responses"; } }});
     const jfRefresh = el("button", {class:"btn mini", type:"button", text:"↻ Refresh from Jotform", title:"Pull the latest RSVP responses now (also happens every 5 minutes while this card is open)", onclick:async () => {
@@ -3898,11 +3906,31 @@ function viewDashboard(){
   const tile = (icon, numEl, label, extra, tone) => el("div", {class:"db-tile t-" + tone}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:icon}), el("div", {class:"db-tile-t"}, numEl, el("p", {class:"db-tile-l", text:label}), extra || null));
   const drawNum = el("span", {class:"db-tile-n", text:"–"});
   totalNum.classList.add("db-tile-n"); voteNum.className = "db-tile-n";
+  /* RSVP tile: registered / RSVP'd at a glance, ↻ pulls the latest Jotform responses and rechecks; the tile itself opens RSVP Check */
+  const rsNum = el("span", {class:"db-tile-n", text:"–"}), rsSub = el("p", {class:"db-tile-l", text:"RSVP Check"}), rsMore = el("p", {class:"rs-tile-sub"});
+  const rsOpen = () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); };
+  const rsRefBtn = el("button", {class:"btn mini rs-ref", type:"button", title:"Pull the latest RSVP responses from Jotform and recheck who has registered", onclick:async e => { e.stopPropagation();
+    rsRefBtn.disabled = true; rsRefBtn.textContent = "Refreshing…";
+    try{ if (rsvp && rsvp.jf && jf.key){ if (await jfImportNow(false)) toast("RSVP list refreshed from Jotform."); } else { paintRsvpTile(); toast(rsvp ? "RSVP check updated." : "No RSVP list yet: open RSVP Check to import it from Jotform."); } load(); }
+    finally { rsRefBtn.disabled = false; rsRefBtn.textContent = "↻ Refresh"; } }}, "↻ Refresh");
+  const rsOpenBtn = el("button", {class:"btn mini primary rs-ref", type:"button", text:"Open", title:"Open RSVP Check", onclick:e => { e.stopPropagation(); rsOpen(); }});
+  const rsvpTile = el("div", {class:"db-tile t-gold db-tile-rsvp", role:"button", tabindex:"0", onclick:rsOpen, onkeydown:e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); rsOpen(); } }},
+    el("span", {class:"db-tile-i", "aria-hidden":"true", text:"📋"}), el("div", {class:"db-tile-t"}, rsNum, rsSub, rsMore, el("div", {class:"db-live-row rs-tile-row"}, rsRefBtn, rsOpenBtn)));
+  function paintRsvpTile(){
+    if (!rsvp){ rsNum.textContent = "–"; rsSub.textContent = "RSVP Check"; rsMore.textContent = "No RSVP list yet"; rsvpTile.title = "Import the RSVP list from Jotform"; return; }
+    const R = rsvpCompare();
+    rsNum.innerHTML = ""; rsNum.append(String(R.yesReg.length), el("small", {text:" / " + R.yesTotal}));
+    rsSub.textContent = "RSVP’d & registered";
+    rsMore.textContent = R.yesMissing.length + " not yet" + (R.walkIn.length ? " · " + R.walkIn.length + " no RSVP" : "") + (R.dups.length ? " · " + R.dups.length + " double" : "");
+    rsvpTile.title = "RSVP list: " + rsvp.file + " · " + rsvp.at;
+  }
+  paintRsvpTile();
   const tiles = el("section", {class:"db-tiles"},
     tile("👥", totalNum, "Staff registered", el("div", {class:"db-live-row"}, live, regSw), "teal"),
     tile("🎁", drawNum, "Prizes drawn", null, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
-    el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)));
+    el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)),
+    rsvpTile);
   /* staff list with search */
   const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, staff ID, department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
   const sBody = el("tbody"), sInfo = el("span", {class:"db-pill"});

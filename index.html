@@ -1485,6 +1485,13 @@ body.bdshow .brand{display:none!important}
 .bd-qside{width:24vw;margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.6vw,3rem);line-height:1.15;color:#FFE08A}
 .bd-qside.open{color:#4ADE80}.bd-qside.closed{color:#FFB3C6}
 .bd-qcount{flex:none;margin:1.6vh 0 0;color:#E9DEFF;font-size:clamp(.9rem,1.6vw,1.6rem);font-weight:700}
+/* QR slide: QR alone in its frame, "Scan to Vote" centred under it, a small green pill while voting is open */
+.bd-qrone{gap:0}
+.bd-qrone .bd-qrbox img{width:min(46vh,32vw)}
+.bd-qside.bd-scan-under{flex:none;width:auto;margin:2.4vh 0 0;text-align:center;font-size:clamp(1.5rem,3.6vw,4rem);letter-spacing:.04em}
+.bd-qopen{flex:none;display:inline-flex;align-items:center;gap:.5em;margin:1.4vh 0 0;padding:.35em 1.1em;border-radius:999px;border:1px solid rgba(74,222,128,.55);background:rgba(74,222,128,.12);color:#4ADE80;font-weight:800;font-size:clamp(.85rem,1.4vw,1.4rem);animation:subUp .8s .9s ease-out both}
+.bd-qopen i{width:.6em;height:.6em;border-radius:50%;background:#4ADE80;box-shadow:0 0 10px #4ADE80;animation:livePulse 1.4s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.7)}}
 .bd-vbtn{position:fixed;left:14px;bottom:14px;z-index:8;padding:.3rem .8rem;border-radius:999px;border:1px solid rgba(242,207,115,.5);background:rgba(20,10,48,.8);color:#FFE08A;font:inherit;font-size:.7rem;font-weight:800;cursor:pointer;opacity:.5}
 .bd-vbtn:hover{opacity:1}
 /* live results: photo + name + details + bar */
@@ -2567,7 +2574,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "132";
+const APP_BUILD = "133";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -4751,7 +4758,7 @@ function viewBestDress(pin){
   let i = Math.max(0, Math.min(SL.length - 1, parseInt(new URLSearchParams(location.search).get("slide"), 10) || 0));
   let A = peek("apiAwardsState", pin) || null, photos = peek("apiAwardPhotos", pin) || {}, phase = 0, track = "", hush = false;
   const HD = {}, HDs = {};   /* full-quality photos, fetched once in the background and kept for the whole show */
-  const mp3 = {}; ["runway.mp3", "kingqueen.mp3", "reveal.mp3", "awards.mp3", "award2.mp3"].forEach(n => mp3Default(n).then(v => { mp3[n] = v; music(); }));
+  const mp3 = {}; ["runway.mp3", "kingqueen.mp3", "award3.mp3", "reveal.mp3", "awards.mp3", "award2.mp3"].forEach(n => mp3Default(n).then(v => { mp3[n] = v; music(); }));
   const stage = el("div", {class:"bd-stage"}), sky = el("div", {class:"bd-sky", "aria-hidden":"true"});
   const dots = el("div", {class:"bd-dots", "aria-hidden":"true"});
   const prevB = el("button", {class:"bd-nav", type:"button", title:"Back (←)", text:"‹", onclick:() => back()});
@@ -4805,13 +4812,13 @@ function viewBestDress(pin){
   function music(){
     const k = SL[i];
     const want = hush ? "" : (k === "kingNoms" || k === "queenNoms") ? (A && A.finalMusic) || mp3["runway.mp3"]
-      : k === "live" ? (A && A.bgMusic) || mp3["kingqueen.mp3"]
+      : k === "live" ? (A && A.bgMusic) || mp3["award3.mp3"] || mp3["kingqueen.mp3"]   /* kingqueen.mp3 on GitHub is a copy of Intro.mp3, so Award3.mp3 first */
       : (k === "revealKing" || k === "revealQueen") ? (phase ? (A && A.music) || mp3["awards.mp3"] : mp3["reveal.mp3"])
       : k === "both" ? mp3["award2.mp3"] || (A && A.music) || mp3["awards.mp3"] : "";
     if ((want || "") === track) return; track = want || "";
     try{ MUSIC.stop(track ? 300 : 700); }catch(e){}
     /* balanced volume: softer under the live results and nominees, full for the reveal */
-    const vol = k === "live" ? 38 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
+    const vol = k === "live" ? 48 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
     const isCd = k.indexOf("reveal") === 0 && !phase;
     if (track){ const t = track, loop = !isCd; setTimeout(() => { if (track === t) MUSIC.play(t, isCd ? "Countdown" : "Best Dress", vol, loop); }, isCd ? 60 : 320); }
   }
@@ -4848,11 +4855,12 @@ function viewBestDress(pin){
         L.length ? el("div", {class:"bd-ngrid"}, L.map((n, j) => el("div", {class:"bd-ncard", style:"animation-delay:" + (j * .16) + "s"}, pic(n, "nom", fitH(L.length, 50)),
           fx("b", "bd-nname", n.name, .4 + j * .15, true), el("small", {class:"bd-up", style:"animation-delay:" + (.9 + j * .15).toFixed(2) + "s", text:details(n)})))) : el("p", {class:"bd-empty", text:"Nominees will appear here once the committee adds them in the dashboard."})]);
     } else if (k === "qr"){
+      /* the QR in the middle, "Scan to Vote" under it; no side texts and no vote count on this slide */
       c = slide("qr", [heading("Vote for King & Queen"),
-        el("div", {class:"bd-qrrow"}, el("p", {class:"bd-qside " + (A && A.open ? "open" : "closed"), text: A && A.open ? "Voting is OPEN" : ""}),   /* closed: no "opens soon" text, only the QR and "Scan to Vote" */
-          el("div", {class:"bd-qrbox"}, (() => { try{ return el("img", {src:qrCanvas(pageUrl("vote")), alt:"QR code to vote"}); }catch(e){ return el("p", {class:"bd-empty", style:"color:#333;padding:4vh 3vw", text:"QR is loading… check the internet connection."}); } })()),
-          fx("p", "bd-qside scan", "Scan to Vote", .5)),
-        el("p", {class:"bd-qcount", text: A ? A.voters + " staff voted" : ""}),
+        el("div", {class:"bd-qrrow bd-qrone"},
+          el("div", {class:"bd-qrbox"}, (() => { try{ return el("img", {src:qrCanvas(pageUrl("vote")), alt:"QR code to vote"}); }catch(e){ return el("p", {class:"bd-empty", style:"color:#333;padding:4vh 3vw", text:"QR is loading… check the internet connection."}); } })())),
+        fx("p", "bd-qside scan bd-scan-under", "Scan to Vote", .5),
+        A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is OPEN"})) : null,
         el("button", {class:"bd-vbtn", type:"button", text: A && A.open ? "■ Close voting (V)" : "▶ Open voting (V)", onclick:toggleVoting})]);
     } else if (k === "live"){
       c = slide("live", [heading("Live Results"),
@@ -5962,7 +5970,7 @@ function viewAwards(pin){
     return el("div", null,
       el("h3", {text:"Award titles"}), el("p", {class:"small", style:"margin:.2rem 0", text:"Female award"}), q, el("p", {class:"small", style:"margin:.6rem 0 .2rem", text:"Male award"}), k,
       el("h3", {text:"Background music (King & Queen screen, while waiting)"}),
-      el("p", {class:"muted small", text:"Plays on this screen instead of the lucky draw music. MP3 file next to index.html on GitHub (e.g. kingqueen.mp3, add #t=30 to start 30 seconds in) or a YouTube link. Empty = kingqueen.mp3 if it is on GitHub, otherwise the built-in music."}),
+      el("p", {class:"muted small", text:"Plays on this screen instead of the lucky draw music. MP3 file next to index.html on GitHub (e.g. kingqueen.mp3, add #t=30 to start 30 seconds in) or a YouTube link. Empty = Award3.mp3 under the Live Results slide and kingqueen.mp3 here, when they are on GitHub; otherwise the built-in music."}),
       el("div", {class:"row", style:"margin-top:0"}, bgm, testBtn(bgm)),
       el("h3", {text:"Music while the top finalists walk up to the stage"}),
       el("p", {class:"muted small", text:"MP3 file next to index.html (sound only, e.g. runway.mp3) or a YouTube link. Empty = runway.mp3 if it is on GitHub, otherwise built-in catwalk music."}),

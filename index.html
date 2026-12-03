@@ -2567,7 +2567,9 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "131";
+const APP_BUILD = "132";
+/* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
+const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -2984,7 +2986,7 @@ function viewDashboard(){
     saveCsv("Gala-registrations-" + stamp() + ".csv",
       [["TOTAL REGISTERED", rows.length], [], ["BY ORGANISATION", "Total"]].concat(Object.entries(orgs).sort((a, b) => b[1] - a[1]))
       .concat([[], ["BY DEPARTMENT", "Total"]]).concat(Object.entries(depts).sort((a, b) => b[1] - a[1]))
-      .concat([[], ["ALL REGISTRATIONS"], ["Lucky No", "Name", "Staff ID", "Email", "Phone", "Organisation", "Department", "Table", "Registered at"]])
+      .concat([[], ["ALL REGISTRATIONS"], ["Lucky No", "Name", ID_LABEL === "Email" ? "Email (ID)" : "Staff ID", "Email", "Phone", "Organisation", "Department", "Table", "Registered at"]])
       .concat(rows.map(r => [r.luckyNo, r.name, r.staffId || "", r.email || "", r.phone || "", r.org || "", r.dept, r.table || "", r.time])));
   }
   async function dlVotes(){
@@ -2993,7 +2995,7 @@ function viewDashboard(){
       if (!list.length){ toast("No votes yet."); return; }
       const t = [["BEST DRESSED VOTING RESULTS"], ["Staff who voted", v.voters], []];
       CAT_ORDER.forEach(cat => { const ns = v.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes);
-        t.push([v.labels[cat].toUpperCase(), "Total votes: " + v.perCat[cat]], ["Rank", "Nominee", "Staff ID", "Department", "Votes"]);
+        t.push([v.labels[cat].toUpperCase(), "Total votes: " + v.perCat[cat]], ["Rank", "Nominee", ID_LABEL, "Department", "Votes"]);
         ns.forEach((n, i) => t.push([i + 1, n.name, n.staffId || "", n.dept || "", n.votes])); t.push([]); });
       t.push(["ALL VOTES"], ["Voted at", "Voter staff ID", "Voter name", "Award", "Voted for"]);
       list.forEach(x => t.push([x.time, x.voterId, x.voter, v.labels[x.cat] || x.cat, x.nominee]));
@@ -3016,7 +3018,7 @@ function viewDashboard(){
       if (openVotes) t.push(["Open votes (not linked to a staff ID)", openVotes]);
       t.push([], ["BY ORGANISATION", "Registered", "Voted"]);
       Object.entries(orgs).sort((a, b) => b[1][0] - a[1][0]).forEach(([o, v]) => t.push([o, v[0], v[1]]));
-      t.push([], ["ALL REGISTERED STAFF"], ["No", "Name", "Staff ID", "Email", "Organisation", "Department", "Lucky No", "Voted?", "Voted for Queen", "Voted for King"]);
+      t.push([], ["ALL REGISTERED STAFF"], ["No", "Name", ID_LABEL === "Email" ? "Email (ID)" : "Staff ID", "Email", "Organisation", "Department", "Lucky No", "Voted?", "Voted for Queen", "Voted for King"]);
       rows.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((r, i) => { const v = voted[key(r.staffId)] || {};
         t.push([i + 1, r.name, r.staffId || "", r.email || "", r.org || "", r.dept || "", r.luckyNo, (v.QUEEN || v.KING) ? "Yes" : "No", v.QUEEN || "", v.KING || ""]); });
       saveCsv("Gala-registered-and-voted-" + stamp() + ".csv", t);
@@ -3027,7 +3029,7 @@ function viewDashboard(){
       const d = await call("apiDrawState", pinNow());
       const w = d.winners.filter(x => x.status !== "Removed");
       if (!w.length){ toast("No lucky draw results yet."); return; }
-      saveCsv("Gala-lucky-draw-winners-" + stamp() + ".csv", [["Prize", "Lucky No", "Name", "Staff ID", "Organisation", "Department", "Status"]]
+      saveCsv("Gala-lucky-draw-winners-" + stamp() + ".csv", [["Prize", "Lucky No", "Name", ID_LABEL, "Organisation", "Department", "Status"]]
         .concat(w.map(x => [x.prize, x.luckyNo, x.name || "", x.staffId || "", x.org || "", x.dept || "", x.status === "Called" ? "Being called" : x.status === "No-show" ? "Not present" : x.status])));
     }catch(e){ toast(errText(e)); }
   }
@@ -3941,10 +3943,10 @@ function viewDashboard(){
     el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)),
     rsvpTile);
   /* staff list with search */
-  const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, staff ID, department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
+  const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, " + ID_LABEL.toLowerCase() + ", department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
   const sBody = el("tbody"), sInfo = el("span", {class:"db-pill"});
   const staffCard = el("div", {class:"card db-staff"}, el("div", {class:"db-head"}, el("h2", {text:"Staff List"}), sInfo), sq,
-    el("div", {class:"db-tbl-wrap"}, el("table", {class:"db-tbl"}, el("thead", null, el("tr", null, ["No.", "Name", "Staff ID", "Department", "Table", "Time"].map(t => el("th", {text:t})))), sBody)), lastAt);
+    el("div", {class:"db-tbl-wrap"}, el("table", {class:"db-tbl"}, el("thead", null, el("tr", null, ["No.", "Name", ID_LABEL, "Department", "Table", "Time"].map(t => el("th", {text:t})))), sBody)), lastAt);
   let sTimer = null; sq.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(paintStaff, 120); });
   function paintStaff(){
     const q = sq.value.trim().toLowerCase();
@@ -4847,7 +4849,7 @@ function viewBestDress(pin){
           fx("b", "bd-nname", n.name, .4 + j * .15, true), el("small", {class:"bd-up", style:"animation-delay:" + (.9 + j * .15).toFixed(2) + "s", text:details(n)})))) : el("p", {class:"bd-empty", text:"Nominees will appear here once the committee adds them in the dashboard."})]);
     } else if (k === "qr"){
       c = slide("qr", [heading("Vote for King & Queen"),
-        el("div", {class:"bd-qrrow"}, el("p", {class:"bd-qside " + (A && A.open ? "open" : "closed"), text: A && A.open ? "Voting is OPEN" : "Voting opens soon"}),
+        el("div", {class:"bd-qrrow"}, el("p", {class:"bd-qside " + (A && A.open ? "open" : "closed"), text: A && A.open ? "Voting is OPEN" : ""}),   /* closed: no "opens soon" text, only the QR and "Scan to Vote" */
           el("div", {class:"bd-qrbox"}, (() => { try{ return el("img", {src:qrCanvas(pageUrl("vote")), alt:"QR code to vote"}); }catch(e){ return el("p", {class:"bd-empty", style:"color:#333;padding:4vh 3vw", text:"QR is loading… check the internet connection."}); } })()),
           fx("p", "bd-qside scan", "Scan to Vote", .5)),
         el("p", {class:"bd-qcount", text: A ? A.voters + " staff voted" : ""}),
@@ -6199,7 +6201,7 @@ function viewDraw(pin){
     return el("div", null,
       el("h3", {text:"Remove numbers by hand"}), el("p", {class:"muted small", text:"For guests who left early. They won’t be drawn."}), el("div", {class:"row"}, remInp, remBtn),
       el("h3", {text:"Results"}),
-      el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["Prize","No.","Name","Staff ID","Phone","Calls","Status",""].map(h => el("th", {text:h})))), tb)));
+      el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["Prize","No.","Name",ID_LABEL,"Phone","Calls","Status",""].map(h => el("th", {text:h})))), tb)));
   }
   function resetPane(){
     const b1 = el("button", {class:"btn", type:"button", text:"Reset draw results only"});

@@ -1,0 +1,117 @@
+/* ============================================================================
+   WORK-EMAIL PATCH, ready to paste (replaces the WHOLE function apiRegisterRow_)
+   See PATCH-work-email-Code.gs.md for the explanation. This file is the result
+   of its Part A edits applied to the current Code.gs, so you can replace the
+   function in one go instead of editing six lines.
+
+   How to use
+   1. Apps Script editor, Code.gs: select from the line  function apiRegisterRow_(form) {
+      down to its closing  }  (the next line after it is a blank line followed by
+      /** Public: the latest details of someone already registered ... */ ).
+   2. Paste everything between the ---- CUT ---- lines below over it. Save.
+   3. Deploy > Manage deployments > pencil (Edit) > Version: New version > Deploy.
+      (Saving alone changes nothing on the phones: the New version step is required.)
+   4. Settings sheet: "Staff ID required" = NO (already set). Test with a
+      name@cyberjaya.edu.my address. Phones pick it up within about 20 seconds.
+
+   Part B of the .md (the dashboard switch) is optional and is not in this file.
+   ============================================================================ */
+
+// ---- CUT: paste from the next line ----
+function apiRegisterRow_(form) {
+  form = form || {};
+  const s = settings_();
+  const desk = String(form.pin || '') !== '';
+  if (desk && String(form.pin).trim() !== staffPin_(s)) throw new Error('Wrong staff PIN. Reload the registration desk page and enter it again.');
+  /* WORK EMAIL: with "Staff ID required" = NO, staff may register with their work email as the ID */
+  const rawId = String(form.staffId || '').trim().toLowerCase();
+  const emailId = !yes_(s['Staff ID required'], 'YES') && /^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(rawId);
+  /* Guests without a staff ID (VIPs, partners, invited guests): at the registration desk, or on their own phone with the guest QR. */
+  /* internal staff event: no guest registration */
+  const guest = false;
+  if (form.guest === true) throw new Error('Registration is for staff only. Please register with your Staff ID.');
+  const name = clean_(form.name), sid = guest ? '' : (emailId ? rawId : idKey_(form.staffId)), phone = phoneKey_(form.phone);
+  const org = guest ? 'Guest' : emailId ? (ORGS.find(o => o === String(form.org || '').trim()) || 'Other')
+    : (orgFromSid_(idKey_(form.staffId), String(form.org || '').trim()) || ORGS.find(o => o === String(form.org || '').trim()) || 'Other');   /* UOC = University of Cyberjaya or Cyberjaya College Central (staff choose) */
+  const dept = guest ? (clean_(form.company) || 'Guest') : clean_(form.dept);
+  const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  if (!name) throw new Error('Please enter your name.');
+  if (!sid) throw new Error(emailId || !yes_(s['Staff ID required'], 'YES') ? 'Please enter your work email.' : 'Please enter your staff ID.');
+  const gender = gender_(form.gender);   /* Male / Female: puts them in the King or the Queen list */
+  /* gender is no longer asked: Best Dress nominees are chosen by the committee */
+  if (!phone && guest && !desk) throw new Error('Please enter your phone number. You’ll also use it to vote for King & Queen.');
+  const email = guest ? '' : (emailId ? rawId : String(form.email || '').trim().toLowerCase());
+  if (!guest && email){ const em = emailCheck_(email, s); if (em) throw new Error(em); }   /* official email domains (Settings: "Staff email domains" / "Blocked email domains") */
+  /* only staff IDs that start with an allowed prefix (e.g. UOC, MG, SMR); a work email is not checked against the prefixes */
+  const pre = prefixes_(s);
+  if (!guest && !emailId && sid && pre.length && !pre.some(p => sid.indexOf(p) === 0))
+    throw new Error('Staff ID must start with ' + pre.join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Please check it, or go to the registration counter.');
+  /* staff register as staff only: checked against the HR staff list when it has been pasted in */
+  /* allowed list (RSVP / HR, uploaded on the dashboard): only staff on it can register on their phone; the registration desk can still register walk-ins */
+  const sl = staffList_();
+  if (sl.size && !desk && !guest) {
+    const okId = sid && sl.ids.has(sid);
+    const okEmail = email && sl.emails.has(email);
+    const nk0 = nameKey_(name), toks = nk0.split(' ').filter(w => w && !/^(bin|binti|bt|b|al|ap|a\/l|a\/p)$/.test(w));
+    const okName = !sl.ids.size && !sl.emails.size && toks.length && sl.nameList.some(n => n === nk0 || (toks.length >= 2 && toks.every(w => (' ' + n + ' ').indexOf(' ' + w + ' ') >= 0)));
+    if (!(okId || okEmail || okName)) {
+      if (!sl.ids.size && sl.emails.size && !email) throw new Error('Please enter the email you used for the RSVP.');
+      throw new Error('We couldn’t find you on the RSVP list. Please check your ' + (sl.ids.size ? 'Staff ID' : sl.emails.size ? 'email' : 'name') + ', or go to the registration counter.');
+    }
+  }
+  if (phone && (phone.length < 9 || phone.length > 15)) throw new Error('Please check your phone number.');
+  if (!org) throw new Error('Please choose your organisation.');
+  if (!dept) throw new Error('Please choose your department.');
+  if (!isOpen_(s)) throw new Error('Registration is closed. Please ask at the registration counter.');
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) throw new Error('Lots of people are registering right now. Please try again.');
+  try {
+    const r = ss_().getSheetByName(SHEET);
+    const data = rows_(r).filter(x => String(x[C.NAME]).trim() !== '');
+    const nk = nameKey_(name);
+    const byId = sid ? data.find(x => idKey_(x[C.SID]) === idKey_(sid)) : null;
+    const byName = data.find(x => nameKey_(x[C.NAME]) === nk);
+
+    // The same person coming back (same staff ID / email with the same name, or on the same phone): show their original number.
+    if (byId && (nameKey_(byId[C.NAME]) === nk || (device && String(byId[C.DEV]) === device))) return already_(byId);
+    if (!sid && byName && !idKey_(byName[C.SID])) return already_(byName);
+    // Registered before Staff ID was added to the form: attach the staff ID to that row.
+    if (sid && !byId && byName && !idKey_(byName[C.SID])) {
+      const all = rows_(r);
+      const i = all.findIndex(x => x === byName || (Number(x[C.NO]) === Number(byName[C.NO]) && nameKey_(x[C.NAME]) === nk));
+      if (i >= 0) r.getRange(i + 2, C.SID + 1).setNumberFormat('@').setValue(sid);
+      byName[C.SID] = sid;
+      return already_(byName);
+    }
+
+    // Someone else's details: refuse without revealing anything.
+    if (byId) throw new Error((emailId ? 'This email' : 'This staff ID') + ' has already been registered. If it’s yours, please go to the registration counter.');
+    /* names can be short ("Ali"), so two people may share one: only the staff ID must be unique */
+    if (phone && data.some(x => phoneKey_(x[C.PHONE]) === phone)) throw new Error('This phone number has already been registered. If it’s yours, please go to the registration counter.');
+    if (email && data.some(x => String(x[C.EMAIL] || '').trim().toLowerCase() === email)) throw new Error('This email has already been registered. If it’s yours, please go to the registration counter.');
+
+    // One person per phone (the registration desk is exempt).
+    if (!desk && device) {
+      const byDevice = data.find(x => String(x[C.DEV]) === device);
+      if (byDevice) throw new Error('This phone has already been used to register ' + String(byDevice[C.NAME]) + '. Each person registers on their own phone. For help, please go to the registration counter.');
+    }
+
+    const used = new Set(data.map(x => Number(x[C.NO])).filter(n => n > 0));
+    const rg = range_(s), lo = rg.from, hi = rg.to;
+    let free = 0; for (let k = lo; k <= hi && free === 0; k++) if (!used.has(k)) free++;
+    if (!free) throw new Error('All lucky numbers are taken. Please ask at the registration counter.');
+    let n;
+    do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
+    const table = assignTable_(data, dept, tableSettings_(s));
+    const row = r.getLastRow() + 1;
+    r.getRange(row, 1, 1, HEADERS.length)
+      .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@']])
+      .setValues([[n, name, sid, dept, new Date(), desk ? 'Registration desk' : device, phone, org, email, table, gender]]);
+    SpreadsheetApp.flush();
+    return { status: 'ok', luckyNo: n, name: name, staffId: sid, org: org, dept: dept, table: showTable_(s) ? table : '' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+// ---- CUT: paste up to the line above ----

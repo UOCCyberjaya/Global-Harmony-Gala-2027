@@ -16,6 +16,10 @@ When the switch is on "Work email":
 
 ## Part A: let an email through as the ID (`apiRegisterRow_`)
 
+**Shortcut:** the file `PATCH-work-email-apiRegisterRow.gs.txt` next to this one holds the whole function with all six edits already made. Replace the entire `apiRegisterRow_` function in Code.gs with it, save, then do the **Deploy** step below. Use the six edits only if you prefer to change the lines by hand.
+
+**Status 2026-12-03:** the live server still rejects work emails with "Staff ID must start with UOC, MG or SMR", so this part has not reached the deployed version yet. If the code was already changed in the editor, the missing step is Deploy, Manage deployments, Edit, New version.
+
 Find `function apiRegisterRow_(form) {`. Make these six edits inside it.
 
 ### 1. After `const desk = ...` and the PIN check, add two lines

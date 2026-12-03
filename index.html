@@ -1598,6 +1598,11 @@ html body .awn .awn-card:nth-child(3) .awn-name{animation-delay:1s!important}
 .rs-list li::marker{color:#FFE08A;font-family:var(--display);font-weight:800;font-size:1.05em}
 .rs-list small{color:var(--muted)}
 .rs-list .rs-more{list-style:none;margin-left:-2.4rem;color:#FFB15E;font-weight:700}
+.rs-tbl-wrap{max-height:60vh!important;margin:.6rem 0}
+.rs-tbl td.n{font-size:1.05em}
+.rs-yes{color:#5EF0D8;font-weight:800}.rs-no{color:#FF7AC6;font-weight:800}.rs-wait{color:#FFB15E;font-weight:700}.rs-dup{color:#FFE08A;font-weight:700}
+.rs-tbl tr.rs-copy td{opacity:.55;font-style:italic;border-top:0;padding-top:0}
+.rs-tbl td.rs-more{color:#FFB15E;font-weight:700}
 .rs-h3{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .rs-h3 .rs-cnt{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:.15rem .7rem;border-radius:999px;background:rgba(242,207,115,.16);color:#FFE08A;border:1px solid rgba(242,207,115,.45)}
 /* ===== King & Queen: QR page = "Voting is OPEN now" | QR | "Scan to Vote" ===== */
@@ -2553,7 +2558,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "125";
+const APP_BUILD = "126";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
 function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") : B.appUrl + (p ? "?page=" + p + (/^(vote|poster|vote-poster|guest|guest-poster)$/.test(p) ? "" : "&v=" + APP_BUILD) : ""); }
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
@@ -3286,18 +3291,19 @@ function viewDashboard(){
   }
   const ansOf = v => { const t = String(v || "").trim().toLowerCase(); if (!t) return "yes";
     if (/^(n|no|tidak|tak|not|decline|unable|cannot|can't|maaf)/.test(t) || /not attend|tidak hadir|unable/.test(t)) return "no"; return "yes"; };
-  let rsvpTab = "missing";
+  let rsvpTab = "all", jfAuto = null;
   /* one person per row: staff who sent the RSVP form twice are merged (same staff ID, else same email, else same name);
      the latest answer counts, and the copies are listed under "Double RSVP" */
   function rsvpPeople(){
     const m = rsvp.map, byKey = {}, people = [];
     rsvp.rows.forEach((x, i) => {
-      const p = {name: m.name >= 0 ? x[m.name] : "", sid: m.sid >= 0 ? x[m.sid] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : "", ans: m.ans >= 0 ? ansOf(x[m.ans]) : "yes", row:i + 1, times:1};
+      const p = {name: m.name >= 0 ? x[m.name] : "", sid: m.sid >= 0 ? x[m.sid] : "", email: m.email >= 0 ? x[m.email] : "", dept: m.dept >= 0 ? x[m.dept] : "", ans: m.ans >= 0 ? ansOf(x[m.ans]) : "yes", row:i + 1, times:1, copies:[]};
       if (!p.name && !p.sid && !p.email) return;
       const keys = [normId(p.sid) && "s:" + normId(p.sid), normEmail(p.email) && "e:" + normEmail(p.email), normName(p.name) && "n:" + normName(p.name)].filter(Boolean);
       const prev = keys.map(k => byKey[k]).find(Boolean);
-      if (prev){   /* later submission wins; keep anything the earlier one had and this one left blank */
+      if (prev){   /* later submission wins; the earlier copies stay in the table (marked, not counted) */
         p.times = prev.times + 1; p.rows = (prev.rows || [prev.row]).concat([p.row]); p.first = prev.first || prev.ans;
+        p.copies = prev.copies.concat([prev]);
         ["name", "sid", "email", "dept"].forEach(k => { if (!p[k]) p[k] = prev[k]; });
         people[people.indexOf(prev)] = p;
         (prev.keys || []).forEach(k => { byKey[k] = p; });
@@ -3315,12 +3321,12 @@ function viewDashboard(){
     people.forEach(p => {
       const r = (p.sid && bySid[normId(p.sid)]) || (p.email && byEmail[normEmail(p.email)]) || (p.name && byName[normName(p.name)]) || null;
       if (r) used.add(r);
-      const item = {p, r};
+      const item = {p, r}; p.r = r;
       if (p.times > 1) dups.push(item);
       if (p.ans === "yes") (r ? yesReg : yesMissing).push(item); else (r ? noReg : noRest).push(item);
     });
     const walkIn = rows.filter(r => !used.has(r));
-    return {yesReg, yesMissing, noReg, noRest, walkIn, dups, people: people.length, yesTotal: yesReg.length + yesMissing.length};
+    return {yesReg, yesMissing, noReg, noRest, walkIn, dups, all: people.map(p => ({p, r:p.r})), people: people.length, yesTotal: yesReg.length + yesMissing.length};
   }
   function paintRsvp(){
     if (!rsvpCard.open) return;
@@ -3353,10 +3359,10 @@ function viewDashboard(){
         jf.forms = (list || []).filter(f => f.status !== "DELETED").map(f => ({id:String(f.id), title:String(f.title || f.id), count:Number(f.count || 0)})).sort((a, b) => b.count - a.count);
         jfSave(); toast(jf.forms.length + " forms found. Choose the RSVP form."); paintRsvp(); }
       catch(e){ toast(errText(e)); jfLoad.disabled = false; } }});
-    const jfImport = el("button", {class:"btn primary mini", type:"button", text:"⬇ Import RSVP responses", onclick:async () => {
-      jf.key = jfKeyIn.value.trim(); jf.formId = jfForm.value; jfSave();
-      if (!jf.key || !jf.formId){ toast("Choose the RSVP form first."); return; }
-      jfImport.disabled = true; jfImport.textContent = "Importing…";
+    /* pull the responses now; silent = the 5-minute auto refresh (only speaks up when the count changed) */
+    async function jfImportNow(silent){
+      jf.key = (jfKeyIn.value || jf.key || "").trim(); if (!silent) jf.formId = jfForm.value || jf.formId; jfSave();
+      if (!jf.key || !jf.formId){ if (!silent) toast("Choose the RSVP form first."); return false; }
       try{
         const qs = await jfGet("/form/" + jf.formId + "/questions");
         /* skip layout-only questions; "control_text" is a static paragraph, but control_textbox / control_textarea are real answers */
@@ -3375,10 +3381,23 @@ function viewDashboard(){
         }
         if (!out.length) throw new Error("That form has no responses yet.");
         const f = (jf.forms || []).find(x => x.id === jf.formId);
-        rsvp = {file:"Jotform · " + (f ? f.title : jf.formId), at:new Date().toLocaleString(), head, rows:out, map:guessMap(head)};
+        const same = rsvp && rsvp.jf === jf.formId, before = same ? rsvp.rows.length : -1;
+        const map = same && JSON.stringify(rsvp.head) === JSON.stringify(head) ? rsvp.map : guessMap(head);   /* keep the column choices on a refresh */
+        rsvp = {file:"Jotform · " + (f ? f.title : jf.formId), at:new Date().toLocaleString(), head, rows:out, map, jf:jf.formId};
         try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){ toast("The list is too big to keep on this laptop; it will be checked until you close the page."); }
-        toast(out.length + " RSVP responses imported from Jotform. Check the columns, then press Lock."); paintRsvp();
-      }catch(e){ toast(errText(e)); jfImport.disabled = false; jfImport.textContent = "⬇ Import RSVP responses"; } }});
+        if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Check the columns, then press Lock."));
+        else if (out.length !== before) toast("Jotform: " + out.length + " RSVP responses now (" + (out.length - before > 0 ? "+" : "") + (out.length - before) + ").");
+        paintRsvp(); return true;
+      }catch(e){ if (!silent) toast(errText(e)); return false; }
+    }
+    const jfImport = el("button", {class:"btn primary mini", type:"button", text:"⬇ Import RSVP responses", onclick:async () => {
+      jfImport.disabled = true; jfImport.textContent = "Importing…";
+      try{ await jfImportNow(false); } finally { jfImport.disabled = false; jfImport.textContent = "⬇ Import RSVP responses"; } }});
+    const jfRefresh = el("button", {class:"btn mini", type:"button", text:"↻ Refresh from Jotform", title:"Pull the latest RSVP responses now (also happens every 5 minutes while this card is open)", onclick:async () => {
+      jfRefresh.disabled = true; jfRefresh.textContent = "Refreshing…";
+      try{ await jfImportNow(false); } finally { jfRefresh.disabled = false; jfRefresh.textContent = "↻ Refresh from Jotform"; } }});
+    clearInterval(jfAuto);
+    if (rsvp && rsvp.jf && jf.key) jfAuto = setInterval(() => { if (rsvpCard.open && document.visibilityState !== "hidden") jfImportNow(true).catch(() => {}); }, 5 * 60 * 1000);
     const jfBox = el("details", {class:"jf-box", open: !rsvp && !!jf.key},
       el("summary", {text:"🔗 Import from Jotform (RSVP form)"}),
       el("p", {class:"muted small", text:"Pulls the RSVP responses straight from the Jotform account. API key: Jotform → Settings → API → Create new key (Read Only is enough). The key stays on this laptop. Nothing goes to the Google Sheet until you press “Lock to RSVP list”; after that only staff who RSVP’d can register and get a table."}),
@@ -3393,43 +3412,65 @@ function viewDashboard(){
     const R = rsvpCompare();
     const tile = (k, icon, n, t, tone) => el("button", {type:"button", class:"rs-tile t-" + tone + (rsvpTab === k ? " on" : ""), onclick:() => { rsvpTab = k; paintRsvp(); }},
       el("span", {class:"rs-n", text:String(n)}), el("span", {class:"rs-t", text:icon + " " + t}));
+    /* one table for every view: a row per person, with the earlier copies of a double RSVP kept right under it (marked, not counted) */
+    const YN = a => a === "yes" ? "Yes" : a === "no" ? "No" : "";
+    const personRow = x => { const p = x.p, r = x.r; return {name:p.name || (r && r.name) || "", email:p.email || (r && r.email) || "", sid:p.sid || "", dept:p.dept || (r && r.dept) || "", ans:p.ans, reg:r,
+      dup: p.times > 1 ? "sent " + p.times + "× (rows " + p.rows.join(", ") + ")" + (p.first && p.first !== p.ans ? " · was " + YN(p.first) : "") : "", row:p.row,
+      copies: p.copies.map(c => ({name:c.name, email:c.email, sid:c.sid, dept:c.dept, ans:c.ans, reg:null, copy:true, dup:"older copy · not counted", row:c.row}))}; };
+    const walkRow = r => ({name:r.name, email:r.email || "", sid:r.staffId || "", dept:r.dept || "", ans:"", reg:r, dup:"", row:0, copies:[]});
     const lists = {
-      ok: {title:"RSVP yes and registered", items:R.yesReg.map(x => [x.r.name, x.r.staffId || "", x.r.dept || "", "No. " + x.r.luckyNo + (x.r.table ? " · Table " + x.r.table : "")])},
-      missing: {title:"RSVP yes but not registered yet", items:R.yesMissing.map(x => [x.p.name, x.p.sid, x.p.dept, x.p.email])},
-      walkin: {title:"Registered without RSVP", items:R.walkIn.map(r => [r.name, r.staffId || "", r.dept || "", "No. " + r.luckyNo])},
-      noreg: {title:"Said no to RSVP but registered", items:R.noReg.map(x => [x.r.name, x.r.staffId || "", x.r.dept || "", "No. " + x.r.luckyNo])},
-      dups: {title:"Double RSVP (counted once, latest answer kept)", items:R.dups.map(x => [x.p.name, x.p.sid, x.p.dept, "sent " + x.p.times + "× (rows " + x.p.rows.join(", ") + ") · latest: " + (x.p.ans === "yes" ? "Yes" : "No") + (x.p.first && x.p.first !== x.p.ans ? " (was " + (x.p.first === "yes" ? "Yes" : "No") + ")" : "") + (x.r ? " · registered" : "")])}
+      all: {title:"All RSVP responses", items:R.all.map(personRow)},
+      ok: {title:"RSVP yes and registered", items:R.yesReg.map(personRow)},
+      missing: {title:"RSVP yes but not registered yet", items:R.yesMissing.map(personRow)},
+      walkin: {title:"Registered without RSVP", items:R.walkIn.map(walkRow)},
+      noreg: {title:"Said no to RSVP but registered", items:R.noReg.map(personRow)},
+      dups: {title:"Double RSVP (counted once, latest answer kept)", items:R.dups.map(personRow)}
     };
-    Object.keys(lists).forEach(k => lists[k].items.sort(byNameSort));
+    const byRowName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, {sensitivity:"base"}) || a.row - b.row;
+    Object.keys(lists).forEach(k => lists[k].items.sort(byRowName));
     const q = el("input", {type:"text", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
-    const ul = el("ol", {class:"rs-list"});
+    const tb = el("tbody");
+    const wrap = el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl"},
+      el("thead", null, el("tr", null, ["No.", "Name", "Email / Staff ID", "Department", "RSVP", "Registered", "Double RSVP"].map(t => el("th", {text:t})))), tb));
     const cnt = el("span", {class:"rs-cnt"});
-    const paintList = () => { const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); ul.innerHTML = "";
-      const items = L.items.filter(it => !t || it.join(" ").toLowerCase().indexOf(t) >= 0);
-      cnt.textContent = t ? items.length + " of " + L.items.length : "Total " + L.items.length;
-      if (!items.length) ul.append(el("li", {class:"muted rs-more", text: L.items.length ? "No match." : "Nobody in this list."}));
-      items.slice(0, 400).forEach(it => ul.append(el("li", null, el("b", {text:it[0] || "(no name)"}), el("small", {text:" " + it.slice(1).filter(Boolean).join(" · ")}))));
-      if (items.length > 400) ul.append(el("li", {class:"rs-more", text:"… and " + (items.length - 400) + " more. Use the search box to find a name, or Download RSVP check for the full list."})); };
+    const td = (cls, kids) => el("td", {class:cls || ""}, kids);
+    const regCell = it => it.reg ? el("span", {class:"rs-yes", text:"✓ No. " + it.reg.luckyNo + (it.reg.table ? " · Table " + it.reg.table : "")})
+      : it.copy ? el("span", {class:"muted", text:"—"}) : it.ans === "yes" ? el("span", {class:"rs-wait", text:"⏳ Not yet"}) : el("span", {class:"muted", text:"— Not registered"});
+    const paintList = () => { const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); tb.innerHTML = "";
+      const items = L.items.filter(it => !t || [it.name, it.email, it.sid, it.dept].join(" ").toLowerCase().indexOf(t) >= 0);
+      cnt.textContent = (t ? items.length + " of " + L.items.length : "Total " + L.items.length) + (rsvpTab === "all" ? " staff · " + rsvp.rows.length + " responses" : "");
+      if (!items.length) tb.append(el("tr", null, el("td", {colspan:7, class:"muted", text: L.items.length ? "No match." : "Nobody in this list."})));
+      items.slice(0, 500).forEach((it, i) => {
+        tb.append(el("tr", null, td("n", String(i + 1)), td("", el("b", {text:it.name || "(no name)"})), td("", [it.email, it.sid].filter(Boolean).join(" · ")), td("", it.dept),
+          td("", it.ans === "yes" ? el("span", {class:"rs-yes", text:"✓ Yes"}) : it.ans === "no" ? el("span", {class:"rs-no", text:"✗ No"}) : el("span", {class:"muted", text:"— none"})),
+          td("", regCell(it)), td("", it.dup ? el("span", {class:"rs-dup", text:"🔁 " + it.dup}) : el("span", {class:"muted", text:"—"}))));
+        it.copies.forEach(c => tb.append(el("tr", {class:"rs-copy"}, td("n", "↳"), td("", c.name), td("", [c.email, c.sid].filter(Boolean).join(" · ")), td("", c.dept),
+          td("", c.ans === "yes" ? "Yes" : "No"), td("", "—"), td("", "row " + c.row + " · " + c.dup))));
+      });
+      if (items.length > 500) tb.append(el("tr", null, el("td", {colspan:7, class:"rs-more", text:"… and " + (items.length - 500) + " more. Use the search box to find a name, or Download RSVP check for the full list."}))); };
     q.addEventListener("input", paintList);
     const dl = el("button", {class:"btn", type:"button", text:"⬇ Download RSVP check", onclick:() => {
       const t = [["RSVP CHECK · " + rsvp.file], ["Checked", new Date().toLocaleString()], [],
         ["Rows in the list", rsvp.rows.length], ["Staff (double RSVPs merged)", R.people], ["Double RSVP", R.dups.length],
         ["RSVP yes", R.yesTotal], ["RSVP yes and registered", R.yesReg.length], ["RSVP yes but not registered", R.yesMissing.length], ["Registered without RSVP", R.walkIn.length], ["Said no but registered", R.noReg.length], []];
-      Object.keys(lists).forEach(k => { t.push([lists[k].title.toUpperCase()], ["Name", "Staff ID", "Department", "Details"]); lists[k].items.forEach(it => t.push(it)); t.push([]); });
+      const line = (it, n) => [n, it.name, it.email, it.sid, it.dept, YN(it.ans) || "none", it.reg ? "Yes" : (it.copy ? "" : "No"), it.reg ? it.reg.luckyNo : "", it.reg && it.reg.table || "", it.dup ? (it.copy ? "older copy of row " + it.row + " (not counted)" : it.dup) : ""];
+      Object.keys(lists).forEach(k => { t.push([lists[k].title.toUpperCase()], ["No.", "Name", "Email", "Staff ID", "Department", "RSVP", "Registered", "Lucky No.", "Table", "Double RSVP"]);
+        lists[k].items.forEach((it, i) => { t.push(line(it, i + 1)); it.copies.forEach(c => t.push(line(c, ""))); }); t.push([]); });
       saveCsv("Gala-RSVP-check-" + stamp() + ".csv", t); }});
     const clr = el("button", {class:"btn mini", type:"button", text:"Clear RSVP list", onclick:() => { if (!confirm("Remove the RSVP list from this laptop?")) return; rsvp = null; try{ localStorage.removeItem(RSVP_KEY); }catch(e){} paintRsvp(); }});
     rsvpBody.append(
-      el("p", {class:"muted small", text:"📄 " + rsvp.file + " · " + rsvp.rows.length + " rows · " + R.people + " staff" + (R.dups.length ? " (" + R.dups.length + " sent it more than once, counted once)" : "") + " · loaded " + rsvp.at + " · updates live as staff register"}),
+      el("p", {class:"muted small", text:"📄 " + rsvp.file + " · " + rsvp.rows.length + " responses · " + R.people + " staff" + (R.dups.length ? " (" + R.dups.length + " sent it more than once, counted once)" : "") + " · loaded " + rsvp.at + " · registrations update live" + (rsvp.jf ? " · Jotform refreshes every 5 min while this card is open" : "")}),
       el("div", {class:"rs-cols"}, colSel("sid", "Staff ID column"), colSel("email", "Email column"), colSel("name", "Name column"), colSel("dept", "Department column"), colSel("ans", "RSVP answer column (Yes / No)")),
       el("div", {class:"rs-tiles"},
+        tile("all", "📋", R.people, "All RSVP (" + R.yesTotal + " yes · " + (R.people - R.yesTotal) + " no)", "gold"),
         tile("ok", "✅", R.yesReg.length, "RSVP & registered", "teal"),
         tile("missing", "⏳", R.yesMissing.length, "RSVP, not registered yet", "orange"),
         tile("walkin", "🚶", R.walkIn.length, "Registered, no RSVP", "violet"),
         tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta"),
         tile("dups", "🔁", R.dups.length, "Double RSVP", "gold")),
       el("p", {class:"rs-att", text:"Attendance: " + R.yesReg.length + " of " + R.yesTotal + " RSVP’d staff have registered" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
-      el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), q, ul,
-      el("div", {class:"row"}, upBtn, pick, dl, clr), jfBox);
+      el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), q, wrap,
+      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, clr), jfBox);
     paintList();
   }
   /* RSVP lock: LOCKED = only staff on the RSVP list can register on their phone; UNLOCKED = every staff member can.

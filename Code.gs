@@ -22,10 +22,13 @@
  *  3. Deploy > Manage deployments > pencil (Edit) > Version: New version > Deploy.
  *     Do NOT use "New deployment", which creates a different link.
  *
- * THIS COPY (2026-12-03, from the GitHub repo Global-Harmony-Gala-2027/Code.gs) includes the WORK-EMAIL patch:
- *  with the Settings row "Staff ID required" = NO, staff register with their work email instead of a Staff ID
- *  (see PATCH-work-email-Code.gs.md). The speed patch and the HD-photo patch (SPEED-PATCH-Code.gs.md,
- *  PATCH-hd-photo-Code.gs.md) are NOT included here.
+ * THIS COPY (2026-12-03, from the GitHub repo Global-Harmony-Gala-2027/Code.gs) includes all three patches:
+ *  - WORK EMAIL: with the Settings row "Staff ID required" = NO, staff register with their work email instead of a
+ *    Staff ID (PATCH-work-email-Code.gs.md).
+ *  - SPEED: the spreadsheet, Settings and Staff List are read once per request, and the two public calls
+ *    (apiConfig, apiVoteConfig) are cached for 15 seconds (SPEED-PATCH-Code.gs.md).
+ *  - HD PHOTOS: the HD copy of a staff photo is stored in extra cells of the Staff Photos sheet and shown on the
+ *    big screen (PATCH-hd-photo-Code.gs.md).
  *
  * LUCKY DRAW (same system, no copy-paste needed)
  *  - <link>?page=draw (staff PIN) draws only from registered numbers.
@@ -171,7 +174,24 @@ function clearAllRegistrations() {
   Logger.log('All registrations cleared.');
 }
 
-function ss_() {
+/* ===== SPEED: read the spreadsheet once per request (see SPEED-PATCH-Code.gs.md) =====
+   Apps Script runs every web request in a fresh execution, so these live for one request only. */
+let SS_MEMO = null, SETTINGS_MEMO = null, STAFFLIST_MEMO = null;
+function memoClear_() { SETTINGS_MEMO = null; STAFFLIST_MEMO = null; }
+function ss_() { if (!SS_MEMO) SS_MEMO = ssBuild_(); return SS_MEMO; }
+function settings_() { if (!SETTINGS_MEMO) SETTINGS_MEMO = settingsBuild_(); return Object.assign({}, SETTINGS_MEMO); }
+function staffList_() { if (!STAFFLIST_MEMO) STAFFLIST_MEMO = staffListBuild_(); return STAFFLIST_MEMO; }
+/* the two public calls every phone makes are cached for 15 seconds; a saved setting or staff list drops the cache at once */
+function cached_(key, seconds, build) {
+  const c = CacheService.getScriptCache();
+  try { const hit = c.get(key); if (hit) return JSON.parse(hit); } catch (e) {}
+  const v = build();
+  try { c.put(key, JSON.stringify(v), seconds); } catch (e) {}
+  return v;
+}
+function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig']); } catch (e) {} }
+
+function ssBuild_() {
   const props = PropertiesService.getScriptProperties();
   let ss = null;
   try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) { /* standalone script */ }
@@ -273,7 +293,7 @@ function ss_() {
   return ss;
 }
 
-function settings_() {
+function settingsBuild_() {
   const out = {};
   const s = ss_().getSheetByName(SETTINGS);
   if (s) s.getDataRange().getValues().slice(1).forEach(x => { if (x[0]) out[String(x[0]).trim()] = x[1]; });
@@ -301,7 +321,7 @@ function prefixes_(s) { const v = String(s['Allowed staff ID prefixes'] || '').t
 /** Organisation from the staff ID: UOC = University of Cyberjaya, MG = Cyberjaya Education Group, SMR = SMR HR Group. */
 function orgFromSid_(sid, want) { const t = String(sid || '').toUpperCase(); return /^UOC/.test(t) ? (want === 'Cyberjaya College Central' ? 'Cyberjaya College Central' : 'University of Cyberjaya') : /^MG/.test(t) ? 'Cyberjaya Education Group' : /^SMR/.test(t) ? 'SMR HR Group' : /^CCC/.test(t) ? 'Cyberjaya College Central' : ''; }
 /** The staff list from HR (optional). Empty list = no checks. */
-function staffList_() {
+function staffListBuild_() {
   const sh = ss_().getSheetByName(STAFFLIST);
   const out = { ids: new Set(), names: new Set(), phones: new Set(), emails: new Set(), nameList: [], size: 0 };
   if (!sh || sh.getLastRow() < 2) return out;
@@ -469,30 +489,41 @@ function apiSaveVips(pin, list) {
 /* Staff photos (selfie or full body, taken when registering)           */
 /* ------------------------------------------------------------------ */
 const imgOk_ = (v, max) => { v = String(v || ''); return v && v.length <= max && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : ''; };
-function savePhoto_(sid, name, photo, thumb) {
-  sid = idKey_(sid); photo = imgOk_(photo, 49000); thumb = imgOk_(thumb, 20000);
+/* HD copy of a staff photo (PATCH-hd-photo-Code.gs.md): split over HD_COLS cells after 'Updated At' (a cell holds at most 50 000 characters) */
+const HD_COLS = 10, HD_PART = 45000;
+const hdOk_ = v => { v = String(v || ''); return v && v.length <= HD_COLS * HD_PART && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : ''; };
+function savePhoto_(sid, name, photo, thumb, hd) {
+  sid = idKey_(sid); photo = imgOk_(photo, 49000); thumb = imgOk_(thumb, 20000); hd = hdOk_(hd);
   if (!sid || !photo) return false;
   const sh = ss_().getSheetByName(STAFF_PH);
+  if (sh.getLastColumn() < SP_HEAD.length + HD_COLS) {
+    const heads = []; for (let k = 1; k <= HD_COLS; k++) heads.push('HD' + k);
+    sh.getRange(1, SP_HEAD.length + 1, 1, HD_COLS).setValues([heads]).setFontWeight('bold');
+  }
   const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => idKey_(x[0])) : [];
-  const i = ids.indexOf(sid), row = [sid, clean_(name), photo, thumb, new Date()];
-  if (i >= 0) sh.getRange(i + 2, 1, 1, SP_HEAD.length).setValues([row]);
-  else sh.getRange(sh.getLastRow() + 1, 1, 1, SP_HEAD.length).setNumberFormat('@').setValues([row]);
+  const parts = []; for (let k = 0; k < HD_COLS; k++) parts.push(hd ? hd.substr(k * HD_PART, HD_PART) : '');
+  const i = ids.indexOf(sid), row = [sid, clean_(name), photo, thumb, new Date()].concat(parts);
+  const r = i >= 0 ? i + 2 : sh.getLastRow() + 1;
+  sh.getRange(r, 1, 1, row.length).setNumberFormat('@').setValues([row]);
   return true;
 }
-/** Photos of a few staff members: {sid: {photo, thumb}} (reads only the rows needed). */
+/** Photos of a few staff members: {sid: {photo, thumb}} (reads only the rows needed). photo = the HD copy when there is one. */
 function staffPhotos_(sids) {
   const want = new Set((sids || []).map(idKey_).filter(Boolean)), out = {};
   const sh = ss_().getSheetByName(STAFF_PH);
   if (!want.size || !sh || sh.getLastRow() < 2) return out;
+  const width = Math.min(sh.getLastColumn(), SP_HEAD.length + HD_COLS);
   sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach((x, i) => {
     const k = idKey_(x[0]); if (!want.has(k) || out[k]) return;
-    const v = sh.getRange(i + 2, 3, 1, 2).getValues()[0]; out[k] = { photo: String(v[0] || ''), thumb: String(v[1] || '') };
+    const v = sh.getRange(i + 2, 1, 1, width).getValues()[0];
+    const hd = v.slice(SP_HEAD.length).map(p => String(p || '')).join('');
+    out[k] = { photo: hd.indexOf('data:image/') === 0 ? hd : String(v[2] || ''), thumb: String(v[3] || '') };
   });
   return out;
 }
 function apiRegister(form) {
   const r = apiRegisterRow_(form);
-  if (form && form.photo && r && r.staffId) { try { if (savePhoto_(r.staffId, r.name, form.photo, form.thumb)) r.hasPhoto = true; } catch (e) {} }
+  if (form && form.photo && r && r.staffId) { try { if (savePhoto_(r.staffId, r.name, form.photo, form.thumb, form.hd)) r.hasPhoto = true; } catch (e) {} }
   return r;
 }
 /** Public: add or change your own photo (staff ID + name must match your registration). */
@@ -503,7 +534,7 @@ function apiSetMyPhoto(form) {
   if (!x) throw new Error('We couldn’t find your registration. Please register first.');
   if (!imgOk_(form.photo, 49000)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
   const lock = lockOrFail_();
-  try { savePhoto_(sid, String(x[C.NAME]), form.photo, form.thumb); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  try { savePhoto_(sid, String(x[C.NAME]), form.photo, form.thumb, form.hd); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
   return { ok: true };
 }
 /** Staff: a winner's photo for the big screen. */
@@ -758,6 +789,7 @@ function setSetting_(key, value) {
   const vals = sh.getDataRange().getValues();
   const i = vals.findIndex(x => String(x[0]).trim() === key);
   if (i >= 0) sh.getRange(i + 1, 2).setValue(value); else sh.appendRow([key, value, '']);
+  memoClear_(); cacheDrop_();
 }
 function drawData_() {
   const ss = ss_();
@@ -956,7 +988,7 @@ function apiReset(pin, scope) {
       const r = ss.getSheetByName(SHEET);
       if (r.getLastRow() > 1) r.getRange(2, 1, r.getLastRow() - 1, HEADERS.length).clearContent();
     }
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); memoClear_(); cacheDrop_();
     return drawState_();
   } finally { lock.releaseLock(); }
 }
@@ -964,8 +996,9 @@ function apiReset(pin, scope) {
 /* ------------------------------------------------------------------ */
 /* JSON API for pages hosted outside Google (UoC website / GitHub Pages) */
 /* ------------------------------------------------------------------ */
-/** Form settings for the registration page. */
-function apiConfig() {
+/** Form settings for the registration page (cached 15 s: every phone asks for it). */
+function apiConfig() { return cached_('apiConfig', 15, apiConfigBuild_); }
+function apiConfigBuild_() {
   const s = settings_();
   return {
     open: isOpen_(s),
@@ -1000,7 +1033,7 @@ function apiSaveStaffList(pin, rows) {
     sh.getRange(1, 1, 1, SL_HEAD.length).setValues([SL_HEAD]).setFontWeight('bold');
     const vals = rows.map(r => [idKey_(r.sid), clean_(r.name), '', clean_(r.dept), '', String(r.email || '').trim().toLowerCase()]).filter(r => r[0] || r[1] || r[5]);
     if (vals.length) sh.getRange(2, 1, vals.length, SL_HEAD.length).setNumberFormat('@').setValues(vals);
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); memoClear_(); cacheDrop_();
     const sl = staffList_();
     return { count: sl.size, ids: sl.ids.size, emails: sl.emails.size, names: sl.names.size };
   } finally { lock.releaseLock(); }
@@ -1026,8 +1059,9 @@ function awardLabels_(s) {
   return { QUEEN: String(s['Queen award name'] || 'Queen of the Night').trim(), KING: String(s['King award name'] || 'King of the Night').trim() };
 }
 
-/** Public: what the voting page needs (no vote counts). */
-function apiVoteConfig() {
+/** Public: what the voting page needs (no vote counts). Cached 15 s. */
+function apiVoteConfig() { return cached_('apiVoteConfig', 15, apiVoteConfigBuild_); }
+function apiVoteConfigBuild_() {
   const s = settings_();
   return { open: yes_(s['Voting open'], 'NO'), check: voteMode_(s), guestsVote: false, labels: awardLabels_(s), nominees: [], allStaff: true };
 }
@@ -1392,7 +1426,7 @@ function apiClearData(pin, o) {
     if (o.vip) { wipe(VIPS, VIP_HEAD.length); done.push('VIP guests'); }
     if (o.closeVoting) setSetting_('Voting open', 'NO');
     setSetting_('Data reset at', new Date().toISOString());
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); memoClear_(); cacheDrop_();
   } finally { lock.releaseLock(); }
   return { cleared: done, resetAt: String(settings_()['Data reset at'] || '') };
 }

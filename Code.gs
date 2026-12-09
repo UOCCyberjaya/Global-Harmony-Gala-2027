@@ -370,6 +370,22 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/* Department name fixes for the RSVP list (dashboard → RSVP Check): Settings row "Department fixes" =
+   {map: {"wrong name (lower case)": "right name"}, people: {"n:<name key>": "department"}}. */
+function deptFix_(s) {
+  let o = {}; try { o = JSON.parse(String(s['Department fixes'] || '{}')) || {}; } catch (e) { o = {}; }
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  return { map: obj(o.map), people: obj(o.people) };
+}
+/** Staff: save the department name fixes (replaces them). */
+function apiSaveDeptFix(pin, o) {
+  apiCheckPin(pin); o = o || {};
+  const keep = { map: {}, people: {} };
+  Object.keys(o.map || {}).slice(0, 300).forEach(k => { const kk = clean_(k).toLowerCase().slice(0, 160), v = clean_(o.map[k]).slice(0, 160); if (kk && v && kk !== v.toLowerCase()) keep.map[kk] = v; });
+  Object.keys(o.people || {}).slice(0, 3000).forEach(k => { const kk = String(k || '').slice(0, 160), v = clean_(o.people[k]).slice(0, 160); if (kk && v) keep.people[kk] = v; });
+  setSetting_('Department fixes', JSON.stringify(keep));
+  return keep;
+}
 function departments_(s) {
   const own = String(s['Departments'] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean);
   return own.length ? own : DEFAULT_DEPARTMENTS;
@@ -843,6 +859,7 @@ function apiDashboard(pin) {
   const tz = Session.getScriptTimeZone();
   const ts = tableSettings_(settings_());
   return {
+    deptFix: deptFix_(settings_()), departments: departments_(settings_()),
     vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw, committee: ts.committee, assigned: seatsList_(),
     rows: rows_(ss_().getSheetByName(SHEET)).filter(x => x[C.NAME] !== '').map(x => ({
       luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), phone: String(x[C.PHONE] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]), email: String(x[C.EMAIL] || ''), table: x[C.TABLE] || '', gender: gender_(x[C.GENDER]),
@@ -1375,6 +1392,7 @@ function apiSaveRegSettings(pin, o) {
   if (o.emailRequired !== undefined) setSetting_('Staff email required', o.emailRequired ? 'YES' : 'NO');
   if (o.emailDomains !== undefined) setSetting_('Staff email domains', domList_(o.emailDomains).slice(0, 20).join(', '));
   if (o.emailBlocked !== undefined) setSetting_('Blocked email domains', domList_(o.emailBlocked).slice(0, 20).join(', '));
+  if (o.departments !== undefined) setSetting_('Departments', (Array.isArray(o.departments) ? o.departments : String(o.departments || '').split(/[;\n]/)).map(x => clean_(x).slice(0, 160)).filter(Boolean).slice(0, 200).join('\n'));   /* empty = built-in list */
   if (o.prefixes !== undefined) setSetting_('Allowed staff ID prefixes', String(o.prefixes || '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).slice(0, 20).join(', '));
   SpreadsheetApp.flush();
   return apiRegSettings(pin);
@@ -1551,7 +1569,7 @@ function doPost(e) {
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
-    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
     apiJotform: apiJotform, apiSaveJotform: apiSaveJotform
   };
   let out;

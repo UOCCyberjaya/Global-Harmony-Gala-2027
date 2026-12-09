@@ -2631,7 +2631,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "146";
+const APP_BUILD = "147";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -3496,6 +3496,24 @@ function viewDashboard(){
   /* every laptop / shared dashboard link shows the same RSVP list: the Jotform link kept on the server wins.
      On opening and every 5 minutes: take the server's link (if it changed, switch to it) and import the latest responses.
      Only when the server has no link yet does this laptop share its own. */
+  /* only the Annual Dinner 2027 RSVP form counts. When the form in use is another one (last year's, a test form…),
+     look through the Jotform account for the form titled "Annual Dinner 2027 …" and switch to it for every laptop. */
+  const JF_2027 = /annual\s*dinner.*2027|2027.*annual\s*dinner/i;
+  const jfFormsOf = list => (list || []).filter(f => f.status !== "DELETED").map(f => ({id:String(f.id), title:String(f.title || f.id), count:Number(f.count || 0)}))
+    .sort((a, b) => (JF_2027.test(b.title) ? 1 : 0) - (JF_2027.test(a.title) ? 1 : 0) || b.count - a.count);
+  async function jfPick2027(){
+    if (window.__OFFLINE || !jf.key) return false;
+    const cur = (jf.forms || []).find(x => x.id === jf.formId), curT = (cur && cur.title !== cur.id ? cur.title : "") || jf.title || "";
+    if (curT && JF_2027.test(curT)) return false;
+    let list; try{ list = await jfGet("/user/forms", "&limit=200&orderby=created_at"); }catch(e){ return false; }
+    jf.forms = jfFormsOf(list); jfSave();
+    const now = jf.forms.find(x => x.id === jf.formId); if (now && JF_2027.test(now.title)){ jf.title = now.title; jfSave(); return false; }
+    const best = jf.forms.find(f => JF_2027.test(f.title));
+    if (!best) return false;
+    jf.formId = best.id; jf.title = best.title; jfSave(); jfShared = "";
+    if (await jfImportNow(true, true)) toast("📋 RSVP now from the Jotform form “" + best.title + "” (" + best.count + " responses), for every laptop.");
+    return true;
+  }
   async function jfSync(again){
     if (window.__OFFLINE) return;
     let srv = {}; try{ srv = await call("apiJotform", PIN.get()) || {}; }catch(e){ return; }   /* old Code.gs: nothing to do */
@@ -3508,6 +3526,7 @@ function viewDashboard(){
         jfSave();
       }
       const fresh = !rsvp || rsvp.jf !== jf.formId;
+      if (!again && await jfPick2027()) return;
       if (await jfImportNow(true) && (changed || fresh)) toast(again ? "📋 The committee changed the RSVP form: list updated." : "📋 RSVP list loaded from Jotform (shared by the committee).");
       return;
     }
@@ -3565,13 +3584,13 @@ function viewDashboard(){
     const jfEu = el("label", {class:"jf-eu"}, el("input", {type:"checkbox", checked:!!jf.eu, onchange:e => { jf.eu = e.target.checked; jfSave(); }}), el("span", {text:"EU account"}));
     const jfForm = el("select", {"aria-label":"Jotform form", style:"max-width:24rem"},
       el("option", {value:"", text: jf.forms && jf.forms.length ? "Choose the RSVP form" : "Press “Load my forms” first"}),
-      (jf.forms || []).map(f => el("option", {value:f.id, text:f.title + " · " + f.count + " responses", selected: f.id === jf.formId})));
+      (jf.forms || []).map(f => el("option", {value:f.id, text:(JF_2027.test(f.title) ? "⭐ " : "") + f.title + " · " + f.count + " responses", selected: f.id === jf.formId})));
     jfForm.addEventListener("change", () => { jf.formId = jfForm.value; jfSave(); });
     const jfLoad = el("button", {class:"btn mini", type:"button", text:"Load my forms", onclick:async () => {
       jf.key = jfKeyIn.value.trim(); jfSave(); if (!jf.key){ toast("Paste your Jotform API key first."); jfKeyIn.focus(); return; }
       jfLoad.disabled = true;
       try{ const list = await jfGet("/user/forms", "&limit=200&orderby=created_at");
-        jf.forms = (list || []).filter(f => f.status !== "DELETED").map(f => ({id:String(f.id), title:String(f.title || f.id), count:Number(f.count || 0)})).sort((a, b) => b.count - a.count);
+        jf.forms = jfFormsOf(list);
         jfSave(); toast(jf.forms.length + " forms found. Choose the RSVP form."); paintRsvp(); }
       catch(e){ toast(errText(e)); jfLoad.disabled = false; } }});
     const jfImport = el("button", {class:"btn primary mini", type:"button", text:"⬇ Import RSVP responses", onclick:async () => {
@@ -3593,7 +3612,8 @@ function viewDashboard(){
     /* columns are recognised from the headings (Name, Email, Staff ID, Department, the Yes/No question); only a missing Name column is worth a note */
     const R = rsvpCompare();
     const oldN = rsvpOldCount(), yr = String(rsvp.file || "").match(/20\d\d/g) || [];
-    const yearNote = yr.length && yr.indexOf("2027") < 0 ? el("p", {class:"msg", text:"⚠ This list looks like another year’s form (" + rsvp.file + "). Choose the Annual Dinner 2027 RSVP form under “Import from Jotform”."}) : null;
+    const yearNote = (rsvp.jf ? !JF_2027.test(rsvp.file || "") : yr.length && yr.indexOf("2027") < 0)
+      ? el("p", {class:"msg", text:"⚠ This RSVP list is from “" + String(rsvp.file || "").replace(/^Jotform · /, "") + "”, not the Annual Dinner 2027 RSVP form. Open “Import from Jotform”, press “Load my forms”, choose the ⭐ Annual Dinner 2027 form and press Import (every laptop switches)."}) : null;
     /* which RSVPs count: a date range (from / to) and the number of responses sent each month, so last year's can be left out */
     const rangeBox = (() => { const dc = rsvpDateCol(); if (dc < 0) return null;
       const months = {}; rsvp.rows.forEach(x => { const d = rsvpDay(x[dc]), k = d ? d.slice(0, 7) : "~"; const o = months[k] = months[k] || {n:0, c:0}; o.n++; if (!rsvpOld(x)) o.c++; });

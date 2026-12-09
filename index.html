@@ -1325,6 +1325,13 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .vote-pill.live i{background:#FF4D6D;box-shadow:0 0 8px #FF4D6D;animation:vtPulse 1.2s ease-in-out infinite}
 @keyframes vtPulse{50%{opacity:.35}}
 .vt-big{letter-spacing:.04em}
+/* "King & Queen Vote" beside Staff registered, inside the same tile */
+.db-tiles{grid-template-columns:1.45fr 1fr 1fr 1fr}
+.db-tile-reg .db-tile-t{flex:1;min-width:0}
+.db-tile-vote2{flex:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.45rem;padding-left:.9rem;margin-left:.2rem;border-left:1px solid rgba(242,207,115,.25);align-self:stretch}
+.vt2-title{margin:0;font-weight:800;color:#FFE08A;white-space:nowrap}
+@media (max-width:1100px){ .db-tiles{grid-template-columns:repeat(2,1fr)} .db-tile-reg{grid-column:1/-1} }
+@media (max-width:640px){ .db-tile-vote2{padding-left:0;margin-left:0;border-left:0;border-top:1px solid rgba(242,207,115,.25);padding-top:.5rem;align-self:auto} }
 .vt-big.live{color:#FF6B86!important}
 @media (prefers-reduced-motion: reduce){ .vote-pill.live i{animation:none} }
 /* menu colours: Registration teal · Big screens gold · Voting pink · Settings blue */
@@ -2642,7 +2649,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "151";
+const APP_BUILD = "152";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -4472,7 +4479,9 @@ function viewDashboard(){
   }
   paintRsvpTile();
   const tiles = el("section", {class:"db-tiles"},
-    tile("👥", totalNum, "Staff registered", el("div", {class:"db-live-row"}, live, regSw, vPill), "teal"),
+    el("div", {class:"db-tile t-teal db-tile-reg"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👥"}),
+      el("div", {class:"db-tile-t"}, totalNum, el("p", {class:"db-tile-l", text:"Staff registered"}), el("div", {class:"db-live-row"}, live, regSw)),
+      el("div", {class:"db-tile-vote2"}, el("p", {class:"db-tile-l vt2-title", text:"👑 King & Queen Vote"}), vPill)),
     tile("🎁", drawNum, "Prizes drawn", drawInfo, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
     rsvpTile);

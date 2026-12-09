@@ -1,0 +1,8 @@
+# Impeccable: per-developer settings and local caches stay on this laptop
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+
+# Personal data must never be committed (staff list, RSVP exports)
+*staff*.csv
+*rsvp*.csv
+*RSVP*.csv

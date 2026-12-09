@@ -397,6 +397,29 @@ function tableSettings_(s) {
 /* Committee (urusetia): Settings row "Committee" = JSON list of {name, sid}. They sit at the tables of the department
    "Urusetia" in "Department tables" (e.g. Urusetia: 3, 4), whatever their own department is. */
 const COMMITTEE_DEPT = 'Urusetia';
+/* Table numbers given per person before they register (dashboard → RSVP Check → Table plan).
+   Sheet "Assigned Seats": Name | Staff ID / Email | Department | Table. Registration uses this table first. */
+const SEATS_SHEET = 'Assigned Seats', SEAT_HEAD = ['Name', 'Staff ID / Email', 'Department', 'Table'];
+function seatsSheet_() {
+  const ss = ss_(); let sh = ss.getSheetByName(SEATS_SHEET);
+  if (!sh) { sh = ss.insertSheet(SEATS_SHEET); sh.getRange(1, 1, 1, SEAT_HEAD.length).setValues([SEAT_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function seatsList_() {
+  const sh = ss_().getSheetByName(SEATS_SHEET);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, SEAT_HEAD.length).getValues()
+    .map(x => ({ name: String(x[0] || '').trim(), id: String(x[1] || '').trim(), dept: String(x[2] || '').trim(), table: parseInt(x[3], 10) > 0 ? parseInt(x[3], 10) : '' }))
+    .filter(x => (x.name || x.id) && x.table);
+}
+/* the table given to this person by hand ('' when none): staff ID / email first, then the name */
+function assignedTable_(list, name, sid, email) {
+  const ids = [idKey_(sid), idKey_(email)].filter(Boolean), nk = nameKey_(name);
+  /* the ID column may hold the work email and the staff ID together ("name@cyberjaya.edu.my UOC123") */
+  const byId = ids.length ? list.find(x => x.id && String(x.id).split(/[\s,;]+/).some(t => t && ids.indexOf(idKey_(t)) >= 0)) : null;
+  const hit = byId || (nk ? list.find(x => x.name && nameKey_(x.name) === nk) : null);
+  return hit ? hit.table : '';
+}
 function committee_(s) {
   let l = []; try { l = JSON.parse(String(s['Committee'] || '[]')) || []; } catch (e) { l = []; }
   return (Array.isArray(l) ? l : []).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80) })).filter(x => x.name || x.sid);
@@ -441,8 +464,8 @@ function apiReassignTables(pin) {
     const rank = d => { const k = order.indexOf(norm_(d)); return k < 0 ? 9999 : k; };
     const time = x => x[C.AT] instanceof Date ? x[C.AT].getTime() : 0;
     idx.sort((a, b) => rank(all[a][C.DEPT]) - rank(all[b][C.DEPT]) || String(all[a][C.DEPT]).localeCompare(String(all[b][C.DEPT])) || time(all[a]) - time(all[b]));
-    const done = [], out = all.map(x => [x[C.TABLE]]);
-    idx.forEach(i => { const tb = assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
+    const done = [], out = all.map(x => [x[C.TABLE]]), pre = seatsList_();
+    idx.forEach(i => { const tb = assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
     if (all.length) r.getRange(2, C.TABLE + 1, all.length, 1).setNumberFormat('0').setValues(out.map(x => [x[0] === undefined ? '' : x[0]]));
     SpreadsheetApp.flush();
     return apiRegSettings(pin);
@@ -471,6 +494,28 @@ function apiSaveCommittee(pin, list) {
       SpreadsheetApp.flush();
     }
     return { committee: keep, moved: moved, tables: sec };
+  } finally { lock.releaseLock(); }
+}
+/** Staff: save the per-person table list [{name, id, dept, table}] (replaces the sheet). Staff already registered
+ *  move to their table now. */
+function apiSaveSeats(pin, list) {
+  apiCheckPin(pin);
+  const keep = (list || []).slice(0, 3000).map(x => [clean_(x && x.name).slice(0, 120), clean_(x && x.id).slice(0, 120), clean_(x && x.dept).slice(0, 120),
+    parseInt(x && x.table, 10) > 0 ? Math.min(500, parseInt(x.table, 10)) : '']).filter(x => (x[0] || x[1]) && x[3]);
+  const lock = lockOrFail_();
+  try {
+    const sh = seatsSheet_();
+    if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SEAT_HEAD.length).clearContent();
+    if (keep.length) { sh.getRange(2, 1, keep.length, 3).setNumberFormat('@'); sh.getRange(2, 1, keep.length, SEAT_HEAD.length).setValues(keep); }
+    const pre = seatsList_(), r = ss_().getSheetByName(SHEET), all = rows_(r);
+    let moved = 0;
+    all.forEach((x, i) => {
+      if (String(x[C.NAME]).trim() === '') return;
+      const tb = assignedTable_(pre, x[C.NAME], x[C.SID], x[C.EMAIL]);
+      if (tb && parseInt(x[C.TABLE], 10) !== tb) { r.getRange(i + 2, C.TABLE + 1).setNumberFormat('0').setValue(tb); moved++; }
+    });
+    SpreadsheetApp.flush(); cacheDrop_();
+    return { count: keep.length, moved: moved, assigned: pre };
   } finally { lock.releaseLock(); }
 }
 /** Staff: set table numbers by hand, e.g. [{staffId:'UOC1001', table:5}] ('' clears). */
@@ -669,7 +714,7 @@ function apiRegisterRow_(form) {
     if (!free) throw new Error('All lucky numbers are taken. Please ask at the registration counter.');
     let n;
     do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
-    const ts = tableSettings_(s), table = assignTable_(data, seatDept_(ts, name, sid, email, dept), ts);
+    const ts = tableSettings_(s), table = assignedTable_(seatsList_(), name, sid, email) || assignTable_(data, seatDept_(ts, name, sid, email, dept), ts);
     const row = r.getLastRow() + 1;
     r.getRange(row, 1, 1, HEADERS.length)
       .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@']])
@@ -797,7 +842,7 @@ function apiDashboard(pin) {
   const tz = Session.getScriptTimeZone();
   const ts = tableSettings_(settings_());
   return {
-    vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw, committee: ts.committee,
+    vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw, committee: ts.committee, assigned: seatsList_(),
     rows: rows_(ss_().getSheetByName(SHEET)).filter(x => x[C.NAME] !== '').map(x => ({
       luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), phone: String(x[C.PHONE] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]), email: String(x[C.EMAIL] || ''), table: x[C.TABLE] || '', gender: gender_(x[C.GENDER]),
       time: x[C.AT] instanceof Date ? Utilities.formatDate(x[C.AT], tz, 'h:mm a') : ''
@@ -1505,7 +1550,7 @@ function doPost(e) {
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
-    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveCommittee: apiSaveCommittee, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
     apiJotform: apiJotform, apiSaveJotform: apiSaveJotform
   };
   let out;

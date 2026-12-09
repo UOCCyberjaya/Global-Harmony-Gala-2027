@@ -1487,6 +1487,8 @@ body.bdshow .brand{display:none!important}
 .bd-ncard{display:flex;flex-direction:column;align-items:center;animation:rsIn .8s cubic-bezier(.2,1.3,.4,1) both}
 .bd-ncard b,.bd-wname{margin-top:1.2vh;font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.3vw,2.6rem);line-height:1.1;max-width:34vw}
 .bd-ncard small,.bd-wcard small,.bd-bcard small{margin-top:.4vh;color:#E9DEFF;font-size:clamp(.8rem,1.3vw,1.5rem)}
+/* long department names wrap under the photo instead of widening the card */
+.bd-ncard small{max-width:min(34vw,560px);text-align:center;line-height:1.25}
 .bd-empty{color:#E9DEFF;font-size:clamp(1rem,2vw,1.8rem)}
 .bd-empty.sm{font-size:clamp(.9rem,1.4vw,1.4rem);margin:2vh 0}
 /* QR */
@@ -2639,7 +2641,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "149";
+const APP_BUILD = "150";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -5300,7 +5302,7 @@ function viewBestDress(pin){
   const label = c => (A && A.labels && A.labels[c]) || (c === "KING" ? "King of the Night" : "Queen of the Night");
   const noms = c => !A ? [] : A.nominees.filter(n => n.cat === c).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
   const winners = c => { if (!A) return []; const L = A.nominees.filter(n => n.cat === c).sort((a, b) => b.votes - a.votes); const top = L.length ? L[0].votes : 0; return top > 0 ? L.filter(n => n.votes === top) : []; };
-  const details = n => [n.staffId, n.dept].filter(Boolean).join(" · ");
+  const details = n => String(n.dept || "");   /* big screen: name + department only (never the staff ID / email) */
   const pic = (n, cls, style) => { const s = HD[n.id] || photos[n.id] || "";
     return el("div", {class:"bd-pic " + (cls || ""), style:style || ""}, s ? [el("img", {class:"bd-blur", src:s, alt:"", "aria-hidden":"true", decoding:"async", "data-pid":n.id}), el("img", {class:"bd-full", src:s, alt:"", decoding:"async", "data-pid":n.id})] : el("span", {text:initials(n.name)})); };
   /* every slide: the same ticker as the lucky draw screen: the four company logos turning slowly, "Global Harmony Gala 2027 • Best Dress"
@@ -5351,7 +5353,7 @@ function viewBestDress(pin){
     cv.remove(); if (!calm) confetti();
   }
   /* photo height that fits n cards across the screen */
-  const fitH = (n, h) => "height:min(" + h + "vh, calc((92vw - " + (n - 1) * 2.4 + "vw) / " + n + " * 1.333))";
+  const fitH = (n, h) => { const H = "min(" + h + "vh, calc(100vh - 360px), calc((92vw - " + (n - 1) * 2.4 + "vw) / " + n + " * 1.333))"; return "height:" + H + ";width:calc(" + H + " * .75)"; };
   const liveRows = {};
   function liveRow(n, max){
     const bar = el("i", {style:"width:" + (n.votes / max * 100) + "%"}), v = el("span", {class:"bd-lv", text:String(n.votes)});
@@ -5419,7 +5421,7 @@ function viewBestDress(pin){
     } else if (k === "both"){
       c = slide("both", [heading("King & Queen of the Night", null, true),
         el("div", {class:"bd-bgrid"}, CAT_ORDER.map(cat => { const W = winners(cat); return el("div", {class:"bd-bcard " + cat.toLowerCase()}, el("p", {class:"bd-blabel"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
-          W.length ? [pic(W[0], "big", "height:44vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
+          W.length ? [pic(W[0], "big", "height:44vh;width:33vh"), fx("b", "bd-wname", W.map(n => n.name).join(" & "), cat === "KING" ? .6 : 1, true), el("small", {class:"bd-up", style:"animation-delay:1.6s", text: W.length === 1 ? details(W[0]) : "It’s a tie!"})] : el("p", {class:"bd-empty", text:"No votes yet."})); }))]);
     } else {
       c = el("div", {class:"bd-slide back"}, stillTop("big"), el("div", {class:"bd-main"}, eventBlock(.2, true)));
     }
@@ -5557,7 +5559,7 @@ function viewRoyalStage(pin){
         el("p", {class:"rs-fhead"}, royalIcon(cat, "sm"), el("span", {text:A.labels[cat] + " · Top " + topN})),
         list.length ? el("div", {class:"rs-fgrid n" + Math.min(list.length, 6)}, list.map((x, i) => el("div", {class:"rs-fcard", style:"animation-delay:" + (i * .12) + "s"},
           el("div", {class:"rs-fpic"}, photos[x.id] ? el("img", {src:photos[x.id], alt:""}) : el("span", {text:initials(x.name)})),
-          el("b", {text:x.name}), el("small", {text:[x.staffId, x.dept].filter(Boolean).join(" · ")})))) : el("p", {class:"muted center", text:"No votes yet."}))); });
+          el("b", {text:x.name}), el("small", {text:x.dept || ""})))) : el("p", {class:"muted center", text:"No votes yet."}))); });
   }
   function winners(cat){ const L = A.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes); const top = L.length ? L[0].votes : 0; return top > 0 ? L.filter(n => n.votes === top) : []; }
   function paint(){
@@ -5569,7 +5571,7 @@ function viewRoyalStage(pin){
       const pic = w[0] && photos[w[0].id];
       if (pic){ s.img.src = pic; s.img.hidden = false; s.q.hidden = true; } else { s.img.hidden = true; s.q.hidden = false; s.q.textContent = w[0] ? initials(w[0].name) : "—"; }
       s.name.textContent = w.length ? w.map(n => n.name).join(" & ") : "No votes yet";
-      s.meta.textContent = w.length === 1 ? [w[0].staffId, w[0].dept].filter(Boolean).join(" · ") : w.length > 1 ? "It’s a tie!" : "";
+      s.meta.textContent = w.length === 1 ? (w[0].dept || "") : w.length > 1 ? "It’s a tie!" : "";
       s.org.textContent = w.length === 1 ? (w[0].org || "") : "";
       s.votes.textContent = w.length ? "🗳 " + w[0].votes + " vote" + (w[0].votes === 1 ? "" : "s") + (w.length > 1 ? " each" : "") : "";
     });
@@ -5670,7 +5672,7 @@ function viewVote(){
       people.slice(0, 400).forEach(x => { const on = pick[cur] === x.id;
         frag.append(el("button", {type:"button", class:"vt-row", role:"radio", "aria-checked":String(on), onclick:() => choose(x)},
           x.photo ? el("span", {class:"av ph " + cur.toLowerCase()}, el("img", {src:x.photo, alt:""})) : el("span", {class:"av " + cur.toLowerCase(), text:initials(x.name)}),
-          el("span", {class:"vt-name"}, x.name, el("small", {class:"vt-sid", text:[x.staffId, x.dept].filter(Boolean).join(" · ")})),
+          el("span", {class:"vt-name"}, x.name, el("small", {class:"vt-sid", text:x.dept || ""})),
           el("span", {class:"nom-tick", "aria-hidden":"true", text:"✓"}))); });
       list.append(frag);
       if (people.length > 400) list.append(el("p", {class:"muted small center", text:"Type a name to find more people."}));
@@ -6217,14 +6219,14 @@ function viewAwards(pin){
       c.count.textContent = A.perCat[cat] + " vote" + (A.perCat[cat] === 1 ? "" : "s") + " · " + L.list.length + " nominee" + (L.list.length === 1 ? "" : "s");
       const r = revealed[cat];
       if (r){ c.box.classList.add("done"); c.orb.innerHTML = ""; const pic = r.ids && r.ids.length === 1 ? photos[r.ids[0]] : null;
-        c.orb.classList.toggle("photo", !!pic); c.orb.append(pic ? el("img", {src:pic, alt:""}) : el("span", {text:initials(r.names[0])})); c.name.textContent = r.names.join(" & "); c.meta.textContent = r.tie ? "It’s a tie! · " + r.votes + " votes each" : [r.staffId, r.dept, r.votes + " votes"].filter(Boolean).join(" · "); c.btn.textContent = "↺ Reveal again"; }
+        c.orb.classList.toggle("photo", !!pic); c.orb.append(pic ? el("img", {src:pic, alt:""}) : el("span", {text:initials(r.names[0])})); c.name.textContent = r.names.join(" & "); c.meta.textContent = r.tie ? "It’s a tie! · " + r.votes + " votes each" : [r.dept, r.votes + " votes"].filter(Boolean).join(" · "); c.btn.textContent = "↺ Reveal again"; }
       if (!c.strip){ c.strip = el("div", {class:"aw-noms"}); c.orb.after(c.strip); }
       c.strip.innerHTML = "";
       const showNoms = !only && !r && L.list.length;
       c.box.classList.toggle("has-noms", !!showNoms);
       if (showNoms) L.list.slice().sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6).forEach((n, i) => c.strip.append(el("div", {class:"aw-nom", style:"animation-delay:" + (i * .15) + "s"},
         el("div", {class:"aw-nom-pic"}, photos[n.id] ? el("img", {src:photos[n.id], alt:""}) : el("span", {text:initials(n.name)})),
-        el("b", {text:n.name}), el("small", {text:[n.staffId, n.dept].filter(Boolean).join(" · ")}))));
+        el("b", {text:n.name}), el("small", {text:n.dept || ""}))));
       if (r){}
       else { c.box.classList.remove("done"); c.orb.classList.remove("photo"); c.orb.innerHTML = "<span>?</span>"; c.name.textContent = ""; c.meta.textContent = ""; c.btn.textContent = "👑 Reveal the " + (cat === "QUEEN" ? "Queen" : "King"); }
       c.btn.disabled = !L.winners.length;
@@ -6283,7 +6285,7 @@ function viewAwards(pin){
         el("span", {class:"awn-badge", text:"Finalist"}),
         photoOf(n) ? el("span", {class:"awn-av photo " + cat.toLowerCase()}, el("img", {src:photoOf(n), alt:""})) : el("span", {class:"awn-av " + cat.toLowerCase(), text:initials(n.name)}),
         el("p", {class:"awn-name", text:n.name}),
-        el("p", {class:"awn-meta", text:[n.staffId, n.dept].filter(Boolean).join(" · ")})));
+        el("p", {class:"awn-meta", text:n.dept || ""})));
       if (!fm) Sound.lock(true, 2);
     }, 1400 + i * 900)));
     timers.push(setTimeout(() => revealBtn.classList.add("show"), 1400 + list.length * 900 + 300));
@@ -6339,7 +6341,7 @@ function viewAwards(pin){
     const people = w.map((x, i) => el("div", {class:"awc-person", style:"animation-delay:" + (1.1 + i * .25) + "s"},
       photoOf(x) ? el("div", {class:"awc-photo-wrap"}, el("div", {class:"awc-photo", style:"animation-delay:" + (1.1 + i * .25) + "s"}, el("img", {src:photoOf(x), alt:""}))) : null,
       el("h2", {class:"awc-name"}, el("span", {text:x.name})),
-      el("div", {class:"awc-chips"}, chip("id", "🪪", x.staffId), chip("dept", "🏛", x.dept))));
+      el("div", {class:"awc-chips"}, chip("dept", "🏛", x.dept))));
     const ov = el("div", {class:"awc " + cat.toLowerCase(), role:"dialog", "aria-label":title + ": " + w.map(x => x.name).join(" and ")},
       el("canvas", {class:"cele-sky", "aria-hidden":"true"}),
       el("div", {class:"awc-spot l", "aria-hidden":"true"}), el("div", {class:"awc-spot r", "aria-hidden":"true"}),

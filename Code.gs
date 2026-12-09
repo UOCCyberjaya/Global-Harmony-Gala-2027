@@ -1039,6 +1039,21 @@ function apiSaveStaffList(pin, rows) {
   } finally { lock.releaseLock(); }
 }
 
+/** Staff: the Jotform RSVP link (read-only API key, form, EU flag) shared by every dashboard laptop.
+ *  Kept in Script Properties, never in the sheet; only returned to someone with the staff PIN. */
+function apiJotform(pin) {
+  apiCheckPin(pin);
+  try { const v = PropertiesService.getScriptProperties().getProperty('JOTFORM_RSVP'); const o = v ? JSON.parse(v) : {}; return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; }
+}
+function apiSaveJotform(pin, o) {
+  apiCheckPin(pin);
+  o = o || {};
+  const keep = { key: String(o.key || '').trim().slice(0, 100), formId: String(o.formId || '').replace(/\D/g, '').slice(0, 30), eu: !!o.eu,
+    title: clean_(o.title || '').slice(0, 200), at: new Date().toISOString() };
+  PropertiesService.getScriptProperties().setProperty('JOTFORM_RSVP', JSON.stringify(keep));
+  return keep;
+}
+
 /* ------------------------------------------------------------------ */
 /* Best Dressed voting: King & Queen of the Night                      */
 /* ------------------------------------------------------------------ */
@@ -1449,7 +1464,8 @@ function doPost(e) {
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
-    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
+    apiJotform: apiJotform, apiSaveJotform: apiSaveJotform
   };
   let out;
   try {

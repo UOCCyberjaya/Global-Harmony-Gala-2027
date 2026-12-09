@@ -2574,7 +2574,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "134";
+const APP_BUILD = "135";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -3352,12 +3352,34 @@ function viewDashboard(){
     const walkIn = rows.filter(r => !used.has(r));
     return {yesReg, yesMissing, noReg, noRest, walkIn, dups, all: people.map(p => ({p, r:p.r})), people: people.length, yesTotal: yesReg.length + yesMissing.length};
   }
-  /* Import straight from Jotform: the API key stays on this laptop (Jotform → Settings → API → Create new key; Read Only is enough).
-     The Jotform API allows browser calls from any site, so no server change is needed. */
+  /* Import straight from Jotform (Jotform → Settings → API → Create new key; Read Only is enough).
+     The key, form and EU flag are also kept on the server (Script Properties, staff PIN needed), so every dashboard laptop
+     gets the same RSVP list without typing the key again. The Jotform API allows browser calls from any site. */
   const JF_KEY = "ghg-jotform";
   let jf = {}; try{ jf = JSON.parse(localStorage.getItem(JF_KEY)) || {}; }catch(e){}
   const jfSave = () => { try{ localStorage.setItem(JF_KEY, JSON.stringify(jf)); }catch(e){} };
   const jfBase = () => jf.eu ? "https://eu-api.jotform.com" : "https://api.jotform.com";
+  /* share this laptop's Jotform link with the other dashboard laptops (only when it changed) */
+  let jfShared = "";
+  async function jfShare(){
+    if (window.__OFFLINE || !jf.key || !jf.formId) return;
+    const f = (jf.forms || []).find(x => x.id === jf.formId), o = {key:jf.key, formId:jf.formId, eu:!!jf.eu, title:f ? f.title : (jf.title || "")};
+    const sig = JSON.stringify([o.key, o.formId, o.eu]); if (sig === jfShared) return;
+    try{ await call("apiSaveJotform", PIN.get(), o); jfShared = sig; }catch(e){ console.warn("Jotform link not shared:", errText(e)); }
+  }
+  /* on opening the dashboard: take the shared link if this laptop has none (then import at once), or share this laptop's link */
+  async function jfSync(){
+    if (window.__OFFLINE) return;
+    let srv = {}; try{ srv = await call("apiJotform", PIN.get()) || {}; }catch(e){ return; }   /* old Code.gs: nothing to do */
+    if (srv.key && srv.formId) jfShared = JSON.stringify([srv.key, srv.formId, !!srv.eu]);
+    if (jf.key && jf.formId){ await jfShare(); return; }
+    if (!srv.key || !srv.formId) return;
+    jf.key = srv.key; jf.formId = srv.formId; jf.eu = !!srv.eu; jf.title = srv.title || "";
+    if (!(jf.forms || []).some(x => x.id === jf.formId)) jf.forms = (jf.forms || []).concat([{id:jf.formId, title:jf.title || jf.formId, count:0}]);
+    jfSave();
+    if (await jfImportNow(true)) toast("📋 RSVP list loaded from Jotform (shared by the committee).");
+  }
+  setTimeout(() => { jfSync().catch(() => {}); }, 1200);
   async function jfGet(path, q){
     const r = await fetch(jfBase() + path + "?apiKey=" + encodeURIComponent(jf.key || "") + (q || ""), {cache:"no-store"});
     let d = null; try{ d = await r.json(); }catch(e){}
@@ -3388,11 +3410,11 @@ function viewDashboard(){
       const f = (jf.forms || []).find(x => x.id === jf.formId);
       const same = rsvp && rsvp.jf === jf.formId, before = same ? rsvp.rows.length : -1;
       const map = same && JSON.stringify(rsvp.head) === JSON.stringify(head) ? rsvp.map : guessMap(head);   /* keep the column choices on a refresh */
-      rsvp = {file:"Jotform · " + (f ? f.title : jf.formId), at:new Date().toLocaleString(), head, rows:out, map, jf:jf.formId};
+      rsvp = {file:"Jotform · " + (f && f.title !== f.id ? f.title : (jf.title || jf.formId)), at:new Date().toLocaleString(), head, rows:out, map, jf:jf.formId};
       try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){ toast("The list is too big to keep on this laptop; it will be checked until you close the page."); }
       if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Press “Lock to RSVP list” when ready."));
       else if (out.length !== before) toast("Jotform: " + out.length + " RSVP responses now (" + (out.length - before > 0 ? "+" : "") + (out.length - before) + ").");
-      paintRsvp(); return true;
+      paintRsvp(); jfShare(); return true;
     }catch(e){ if (!silent) toast(errText(e)); return false; }
   }
   function paintRsvp(){
@@ -3426,7 +3448,7 @@ function viewDashboard(){
     if (rsvp && rsvp.jf && jf.key) jfAuto = setInterval(() => { if (rsvpCard.open && document.visibilityState !== "hidden") jfImportNow(true).catch(() => {}); }, 5 * 60 * 1000);
     const jfBox = el("details", {class:"jf-box", open: !rsvp && !!jf.key},
       el("summary", {text:"🔗 Import from Jotform (RSVP form)"}),
-      el("p", {class:"muted small", text:"Pulls the RSVP responses straight from the Jotform account. API key: Jotform → Settings → API → Create new key (Read Only is enough). The key stays on this laptop. Nothing goes to the Google Sheet until you press “Lock to RSVP list”; after that only staff who RSVP’d can register and get a table."}),
+      el("p", {class:"muted small", text:"Pulls the RSVP responses straight from the Jotform account. API key: Jotform → Settings → API → Create new key (Read Only is enough). Set it up once: the key and form are kept on the server (staff PIN needed), so every dashboard laptop shows the same RSVP list. Nothing goes to the Google Sheet until you press “Lock to RSVP list”; after that only staff who RSVP’d can register and get a table."}),
       el("div", {class:"row"}, jfKeyIn, jfEu, jfLoad),
       el("div", {class:"row"}, jfForm, jfImport));
     rsvpBody.append(lockBar());
@@ -3929,7 +3951,7 @@ function viewDashboard(){
   const rsOpen = () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); };
   const rsRefBtn = el("button", {class:"btn mini rs-ref", type:"button", title:"Pull the latest RSVP responses from Jotform and recheck who has registered", onclick:async e => { e.stopPropagation();
     rsRefBtn.disabled = true; rsRefBtn.textContent = "Refreshing…";
-    try{ if (rsvp && rsvp.jf && jf.key){ if (await jfImportNow(false)) toast("RSVP list refreshed from Jotform."); } else { paintRsvpTile(); toast(rsvp ? "RSVP check updated." : "No RSVP list yet: open RSVP Check to import it from Jotform."); } load(); }
+    try{ if (jf.key && jf.formId && (!rsvp || rsvp.jf)){ if (await jfImportNow(false)) toast("RSVP list refreshed from Jotform."); } else { paintRsvpTile(); toast(rsvp ? "RSVP check updated." : "No RSVP list yet: open RSVP Check to import it from Jotform."); } load(); }
     finally { rsRefBtn.disabled = false; rsRefBtn.textContent = "↻ Refresh"; } }}, "↻ Refresh");
   const rsOpenBtn = el("button", {class:"btn mini primary rs-ref", type:"button", text:"Open", title:"Open RSVP Check", onclick:e => { e.stopPropagation(); rsOpen(); }});
   const rsvpTile = el("div", {class:"db-tile t-gold db-tile-rsvp", role:"button", tabindex:"0", onclick:rsOpen, onkeydown:e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); rsOpen(); } }},

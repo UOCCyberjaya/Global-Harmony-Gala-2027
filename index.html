@@ -2606,7 +2606,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "143";
+const APP_BUILD = "144";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -3218,25 +3218,36 @@ function viewDashboard(){
         if (r.seats === undefined){ setBox.append(note("Tables need the new Code.gs. Update the Apps Script (Deploy > Manage deployments > Edit > New version), then reload this page.")); return; }
         const seats = el("input", {type:"number", min:"1", max:"50", value:String(r.seats || 10), style:"width:6rem", "aria-label":"Seats per table"});
         const count = el("input", {type:"number", min:"0", value:String(r.tables || 0), style:"width:6rem", "aria-label":"Number of tables"});
-        const resv = el("input", {type:"text", value:r.reserved || "", placeholder:"e.g. 1, 2, 3", style:"max-width:14rem", "aria-label":"Reserved tables"});
-        [seats, count, resv].forEach(x => x.addEventListener("input", () => dirty = true));
-        const saveT = el("button", {class:"btn primary", type:"button", text:"Save Table Settings", onclick:() => { dirty = false;
-          bg(call("apiSaveRegSettings", pin, {seats:seats.value, tables:count.value, reserved:resv.value}), x => { cache.reg = x; settingsTab(true); }); }});
+        const resv = el("input", {type:"text", value:r.reserved || "", placeholder:"e.g. 1, 2", style:"width:9rem", "aria-label":"VIP tables"});
+        const secK = Object.keys(r.deptTables || {}).find(k => k.toLowerCase() === "urusetia");
+        const secIn = el("input", {type:"text", value:secK ? [].concat(r.deptTables[secK]).join(", ") : "", placeholder:"e.g. 3, 4", style:"width:9rem", "aria-label":"Committee tables"});
+        const tMsg = el("p", {class:"msg", hidden:true});
+        [seats, count, resv, secIn].forEach(x => x.addEventListener("input", () => { dirty = true; tMsg.hidden = true; }));
+        const nums = v => Array.from(new Set(String(v || "").split(/[^0-9]+/).map(Number).filter(n => n > 0))).sort((a, b) => a - b);
+        const saveT = el("button", {class:"btn primary", type:"button", text:"Save Table Settings", onclick:() => {
+          const n = parseInt(count.value, 10) || 0, vip = nums(resv.value), sec = nums(secIn.value);
+          const bad = vip.concat(sec).filter(t => t > 500 || (n && t > n)), both = vip.filter(t => sec.indexOf(t) >= 0);
+          if (bad.length || both.length){ tMsg.textContent = bad.length ? "Table " + bad.join(", ") + " is past the last table (" + (n || 500) + "). Check the numbers." : "Table " + both.join(", ") + " can’t be both VIP and committee."; tMsg.hidden = false; return; }
+          dirty = false;
+          const dt = {}; Object.keys(r.deptTables || {}).forEach(k => { if (k !== secK) dt[k] = [].concat(r.deptTables[k]).join(", "); });
+          if (sec.length) dt.Urusetia = sec.join(", ");
+          bg(call("apiSaveRegSettings", pin, {seats:seats.value, tables:count.value, reserved:vip.join(", "), deptTables:dt}), x => { cache.reg = x; settingsTab(true); lastSig = ""; load(); }); }});
         const reseat = el("button", {class:"btn", type:"button", text:"↻ Re-seat everyone by department", onclick:() => {
           if (!confirm("Seat everyone again, department by department, with the current table settings? Table numbers already given out may change.")) return;
           bg(call("apiReassignTables", pin), x => { cache.reg = x; settingsTab(true); load(); }); }});
         const tl = r.tableList || [];
         const tbl = tl.length ? el("div", {class:"tablewrap"}, el("table", {class:"tbl"},
             el("thead", null, el("tr", null, ["Table", "People", "Departments"].map(h => el("th", {text:h})))),
-            el("tbody", null, tl.map(t => el("tr", null, el("td", {text: t.table ? (t.vip ? "★ " : "") + String(t.table) : "No table"}),
+            el("tbody", null, tl.map(t => el("tr", null, el("td", {text: t.table ? (t.vip ? "★ " : secK && [].concat(r.deptTables[secK]).map(Number).indexOf(t.table) >= 0 ? "👥 " : "") + String(t.table) : "No table"}),
               el("td", {text: t.count + (t.table ? " / " + r.seats : "")}), el("td", {class:"small", text:t.depts.join(", ")}))))))
           : note("Nobody has registered yet.");
         setBox.append(
           H3("Table Size"), el("div", {class:"row"}, el("span", {text:"Seats per table"}), seats, el("span", {text:"Number of tables"}), count),
           note("Staff of the same department sit together: each new person goes to a table of their department with a free seat, otherwise to the next empty table. 0 tables = not decided yet (tables are added as needed)."),
-          H3("Reserved Tables"), el("div", {class:"row", style:"margin-top:0"}, resv),
-          note("Staff are never seated at these tables (kept free for guests)."),
-          el("div", {class:"row"}, saveT),
+          H3("VIP & Committee Tables"),
+          el("div", {class:"row", style:"margin-top:0"}, el("span", {text:"★ VIP tables"}), resv, el("span", {text:"👥 Committee (urusetia) tables"}), secIn),
+          note("VIP tables are kept free for VIP guests; committee members sit at the committee tables (RSVP Check → Table plan → Committee). Staff are never seated at either automatically."),
+          tMsg, el("div", {class:"row"}, saveT),
           H3("Show Table Number to Staff"), seg("ds-showt", [[true, "Show after registering"], [false, "Hide for now"]], r.showTable !== false, v => { r.showTable = v; bg(call("apiSaveRegSettings", pin, {showTable:v})); }),
           H3("Re-seat Everyone"), note("Use this after the number of seats or tables is confirmed. Staff see their new table when they open the registration page again."),
           el("div", {class:"row"}, reseat),
@@ -4022,7 +4033,8 @@ function viewDashboard(){
     if (tableFixTried || window.__OFFLINE) return; tableFixTried = true;
     const vip = (d.vipTables || []).map(Number), dt = d.deptTables || {}, secKey = Object.keys(dt).find(k => k.toLowerCase() === "urusetia");
     const sec = secKey ? tNums(dt[secKey]) : [];
-    if (vip.length && sec.length && !vip.some(t => sec.indexOf(t) >= 0)) return;   /* no clash: keep what the committee saved */
+    const past = vip.concat(sec).some(t => t > Math.max(d.tables || 0, TABLES_N));
+    if (vip.length && sec.length && !past && !vip.some(t => sec.indexOf(t) >= 0)) return;   /* no clash: keep what the committee saved */
     const o = {}; Object.keys(dt).forEach(k => { if (k !== secKey) o[k] = tNums(dt[k]).filter(t => VIP_T.indexOf(t) < 0 && SEC_T.indexOf(t) < 0).join(", "); });
     Object.keys(o).forEach(k => { if (!o[k]) delete o[k]; });
     o.Urusetia = SEC_T.join(", ");

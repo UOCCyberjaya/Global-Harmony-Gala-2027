@@ -402,7 +402,10 @@ function already_(x) {
 function tableSettings_(s) {
   const seats = Math.max(1, Math.min(50, parseInt(s['Seats per table'], 10) || 10));
   const count = Math.max(0, Math.min(500, parseInt(s['Number of tables'], 10) || 0));
-  const reserved = String(s['Reserved tables'] || '').split(/[^0-9]+/).map(x => parseInt(x, 10)).filter(x => x > 0);
+  /* a cell Google Sheets already turned into a date ("1, 2" → 1 Feb) gives back its day and month */
+  const rv = s['Reserved tables'];
+  const rText = rv instanceof Date ? [rv.getDate(), rv.getMonth() + 1].join(', ') : String(rv || '');
+  const reserved = Array.from(new Set(rText.split(/[^0-9]+/).map(x => parseInt(x, 10)).filter(x => x > 0 && x <= 500 && (!count || x <= count)))).sort((a, b) => a - b);
   /* department → its own tables (e.g. Finance: 5, 6) */
   let map = {}; try { map = JSON.parse(String(s['Department tables'] || '{}')) || {}; } catch (e) { map = {}; }
   const deptMap = {}, mapped = new Set();
@@ -892,7 +895,12 @@ function setSetting_(key, value) {
   const sh = ss_().getSheetByName(SETTINGS);
   const vals = sh.getDataRange().getValues();
   const i = vals.findIndex(x => String(x[0]).trim() === key);
-  if (i >= 0) sh.getRange(i + 1, 2).setValue(value); else sh.appendRow([key, value, '']);
+  /* text stays text: without this Google Sheets turns "1, 2" into a date (1 Feb) and "3, 4" into another */
+  const row = i >= 0 ? i + 1 : sh.getLastRow() + 1;
+  if (i < 0) sh.getRange(row, 1).setValue(key);
+  const cell = sh.getRange(row, 2);
+  if (typeof value === 'string') cell.setNumberFormat('@');
+  cell.setValue(value);
   memoClear_(); cacheDrop_();
 }
 function drawData_() {
@@ -1381,7 +1389,10 @@ function apiSaveRegSettings(pin, o) {
   if (o.staffIdRequired !== undefined) setSetting_('Staff ID required', o.staffIdRequired ? 'YES' : 'NO');   /* YES = Staff ID, NO = work email */
   if (o.seats !== undefined) setSetting_('Seats per table', Math.max(1, Math.min(50, parseInt(o.seats, 10) || 10)));
   if (o.tables !== undefined) setSetting_('Number of tables', Math.max(0, Math.min(500, parseInt(o.tables, 10) || 0)));
-  if (o.reserved !== undefined) setSetting_('Reserved tables', String(o.reserved || '').split(/[^0-9]+/).filter(Boolean).slice(0, 100).join(', '));
+  if (o.reserved !== undefined) {   /* only real table numbers (1 … number of tables) */
+    const n = o.tables !== undefined ? (parseInt(o.tables, 10) || 0) : (parseInt(settings_()['Number of tables'], 10) || 0);
+    setSetting_('Reserved tables', String(o.reserved || '').split(/[^0-9]+/).map(x => parseInt(x, 10)).filter(x => x > 0 && x <= 500 && (!n || x <= n)).slice(0, 100).join(', '));
+  }
   if (o.showTable !== undefined) setSetting_('Show table number', o.showTable ? 'YES' : 'NO');
   if (o.deptTables !== undefined) {
     const out = {}; Object.keys(o.deptTables || {}).slice(0, 200).forEach(d => {

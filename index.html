@@ -2602,7 +2602,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "141";
+const APP_BUILD = "142";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -3409,19 +3409,28 @@ function viewDashboard(){
     const sig = JSON.stringify([o.key, o.formId, o.eu]); if (sig === jfShared) return;
     try{ await call("apiSaveJotform", PIN.get(), o); jfShared = sig; }catch(e){ console.warn("Jotform link not shared:", errText(e)); }
   }
-  /* on opening the dashboard: take the shared link if this laptop has none (then import at once), or share this laptop's link */
-  async function jfSync(){
+  /* every laptop / shared dashboard link shows the same RSVP list: the Jotform link kept on the server wins.
+     On opening and every 5 minutes: take the server's link (if it changed, switch to it) and import the latest responses.
+     Only when the server has no link yet does this laptop share its own. */
+  async function jfSync(again){
     if (window.__OFFLINE) return;
     let srv = {}; try{ srv = await call("apiJotform", PIN.get()) || {}; }catch(e){ return; }   /* old Code.gs: nothing to do */
-    if (srv.key && srv.formId) jfShared = JSON.stringify([srv.key, srv.formId, !!srv.eu]);
-    if (jf.key && jf.formId){ await jfShare(); return; }
-    if (!srv.key || !srv.formId) return;
-    jf.key = srv.key; jf.formId = srv.formId; jf.eu = !!srv.eu; jf.title = srv.title || "";
-    if (!(jf.forms || []).some(x => x.id === jf.formId)) jf.forms = (jf.forms || []).concat([{id:jf.formId, title:jf.title || jf.formId, count:0}]);
-    jfSave();
-    if (await jfImportNow(true)) toast("📋 RSVP list loaded from Jotform (shared by the committee).");
+    if (srv.key && srv.formId){
+      jfShared = JSON.stringify([srv.key, srv.formId, !!srv.eu]);
+      const changed = srv.key !== jf.key || srv.formId !== jf.formId || !!srv.eu !== !!jf.eu;
+      if (changed){
+        jf.key = srv.key; jf.formId = srv.formId; jf.eu = !!srv.eu; jf.title = srv.title || "";
+        if (!(jf.forms || []).some(x => x.id === jf.formId)) jf.forms = (jf.forms || []).concat([{id:jf.formId, title:jf.title || jf.formId, count:0}]);
+        jfSave();
+      }
+      const fresh = !rsvp || rsvp.jf !== jf.formId;
+      if (await jfImportNow(true) && (changed || fresh)) toast(again ? "📋 The committee changed the RSVP form: list updated." : "📋 RSVP list loaded from Jotform (shared by the committee).");
+      return;
+    }
+    if (jf.key && jf.formId){ await jfShare(); if (rsvp && rsvp.jf) jfImportNow(true).catch(() => {}); }
   }
   setTimeout(() => { jfSync().catch(() => {}); }, 1200);
+  setInterval(() => { if (document.visibilityState !== "hidden") jfSync(true).catch(() => {}); }, 5 * 60 * 1000);
   async function jfGet(path, q){
     const r = await fetch(jfBase() + path + "?apiKey=" + encodeURIComponent(jf.key || "") + (q || ""), {cache:"no-store"});
     let d = null; try{ d = await r.json(); }catch(e){}
@@ -3429,11 +3438,13 @@ function viewDashboard(){
     return d.content;
   }
   /* pull the responses now; silent = the 5-minute auto refresh (only speaks up when the count changed) */
-  async function jfImportNow(silent){
+  let jfQs = null;   /* {formId, at, qs}: the form's questions, kept for an hour */
+  async function jfImportNow(silent, share){
     jf.key = (jf.key || "").trim(); jfSave();
     if (!jf.key || !jf.formId){ if (!silent) toast("Choose the RSVP form first (RSVP Check → Import from Jotform)."); return false; }
     try{
-      const qs = await jfGet("/form/" + jf.formId + "/questions");
+      const qs = jfQs && jfQs.formId === jf.formId && Date.now() - jfQs.at < 3600e3 && !share ? jfQs.qs : await jfGet("/form/" + jf.formId + "/questions");
+      jfQs = {formId:jf.formId, at: jfQs && jfQs.formId === jf.formId && jfQs.qs === qs ? jfQs.at : Date.now(), qs};
       /* skip layout-only questions; "control_text" is a static paragraph, but control_textbox / control_textarea are real answers */
       const cols = Object.values(qs || {}).filter(q => q && q.type && !/^control_(head|text|button|pagebreak|divider|image|collapse|captcha|widget)$/.test(q.type))
         .sort((a, b) => Number(a.order || 0) - Number(b.order || 0)).map(q => ({qid:String(q.qid), text:String(q.text || q.name || "").replace(/<[^>]+>/g, "").trim()}));
@@ -3456,7 +3467,7 @@ function viewDashboard(){
       try{ localStorage.setItem(RSVP_KEY, JSON.stringify(rsvp)); }catch(e){ toast("The list is too big to keep on this laptop; it will be checked until you close the page."); }
       if (!silent) toast(out.length + " RSVP responses imported from Jotform." + (same ? "" : " Press “Lock to RSVP list” when ready."));
       else if (out.length !== before) toast("Jotform: " + out.length + " RSVP responses now (" + (out.length - before > 0 ? "+" : "") + (out.length - before) + ").");
-      paintRsvp(); jfShare(); return true;
+      paintRsvp(); if (share) jfShare(); return true;   /* only a deliberate import changes the form for everyone */
     }catch(e){ if (!silent) toast(errText(e)); return false; }
   }
   function paintRsvp(){
@@ -3482,12 +3493,12 @@ function viewDashboard(){
     const jfImport = el("button", {class:"btn primary mini", type:"button", text:"⬇ Import RSVP responses", onclick:async () => {
       jf.key = jfKeyIn.value.trim(); jf.formId = jfForm.value || jf.formId; jfSave();
       jfImport.disabled = true; jfImport.textContent = "Importing…";
-      try{ await jfImportNow(false); } finally { jfImport.disabled = false; jfImport.textContent = "⬇ Import RSVP responses"; } }});
+      try{ await jfImportNow(false, true); } finally { jfImport.disabled = false; jfImport.textContent = "⬇ Import RSVP responses"; } }});
     const jfRefresh = el("button", {class:"btn mini", type:"button", text:"↻ Refresh from Jotform", title:"Pull the latest RSVP responses now (also happens every 5 minutes while this card is open)", onclick:async () => {
       jfRefresh.disabled = true; jfRefresh.textContent = "Refreshing…";
       try{ await jfImportNow(false); } finally { jfRefresh.disabled = false; jfRefresh.textContent = "↻ Refresh from Jotform"; } }});
     clearInterval(jfAuto);
-    if (rsvp && rsvp.jf && jf.key) jfAuto = setInterval(() => { if (rsvpCard.open && document.visibilityState !== "hidden") jfImportNow(true).catch(() => {}); }, 5 * 60 * 1000);
+    /* the latest responses are pulled every 5 minutes by jfSync, for every laptop */
     const jfBox = el("details", {class:"jf-box", open: !rsvp && !!jf.key},
       el("summary", {text:"🔗 Import from Jotform (RSVP form)"}),
       el("p", {class:"muted small", text:"Pulls the RSVP responses straight from the Jotform account. API key: Jotform → Settings → API → Create new key (Read Only is enough). Set it up once: the key and form are kept on the server (staff PIN needed), so every dashboard laptop shows the same RSVP list. Nothing goes to the Google Sheet until you press “Lock to RSVP list”; after that only staff who RSVP’d can register and get a table."}),

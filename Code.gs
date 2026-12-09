@@ -375,12 +375,14 @@ function doGet(e) {
 function deptFix_(s) {
   let o = {}; try { o = JSON.parse(String(s['Department fixes'] || '{}')) || {}; } catch (e) { o = {}; }
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  return { map: obj(o.map), people: obj(o.people) };
+  return { map: obj(o.map), people: obj(o.people), from: isoDay_(o.from), to: isoDay_(o.to) };
 }
+/* "2026-11-01" or "" : the RSVP date range the dashboard counts (RSVP Check) */
+function isoDay_(v) { const t = String(v || '').trim(); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ''; }
 /** Staff: save the department name fixes (replaces them). */
 function apiSaveDeptFix(pin, o) {
   apiCheckPin(pin); o = o || {};
-  const keep = { map: {}, people: {} };
+  const keep = { map: {}, people: {}, from: isoDay_(o.from), to: isoDay_(o.to) };
   Object.keys(o.map || {}).slice(0, 300).forEach(k => { const kk = clean_(k).toLowerCase().slice(0, 160), v = clean_(o.map[k]).slice(0, 160); if (kk && v && kk !== v.toLowerCase()) keep.map[kk] = v; });
   Object.keys(o.people || {}).slice(0, 3000).forEach(k => { const kk = String(k || '').slice(0, 160), v = clean_(o.people[k]).slice(0, 160); if (kk && v) keep.people[kk] = v; });
   setSetting_('Department fixes', JSON.stringify(keep));

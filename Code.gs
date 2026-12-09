@@ -764,6 +764,8 @@ function apiOfflineExport(pin) {
     const sh = ss.getSheetByName(n);
     out[n] = sh && sh.getLastRow() ? sh.getDataRange().getValues().map(r => r.map(v => v instanceof Date ? { __d: v.toISOString() } : v)) : [];
   });
+  /* songs uploaded on the dashboard: only the list (an object, not a sheet); offline.html downloads each with apiSongGet */
+  try { out.__songs = { list: apiSongList() }; } catch (e) { out.__songs = { list: [] }; }
   return out;
 }
 
@@ -1570,6 +1572,147 @@ function apiResetVotes(pin) {
   finally { lock.releaseLock(); }
 }
 
+/* ---------- songs uploaded on the dashboard ----------
+ * Kept in their own spreadsheet "Global Harmony Gala Songs" (id in Script Property SONGS_SHEET_ID), so the
+ * registration sheet stays light. Sheet "Songs": Name | Version | Size | Type | Cells | Uploaded.
+ * Sheet "Song Data": Key (lower-case name|version) | Index | Data (base64, up to SONG_CELL characters per cell,
+ * each cell starts with "b" so Sheets never reads it as a formula or number).
+ * The pages use an uploaded song exactly like an MP3 file next to index.html on GitHub (same names, same settings). */
+const SONG_CELL = 45000, SONG_PART = 40, SONG_MAX = 30 * 1024 * 1024;
+const SONG_NAME = /^[\w\-. ()&']{1,80}\.(mp3|m4a|aac|ogg|wav)$/i;
+function songBook_() {
+  const props = PropertiesService.getScriptProperties();
+  let book = null;
+  const id = props.getProperty('SONGS_SHEET_ID');
+  if (id) { try { book = SpreadsheetApp.openById(id); } catch (e) { book = null; } }
+  if (!book) {
+    book = SpreadsheetApp.create('Global Harmony Gala Songs');
+    props.setProperty('SONGS_SHEET_ID', book.getId());
+    const first = book.getSheets()[0].setName('Songs');
+    first.getRange(1, 1, 1, 6).setValues([['Name', 'Version', 'Size', 'Type', 'Cells', 'Uploaded']]).setFontWeight('bold');
+    const d = book.insertSheet('Song Data');
+    d.getRange(1, 1, 1, 3).setValues([['Key', 'Index', 'Data']]).setFontWeight('bold');
+    d.getRange('A:A').setNumberFormat('@'); d.getRange('C:C').setNumberFormat('@');
+  }
+  return { list: book.getSheetByName('Songs'), data: book.getSheetByName('Song Data') };
+}
+function songRows_(sh) {
+  const n = sh.getLastRow() - 1;
+  return n > 0 ? sh.getRange(2, 1, n, 6).getValues() : [];
+}
+/* row numbers (1-based) of one song's data cells, with their index; reads only the Key and Index columns */
+function songCells_(data, key) {
+  const n = data.getLastRow() - 1; if (n <= 0) return [];
+  const kv = data.getRange(2, 1, n, 2).getValues(), out = [];
+  for (let i = 0; i < kv.length; i++) if (String(kv[i][0]) === key) out.push({ row: i + 2, idx: Number(kv[i][1]) });
+  return out;
+}
+function songDropRows_(data, rows) {
+  rows = rows.slice().sort((a, b) => b - a);
+  let i = 0;
+  while (i < rows.length) { let j = i; while (j + 1 < rows.length && rows[j + 1] === rows[j] - 1) j++; data.deleteRows(rows[j], j - i + 1); i = j + 1; }
+}
+/** Public: the uploaded songs [{name, ver, size, type, cells, at}] (no song data). */
+function apiSongList() {
+  const ss = songBook_();
+  return songRows_(ss.list).filter(r => r[0]).map(r => ({ name: String(r[0]), ver: String(r[1]), size: Number(r[2]) || 0, type: String(r[3] || ''),
+    cells: Number(r[4]) || 0, at: r[5] instanceof Date ? r[5].toISOString() : String(r[5] || '') }));
+}
+/** Public: one part of a song (SONG_PART cells joined), as base64 text. */
+function apiSongGet(name, ver, part) {
+  const key = String(name || '').toLowerCase() + '|' + String(ver || '');
+  part = Math.max(0, Number(part) || 0);
+  const data = songBook_().data;
+  const want = songCells_(data, key).filter(c => c.idx >= part * SONG_PART && c.idx < (part + 1) * SONG_PART).sort((a, b) => a.idx - b.idx);
+  if (!want.length) throw new Error('That song is no longer on the server.');
+  let out = '', i = 0;
+  while (i < want.length) {   /* read each run of neighbouring rows at once */
+    let j = i; while (j + 1 < want.length && want[j + 1].row === want[j].row + 1) j++;
+    data.getRange(want[i].row, 3, j - i + 1, 1).getValues().forEach(v => { out += String(v[0]).slice(1); });
+    i = j + 1;
+  }
+  return out;
+}
+/** Staff: upload one part of a song (base64 text of up to SONG_PART * SONG_CELL characters).
+ *  The last part checks that every cell arrived, then the song replaces any older song with the same name. */
+function apiSongPut(pin, name, ver, part, parts, size, type, b64, totalLen) {
+  apiCheckPin(pin);
+  name = String(name || '').trim(); ver = String(ver || '').trim(); part = Number(part); parts = Number(parts); size = Number(size) || 0;
+  if (!SONG_NAME.test(name)) throw new Error('Song file names may use letters, numbers, spaces and - _ . ( ) & \' and must end in .mp3 (or .m4a, .aac, .ogg, .wav).');
+  if (!/^[a-z0-9]{4,20}$/.test(ver) || !(parts >= 1) || !(part >= 0 && part < parts)) throw new Error('Upload error: please try again.');
+  if (size > SONG_MAX) throw new Error('That song is larger than 30 MB. Please use a smaller MP3.');
+  b64 = String(b64 || '');
+  if (!b64 || b64.length > SONG_PART * SONG_CELL || /[^A-Za-z0-9+\/=]/.test(b64)) throw new Error('Upload error: please try again.');
+  const key = name.toLowerCase() + '|' + ver, rows = [];
+  for (let i = 0; i * SONG_CELL < b64.length; i++) rows.push([key, part * SONG_PART + i, 'b' + b64.slice(i * SONG_CELL, (i + 1) * SONG_CELL)]);
+  const lock = lockOrFail_();
+  try {
+    const ss = songBook_();
+    const start = ss.data.getLastRow() + 1;
+    ss.data.getRange(start, 1, rows.length, 3).setNumberFormat('@').setValues(rows);
+    if (part < parts - 1) return { part: part, saved: rows.length };
+    SpreadsheetApp.flush();
+    const cells = songCells_(ss.data, key), need = Math.ceil(Number(totalLen) / SONG_CELL);
+    if (!(need > 0) || cells.length !== need) { songDropRows_(ss.data, cells.map(c => c.row)); throw new Error('Part of the song did not arrive. Please upload it again.'); }
+    /* replace an older song with the same name (any letter case) */
+    const list = songRows_(ss.list), lower = name.toLowerCase();
+    const olds = [];
+    list.forEach((r, i) => { if (String(r[0]).toLowerCase() === lower) olds.push({ row: i + 2, key: lower + '|' + String(r[1]) }); });
+    olds.forEach(o => songDropRows_(ss.data, songCells_(ss.data, o.key).map(c => c.row)));
+    songDropRows_(ss.list, olds.map(o => o.row));
+    ss.list.appendRow([name, ver, size, String(type || 'audio/mpeg'), need, new Date()]);
+    ss.list.getRange(ss.list.getLastRow(), 1, 1, 2).setNumberFormat('@').setValues([[name, ver]]);
+    return { name: name, ver: ver, size: size, cells: need, replaced: olds.length };
+  } finally { lock.releaseLock(); }
+}
+/** Staff: remove an uploaded song (the GitHub file with that name, if any, is used again). */
+function apiSongDelete(pin, name) {
+  apiCheckPin(pin);
+  const lower = String(name || '').trim().toLowerCase();
+  const lock = lockOrFail_();
+  try {
+    const ss = songBook_(), list = songRows_(ss.list), olds = [];
+    list.forEach((r, i) => { if (String(r[0]).toLowerCase() === lower) olds.push({ row: i + 2, key: lower + '|' + String(r[1]) }); });
+    olds.forEach(o => songDropRows_(ss.data, songCells_(ss.data, o.key).map(c => c.row)));
+    songDropRows_(ss.list, olds.map(o => o.row));
+    return { removed: olds.length };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- RSVP list uploaded as a CSV / Excel file, shared by every dashboard laptop ----------
+ * Sheet "RSVP Upload": first row = the file's column names, then its rows. Script Property RSVP_FILE = {file, at, stamp, rows, cols}. */
+const RSVP_UP = 'RSVP Upload';
+/** Staff: the shared RSVP file ({file, at, stamp, head, rows}) or null when none was uploaded. */
+function apiRsvpFile(pin) {
+  apiCheckPin(pin);
+  let meta = null; try { meta = JSON.parse(PropertiesService.getScriptProperties().getProperty('RSVP_FILE') || 'null'); } catch (e) { meta = null; }
+  if (!meta) return null;
+  const sh = ss_().getSheetByName(RSVP_UP);
+  if (!sh || sh.getLastRow() < 1) return null;
+  const vals = sh.getRange(1, 1, sh.getLastRow(), Math.max(1, Number(meta.cols) || sh.getLastColumn())).getDisplayValues();
+  return { file: meta.file, at: meta.at, stamp: meta.stamp, head: vals[0], rows: vals.slice(1) };
+}
+/** Staff: share an uploaded RSVP file with every dashboard laptop. o = {file, head:[], rows:[[]]}. */
+function apiSaveRsvpFile(pin, o) {
+  apiCheckPin(pin);
+  o = o || {};
+  const head = (Array.isArray(o.head) ? o.head : []).slice(0, 80).map(v => String(v == null ? '' : v).slice(0, 300));
+  const rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 8000).map(r => head.map((_, i) => String(r && r[i] != null ? r[i] : '').slice(0, 2000)));
+  if (!head.length || !rows.length) throw new Error('That file has no rows to share.');
+  const lock = lockOrFail_();
+  try {
+    const ss = ss_();
+    let sh = ss.getSheetByName(RSVP_UP);
+    if (!sh) sh = ss.insertSheet(RSVP_UP);
+    sh.clearContents();
+    sh.getRange(1, 1, rows.length + 1, head.length).setNumberFormat('@').setValues([head].concat(rows));
+    sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
+    const meta = { file: String(o.file || 'RSVP list').slice(0, 200), at: new Date().toISOString(), stamp: Utilities.getUuid().slice(0, 8), rows: rows.length, cols: head.length };
+    PropertiesService.getScriptProperties().setProperty('RSVP_FILE', JSON.stringify(meta));
+    return meta;
+  } finally { lock.releaseLock(); }
+}
+
 /**
  * The website version of the pages sends {action, args} here.
  * Because it is called without Google sign-in, phones signed in to several Google
@@ -1583,7 +1726,9 @@ function doPost(e) {
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
     apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
-    apiJotform: apiJotform, apiSaveJotform: apiSaveJotform
+    apiJotform: apiJotform, apiSaveJotform: apiSaveJotform,
+    apiSongList: apiSongList, apiSongGet: apiSongGet, apiSongPut: apiSongPut, apiSongDelete: apiSongDelete,
+    apiRsvpFile: apiRsvpFile, apiSaveRsvpFile: apiSaveRsvpFile
   };
   let out;
   try {

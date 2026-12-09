@@ -12,7 +12,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* the QR library is only needed on staff screens (posters, dashboard, big screens), not on the phones scanning the QR */
-(function(){ var p = (new URLSearchParams(location.search).get("page") || "").toLowerCase(); if (p && p !== "vote" && p !== "guest") document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script>'); })();</script>
+(function(){ var p = (new URLSearchParams(location.search).get("page") || "").toLowerCase(); var QR = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  /* dashboard: QR codes are only made when a poster button is clicked, so load the library in the background (the page draws at once) */
+  if (p === "dashboard"){ window.__qrReady = new Promise(function(ok){ var s = document.createElement("script"); s.src = QR; s.async = true; s.onload = s.onerror = function(){ ok(); }; document.head.appendChild(s); }); }
+  else if (p && p !== "vote" && p !== "guest") document.write('<script src="' + QR + '"><\/script>'); })();</script>
 <style>
 .x{}
 :root{
@@ -1367,8 +1370,10 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .reg-pill.off{border-color:rgba(200,189,230,.55);background:rgba(200,189,230,.12);color:#E4DCF7}
 .reg-pill.off i{background:#9A90B8;box-shadow:none}
 .reg-pill{font-size:.75rem!important;padding:.22rem .65rem;letter-spacing:.02em!important}   /* 12px floor for the two switches */
-.reg-pill.busy{opacity:.7;cursor:progress}
-.reg-pill.busy i{animation:none;box-shadow:none;background:#C8BDE6}
+/* saving in the background: the dot breathes; the pill stays clickable */
+.reg-pill.pending i{animation:pillSave .9s ease-in-out infinite}
+@keyframes pillSave{50%{opacity:.25;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){ .reg-pill.pending i{animation:none;opacity:.5} }
 .reg-pill:hover{filter:brightness(1.15)}
 /* the pill looks the same, but its tap area is 44 px tall so a thumb does not miss it */
 .reg-pill{position:relative}
@@ -2723,7 +2728,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "162";
+const APP_BUILD = "163";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -2918,11 +2923,15 @@ function el(tag, attrs, ...kids){
 }
 /* a message with an Undo button, for one-click switches that change what every guest sees (registration, voting):
    no pop-up before, but 8 seconds to take it back */
-/* open/close pill while the server is saving: dimmed, "Saving…", can't be clicked twice */
-function pillBusy(btn, on){
-  btn.disabled = on; btn.classList.toggle("busy", on); btn.setAttribute("aria-busy", on ? "true" : "false");
-  const t = btn.querySelector("span"); if (on && t){ btn._was = t.textContent; t.textContent = "Saving…"; }
-  else if (!on && t && t.textContent === "Saving…" && btn._was) t.textContent = btn._was;
+/* instant switches: the screen has already changed; this runs the save in the background.
+   Saves for one switch are queued in click order, so the last click is always the one the server ends on.
+   While any save is pending the pill's dot pulses (aria-busy). On failure only the latest click is rolled back. */
+function saveSwitch(btn, save, ok, undo){
+  const seq = btn._seq = (btn._seq || 0) + 1;
+  btn.classList.add("pending"); btn.setAttribute("aria-busy", "true");
+  btn._chain = (btn._chain || Promise.resolve()).then(save).then(r => { if (seq === btn._seq && ok) ok(r); },
+    e => { if (seq === btn._seq){ document.querySelectorAll(".undo-bar").forEach(x => x.remove()); undo(); toast("Not saved: " + errText(e)); } })
+    .finally(() => { if (seq === btn._seq){ btn.classList.remove("pending"); btn.setAttribute("aria-busy", "false"); } });
 }
 function undoToast(m, undo){
   document.querySelectorAll(".undo-bar").forEach(x => x.remove());
@@ -4597,13 +4606,12 @@ function viewDashboard(){
   const regSw = el("button", {class:"reg-pill", type:"button", title:"Open or close registration", onclick:async () => {
     const next = !regOpen;   /* one click: Open opens, Close closes (no pop-up); an Undo shows for 8 s */
     const undoing = regSw._undoing; regSw._undoing = false;
-    pillBusy(regSw, true);   /* "Saving…" until the server confirms; only then the new state and the Undo bar */
-    try{ await call("apiSaveRegSettings", PIN.get(), {open:next});
-      paintReg(next);
-      const msg = next ? "🔓 Registration is OPEN." : "🔒 Registration is CLOSED.";
-      if (undoing) toast(msg); else undoToast(msg, () => { regSw._undoing = true; regSw.click(); });
-    }catch(e){ paintReg(regOpen); toast(errText(e)); }
-    finally { pillBusy(regSw, false); } }});
+    /* instant: the switch flips and the Undo bar shows at once; the save runs in the background (queued, so quick
+       double-clicks still end on the right state). The dot pulses while saving; if the save fails it flips back. */
+    const msg = next ? "🔓 Registration is OPEN." : "🔒 Registration is CLOSED.";
+    paintReg(next);
+    if (undoing) toast(msg); else undoToast(msg, () => { regSw._undoing = true; regSw.click(); });
+    saveSwitch(regSw, () => call("apiSaveRegSettings", PIN.get(), {open:next}), null, () => { paintReg(!next); }); }});
   function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Registration OPEN" : "Registration CLOSED"})); regSw.title = on ? "Click to close registration" : "Click to open registration";
     regSw.setAttribute("role", "switch"); regSw.setAttribute("aria-checked", on ? "true" : "false"); regSw.setAttribute("aria-label", "Registration " + (on ? "open, click to close" : "closed, click to open")); }
   paintReg(regOpen);
@@ -4720,11 +4728,9 @@ function viewDashboard(){
     const opening = !vOpen;   /* one click, no pop-up; an Undo shows for 8 s */
     const undoing = vBtn._undoing; vBtn._undoing = false;
     const vmsg = opening ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.";
-    pillBusy(vPill, true); vBtn.disabled = true;   /* same as registration: Undo only after the server confirms */
-    try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); loadVotes();
-      if (undoing) toast(vmsg); else undoToast(vmsg, () => { vBtn._undoing = true; vBtn.click(); });
-    }catch(e){ paintVote(vOpen); toast(errText(e)); }
-    finally { pillBusy(vPill, false); vBtn.disabled = false; } }});
+    paintVote(opening);   /* instant, same as registration: flips now, saves in the background, flips back on failure */
+    if (undoing) toast(vmsg); else undoToast(vmsg, () => { vBtn._undoing = true; vBtn.click(); });
+    saveSwitch(vPill, () => call("apiSetVoting", PIN.get(), opening), () => loadVotes(), () => { paintVote(!opening); }); }});
   let vOpen = null;
   const vBig = el("span", {class:"db-tile-n vt-big", text:"–"});
   const vPill = el("button", {class:"reg-pill vote-pill", type:"button", title:"Open or close King & Queen voting", onclick:() => vBtn.click()});
@@ -5839,7 +5845,12 @@ function viewBestDress(pin){
     const cnt = stage.querySelector(".bd-qcount"); if (cnt && A) cnt.textContent = (SL[i] === "live" ? (A.open ? "● Voting is OPEN · " : "Voting closed · ") : "") + A.voters + " staff voted";
     return ok;
   }
-  async function toggleVoting(){ if (!A) return; try{ A = await call("apiSetVoting", pin, !A.open); toast(A.open ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); if (SL[i] === "qr" || SL[i] === "live") render(); }catch(e){ toast(errText(e)); } }
+  /* instant: the slide shows the new state now; the save runs in the background and is undone on failure */
+  let vChain = Promise.resolve(), vSeq = 0;
+  function toggleVoting(){ if (!A) return; const want = !A.open, seq = ++vSeq;
+    A = Object.assign({}, A, {open:want}); toast(want ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); if (SL[i] === "qr" || SL[i] === "live") render();
+    vChain = vChain.then(() => call("apiSetVoting", pin, want)).then(r => { if (seq === vSeq && r) A = r; },
+      e => { if (seq === vSeq){ A = Object.assign({}, A, {open:!want}); toast("Not saved: " + errText(e)); if (SL[i] === "qr" || SL[i] === "live") render(); } }); }
   let moving = false;
   function prepReveal(){ return (async () => { if (A && A.open){ try{ A = await call("apiSetVoting", pin, false); }catch(e){} } await load(true); })(); }
   async function revealNow(){
@@ -6547,8 +6558,12 @@ function viewAwards(pin){
     if (!A) return;
     if (!sure && Date.now() - vArm > 3000){ vArm = Date.now(); toast(A.open ? "Press V again to CLOSE voting." : "Press V again to OPEN voting."); return; }
     vArm = 0;
-    try{ A = await call("apiSetVoting", pin, !A.open); render(); toast(A.open ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); }catch(e){ toast(errText(e)); }
+    /* instant: show the new state now, save in the background, undo on failure */
+    const want = !A.open, seq = ++vSeq; A = Object.assign({}, A, {open:want}); render(); toast(want ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.");
+    vChain = vChain.then(() => call("apiSetVoting", pin, want)).then(r => { if (seq === vSeq && r){ A = r; } },
+      e => { if (seq === vSeq){ A = Object.assign({}, A, {open:!want}); render(); toast("Not saved: " + errText(e)); } });
   }
+  let vChain = Promise.resolve(), vSeq = 0;
   const dock = el("div", {class:"ld-dock"},
     el("div", {class:"ld-dock-panel"},
       dockItems), dockBtn);
@@ -6873,7 +6888,8 @@ function viewAwards(pin){
     return el("div", null,
       el("h3", {text: A.open ? "Voting is OPEN" : "Voting is CLOSED"}),
       el("p", {class:"muted small", text:"Staff vote for anyone on the list of registered staff. Open voting when the emcee announces it, and close it just before the reveal. Revealing a winner also offers to close voting."}),
-      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text: A.open ? "Close voting" : "Open voting", onclick: async () => { try{ A = await call("apiSetVoting", pin, !A.open); render(); toast(A.open ? "Voting is open." : "Voting is closed."); }catch(e){ toast(errText(e)); } }})),
+      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text: A.open ? "Close voting" : "Open voting", onclick: () => { const want = !A.open, was = A; A = Object.assign({}, A, {open:want}); render(); toast(want ? "Voting is open." : "Voting is closed.");   /* instant; saved in the background, undone on failure */
+        call("apiSetVoting", pin, want).then(r => { if (r) A = r; }, e => { A = was; render(); toast("Not saved: " + errText(e)); }); }})),
       el("h3", {text:"Finalists called to the stage"}),
       el("p", {class:"muted small", text:"“Call the top 3” shows only the nominees with the most votes (in alphabetical order, no vote counts), so the emcee can call them up before the reveal. Ties at the cut-off are all included."}),
       el("div", {class:"ld-seg", role:"radiogroup", "aria-label":"Finalists"}, [[3, "Top 3"], [4, "Top 4"], [5, "Top 5"], [0, "All nominees"]].map(([v, t]) =>
@@ -7833,6 +7849,7 @@ function viewGuest(){
 /* ---------- QR posters: one colourful design for staff, guest and voting ---------- */
 /* printable QR poster, downloaded as a PNG (A4 1240×1754 or A3 1754×2480 px, about 150 dpi) */
 async function qrPoster(kind, size){
+  if (typeof qrcode === "undefined" && window.__qrReady) await window.__qrReady;   /* dashboard loads the QR library in the background */
   const W = size === "A3" ? 1754 : 1240, H = size === "A3" ? 2480 : 1754, k = W / 1240;
   const url = kind === "vote" ? pageUrl("vote").replace(/[?&]v=\d+/, "") : B.appUrl;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");

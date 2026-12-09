@@ -47,7 +47,7 @@ A purpose-built tool for this one event. Registration, seating, lucky draw and B
   - RSVP exports.
 - **The LED screen never shows a staff ID or email.** Winners show name and department only.
 - **Committee preferences, confirmed:**
-  - Registration and voting open/close with one click and no confirm pop-up; an Undo bar appears instead, after the server confirms.
+  - Registration and voting open/close with one click and no confirm pop-up. The switch flips instantly and an Undo bar appears; the save runs in the background and the switch flips back with a message if it fails.
   - The red "Live" marker on the dashboard stays red.
   - The dashboard banner and top tiles stay as they are.
   - Best Dress stays in the app.
@@ -70,7 +70,7 @@ A purpose-built tool for this one event. Registration, seating, lucky draw and B
 
 1. **The night comes first.** Speed and certainty at the desk and on the LED screen outrank decoration.
 2. **Nothing is lost.** Destructive actions are opt-in, show exactly what goes, and offer a backup first.
-3. **Status you can trust.** Every switch shows its saved state, not an optimistic guess.
+3. **Instant, and honest.** Clicks respond at once; anything still saving says so, and a failed save is undone and reported.
 4. **One look, everywhere.** Registration, dashboard, draw and show share the gala identity.
 5. **Works when the venue doesn't.** The offline copy must keep the core flows running.
 

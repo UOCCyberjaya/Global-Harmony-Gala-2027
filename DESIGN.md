@@ -226,8 +226,8 @@ The one-click open/close control for registration and voting.
 - 12px uppercase label with a coloured dot and a 44px invisible tap area.
 - **OPEN:** a green dot and border on a soft green wash.
 - **CLOSED:** a grey Lilac dot and border on a faint Lilac wash.
-- **Saving:** 70% opacity, a progress cursor and the label "Saving…".
-- `role="switch"` with `aria-checked`. The new state and an Undo bar appear only after the server confirms.
+- **Saving:** the switch flips at once and its dot breathes (pulses) until the background save lands; it stays clickable. Reduced motion shows a dimmed dot instead.
+- `role="switch"` with `aria-checked`. The Undo bar appears immediately; a failed save flips the switch back and says "Not saved: …".
 
 ### Cards / Containers
 - **Corner Style:** 18px.

@@ -1318,6 +1318,14 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .reg-pill.off{border-color:rgba(255,77,109,.75);background:rgba(255,77,109,.2);color:#FFE0E6}
 .reg-pill.off i{background:#FF4D6D;box-shadow:0 0 8px #FF4D6D}
 .reg-pill:hover{filter:brightness(1.15)}
+.vote-pill{border-color:rgba(200,189,230,.55);background:rgba(255,255,255,.07);color:#E9DEFF}
+.vote-pill i{background:#9C8FC4;box-shadow:none}
+.vote-pill.live{border-color:rgba(255,77,109,.85);background:rgba(255,77,109,.24);color:#FFE0E6}
+.vote-pill.live i{background:#FF4D6D;box-shadow:0 0 8px #FF4D6D;animation:vtPulse 1.2s ease-in-out infinite}
+@keyframes vtPulse{50%{opacity:.35}}
+.vt-big{letter-spacing:.04em}
+.vt-big.live{color:#FF6B86!important}
+@media (prefers-reduced-motion: reduce){ .vote-pill.live i{animation:none} }
 /* menu colours: Registration teal · Big screens gold · Voting pink · Settings blue */
 .sb-sec{color:#fff!important;font-size:.52rem!important;letter-spacing:.08em!important;padding:.32rem .1rem!important;text-shadow:none!important;border:0!important;margin:.25rem .3rem 0!important;border-radius:6px}
 .sb-sec.tone-reg{background:linear-gradient(90deg,#0f9b8e,#2dd4bf)!important}
@@ -2631,7 +2639,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "147";
+const APP_BUILD = "148";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -4429,7 +4437,12 @@ function viewDashboard(){
     paintVote(opening); toast(opening ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.");
     try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); loadVotes(); }catch(e){ paintVote(!opening); toast(errText(e)); } }});
   let vOpen = null;
-  function paintVote(open){ vOpen = !!open; vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
+  const vBig = el("span", {class:"db-tile-n vt-big", text:"–"});
+  const vPill = el("button", {class:"reg-pill vote-pill", type:"button", title:"Open or close King & Queen voting", onclick:() => vBtn.click()});
+  function paintVote(open){ vOpen = !!open;
+    vBig.textContent = open ? "OPEN" : "CLOSED"; vBig.classList.toggle("live", !!open);
+    vPill.classList.toggle("live", !!open); vPill.innerHTML = ""; vPill.append(el("i", {"aria-hidden":"true"}), el("span", {text: open ? "LIVE · Voting OPEN" : "Voting CLOSED"}));
+    vPill.title = open ? "Voting is live: click to close voting" : "Click to open voting"; vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
   const voteCtl = el("div", {class:"vc"}, vState, vBtn, el("button", {class:"btn vc-ref", type:"button", text:"↻ Refresh", onclick:() => { load(); loadVotes(); toast("Updated."); }}));
   { const c = peek("apiAwardsState", PIN.get()); if (c) paintVote(c.open); }
   /* ===== layout: tiles · staff list + totals · Best Dressed results · staff tools ===== */
@@ -4445,7 +4458,7 @@ function viewDashboard(){
     finally { rsRefBtn.disabled = false; rsRefBtn.textContent = "↻ Refresh"; } }}, "↻ Refresh");
   const rsOpenBtn = el("button", {class:"btn mini primary rs-ref", type:"button", text:"Open", title:"Open RSVP Check", onclick:e => { e.stopPropagation(); rsOpen(); }});
   const rsvpTile = el("div", {class:"db-tile t-gold db-tile-rsvp", role:"button", tabindex:"0", onclick:rsOpen, onkeydown:e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); rsOpen(); } }},
-    el("span", {class:"db-tile-i", "aria-hidden":"true", text:"📋"}), el("div", {class:"db-tile-t"}, rsNum, rsSub, rsMore, el("div", {class:"db-live-row rs-tile-row"}, rsRefBtn, rsOpenBtn)));
+    el("span", {class:"db-tile-i", "aria-hidden":"true", text:"📋"}), el("div", {class:"db-tile-t"}, rsNum, rsSub, rsMore));
   function paintRsvpTile(){
     if (!rsvp){ rsNum.textContent = "–"; rsSub.textContent = "RSVP Check"; rsMore.textContent = "No RSVP list yet"; rsvpTile.title = "Import the RSVP list from Jotform"; return; }
     const R = rsvpCompare();
@@ -4459,7 +4472,7 @@ function viewDashboard(){
     tile("👥", totalNum, "Staff registered", el("div", {class:"db-live-row"}, live, regSw), "teal"),
     tile("🎁", drawNum, "Prizes drawn", drawInfo, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
-    el("div", {class:"db-tile t-violet db-tile-vote"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👑"}), el("div", {class:"db-tile-t"}, vState, vBtn)),
+    tile("👑", vBig, "King & Queen voting", el("div", {class:"db-live-row"}, vPill), "violet"),
     rsvpTile);
   /* staff list with search */
   const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, " + ID_LABEL.toLowerCase() + ", department or lucky number", autocomplete:"off", "aria-label":"Search staff"});

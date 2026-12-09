@@ -698,6 +698,8 @@ body.dashmode .pbar-r{position:fixed;top:.6rem;right:.6rem}
 .sg-chip.on{border-color:var(--ok);background:rgba(126,224,184,.1)}
 .sg-chip.on small{color:var(--ok)}
 .clr-n{color:var(--gold);font-weight:800}
+.clr-opt .clr-n{display:inline}   /* count stays on the title line (the span rule below makes spans flex columns) */
+.clr .btn.danger:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
 .clr-sum{margin:-.3rem 0 .8rem;font-weight:700;color:var(--muted)}
 .clr-sum.on{color:#FFB3C7}
 .clr-opt input:disabled{opacity:.6}
@@ -1185,7 +1187,8 @@ body.sb-rail .reg-pill{white-space:nowrap}
 .db-tbl th{font-size:.75rem!important;letter-spacing:.06em;padding:.45rem .6rem!important}
 .db-tbl td{padding:.42rem .6rem!important}
 /* staff list only (.db-tbl is shared with the RSVP and seating tables): name never squeezed, long emails cut with … (full one on hover), time on one line */
-.db-staff .db-tbl td:nth-child(2){font-size:.94rem;font-weight:600;min-width:9rem}
+.db-staff .db-tbl td:nth-child(2){font-size:.94rem;font-weight:600}
+@media (min-width:641px){ .db-staff .db-tbl td:nth-child(2){min-width:9rem} }   /* phone: names wrap so the Table column always shows */
 .db-staff .db-tbl td:nth-child(3){max-width:10.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .db-staff .db-tbl td:nth-child(6){white-space:nowrap}
 @media (min-width:1101px) and (max-width:1240px){ .db-staff .db-tbl th:nth-child(6),.db-staff .db-tbl td:nth-child(6){display:none} }   /* narrow two-column laptops: drop Time rather than scroll sideways */
@@ -1360,8 +1363,12 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .db-live-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .reg-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.18rem .6rem;border-radius:999px;border:1px solid rgba(74,222,128,.7);background:rgba(74,222,128,.18);color:#D8FFE8;font:inherit;font-size:.62rem;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
 .reg-pill i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px #4ADE80}
-.reg-pill.off{border-color:rgba(255,77,109,.75);background:rgba(255,77,109,.2);color:#FFE0E6}
-.reg-pill.off i{background:#FF4D6D;box-shadow:0 0 8px #FF4D6D}
+/* CLOSED is grey, so red on the tile only ever means "Live" (red Live is the user's choice, build 151) */
+.reg-pill.off{border-color:rgba(200,189,230,.55);background:rgba(200,189,230,.12);color:#E4DCF7}
+.reg-pill.off i{background:#9A90B8;box-shadow:none}
+.reg-pill{font-size:.75rem!important;padding:.22rem .65rem;letter-spacing:.02em!important}   /* 12px floor for the two switches */
+.reg-pill.busy{opacity:.7;cursor:progress}
+.reg-pill.busy i{animation:none;box-shadow:none;background:#C8BDE6}
 .reg-pill:hover{filter:brightness(1.15)}
 /* the pill looks the same, but its tap area is 44 px tall so a thumb does not miss it */
 .reg-pill{position:relative}
@@ -1376,7 +1383,8 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 @keyframes vtPulse{50%{opacity:.35}}
 .vt-big{letter-spacing:.04em}
 /* "King & Queen Vote" beside Staff registered, inside the same tile */
-.db-tiles{grid-template-columns:minmax(400px,1.45fr) 1fr 1fr 1fr}   /* Staff registered tile needs ~390px so "King & Queen" stays inside its box */
+.db-tiles{grid-template-columns:minmax(450px,1.45fr) 1fr 1fr 1fr}   /* Staff registered tile needs ~450px (two 12px switches + "King & Queen") */
+@media (min-width:1101px) and (max-width:1240px){ .db-tiles{grid-template-columns:repeat(3,1fr)} .db-tile-reg{grid-column:1/-1} }   /* narrow laptops: Staff registered gets its own row */
 .db-tile-reg .db-tile-t{flex:1;min-width:0;display:flex;flex-direction:column;align-self:stretch}
 .db-tile-reg .db-live-row{margin-top:auto}   /* both pills sit on the bottom line */
 .db-tile-reg .db-tile-t.db-tile-vote2{flex:none;padding-left:1rem;margin-left:.3rem;border-left:1px solid rgba(242,207,115,.25)}
@@ -2715,7 +2723,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "159";
+const APP_BUILD = "160";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -2910,6 +2918,12 @@ function el(tag, attrs, ...kids){
 }
 /* a message with an Undo button, for one-click switches that change what every guest sees (registration, voting):
    no pop-up before, but 8 seconds to take it back */
+/* open/close pill while the server is saving: dimmed, "Saving…", can't be clicked twice */
+function pillBusy(btn, on){
+  btn.disabled = on; btn.classList.toggle("busy", on); btn.setAttribute("aria-busy", on ? "true" : "false");
+  const t = btn.querySelector("span"); if (on && t){ btn._was = t.textContent; t.textContent = "Saving…"; }
+  else if (!on && t && t.textContent === "Saving…" && btn._was) t.textContent = btn._was;
+}
 function undoToast(m, undo){
   document.querySelectorAll(".undo-bar").forEach(x => x.remove());
   const bar = el("div", {class:"undo-bar", role:"status"}, el("span", {text:m}),
@@ -4505,9 +4519,16 @@ function viewDashboard(){
       const all = Array.from(opts.querySelectorAll("input")).filter(c => c.checked).map(c => c.dataset.k);
       sum.textContent = all.length ? "Will delete: " + all.map(k => counts[k] != null ? what[k](counts[k]) : "all " + {regs:"registrations", draw:"lucky draw winners", votes:"votes", noms:"nominees"}[k]).join(" · ") + "." : "Nothing ticked yet.";
       sum.classList.toggle("on", all.length > 0);
+      /* the button says what it will do, and only works once something is ticked and the words are typed */
+      const wordOk = word.value.trim().replace(/\s+/g, " ") === "RESET ALL DATA";
+      go.textContent = !all.length ? "♻ Reset selected data" : all.length === 1 ? "♻ Delete " + (counts[all[0]] != null ? what[all[0]](counts[all[0]]) : "all " + {regs:"registrations", draw:"lucky draw winners", votes:"votes", noms:"nominees"}[all[0]]) : "♻ Delete the " + all.length + " ticked items";
+      go.disabled = busy || !all.length || !wordOk;
+      go.title = !all.length ? "Tick what to delete first" : !wordOk ? "Type RESET ALL DATA in the box first" : "";
     }
+    let busy = false;
     /* how much each option holds right now (from the data this dashboard already loaded) */
     (async () => {
+      await 0;   /* let the rest of the pane (word box, button) be built first */
       counts.regs = rows.length;
       try{ const s = cache || peek("apiAdminState", pin) || await call("apiAdminState", pin);
         const d = s && s.draw, a = s && s.awards;
@@ -4525,13 +4546,14 @@ function viewDashboard(){
       finally { backup.disabled = false; } }});
     const word = el("input", {type:"text", placeholder:"Type RESET ALL DATA", autocapitalize:"characters", style:"max-width:16rem", "aria-label":"Type RESET ALL DATA to confirm"});
     upperAsYouType(word);
+    word.addEventListener("input", () => paintSum());
     const msg = el("p", {class:"msg", role:"status"});
     const go = el("button", {class:"btn danger", type:"button", text:"♻ Reset selected data", onclick:async () => {
       const o = {}; opts.querySelectorAll("input").forEach(c => { if (c.checked) o[c.dataset.k] = true; });
       if (!Object.keys(o).length){ msg.textContent = "Tick what to clear first."; return; }
       if (word.value.trim().replace(/\s+/g, " ") !== "RESET ALL DATA"){ msg.textContent = "Type RESET ALL DATA in the box to confirm."; word.focus(); return; }
       o.closeVoting = !!(o.votes || o.regs);
-      go.disabled = true; msg.textContent = "Clearing…";
+      busy = true; go.disabled = true; msg.textContent = "Clearing…";
       try{ const r = await call("apiClearData", pin, o);
         try{ Object.keys(sessionStorage).forEach(k => { if (/^ghg-(memo|revealed)/.test(k)) sessionStorage.removeItem(k); }); }catch(e){}
         Object.keys(MEMO || {}).forEach(k => delete MEMO[k]);
@@ -4539,7 +4561,7 @@ function viewDashboard(){
         word.value = ""; lastSig = ""; lastTotal = null; load(); loadVotes(); cache = null;
         opts.querySelectorAll("input").forEach(c => { c.checked = false; c.disabled = false; delete c.dataset.auto; }); paintSum();
       }catch(e){ msg.textContent = /Unknown|apiClearData/i.test(errText(e)) ? "This needs the new Code.gs (Deploy > Manage deployments > Edit > New version)." : errText(e); }
-      finally { go.disabled = false; } }});
+      finally { busy = false; paintSum(); } }});
     box.append(
       el("p", {class:"muted small", text:"Use this after the rehearsal or the committee’s test scans. What stays: settings, prizes, tables setup, PIN, music. Phones that scanned during the test forget their old lucky number and vote, and can register and vote again for the real event."}),
       el("div", {class:"row"}, backup), opts, sum, el("div", {class:"row"}, word, go), msg);
@@ -4575,11 +4597,15 @@ function viewDashboard(){
   const regSw = el("button", {class:"reg-pill", type:"button", title:"Open or close registration", onclick:async () => {
     const next = !regOpen;   /* one click: Open opens, Close closes (no pop-up); an Undo shows for 8 s */
     const undoing = regSw._undoing; regSw._undoing = false;
-    paintReg(next); try{ await call("apiSaveRegSettings", PIN.get(), {open:next});
+    pillBusy(regSw, true);   /* "Saving…" until the server confirms; only then the new state and the Undo bar */
+    try{ await call("apiSaveRegSettings", PIN.get(), {open:next});
+      paintReg(next);
       const msg = next ? "🔓 Registration is OPEN." : "🔒 Registration is CLOSED.";
       if (undoing) toast(msg); else undoToast(msg, () => { regSw._undoing = true; regSw.click(); });
-    }catch(e){ paintReg(!next); toast(errText(e)); } }});
-  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Registration OPEN" : "Registration CLOSED"})); regSw.title = on ? "Click to close registration" : "Click to open registration"; }
+    }catch(e){ paintReg(regOpen); toast(errText(e)); }
+    finally { pillBusy(regSw, false); } }});
+  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Registration OPEN" : "Registration CLOSED"})); regSw.title = on ? "Click to close registration" : "Click to open registration";
+    regSw.setAttribute("role", "switch"); regSw.setAttribute("aria-checked", on ? "true" : "false"); regSw.setAttribute("aria-label", "Registration " + (on ? "open, click to close" : "closed, click to open")); }
   paintReg(regOpen);
   call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
   /* Logout at the bottom of the menu: opens a small pop-up (Logout / Cancel) next to it */
@@ -4694,15 +4720,19 @@ function viewDashboard(){
     const opening = !vOpen;   /* one click, no pop-up; an Undo shows for 8 s */
     const undoing = vBtn._undoing; vBtn._undoing = false;
     const vmsg = opening ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.";
-    paintVote(opening); if (undoing) toast(vmsg); else undoToast(vmsg, () => { vBtn._undoing = true; vBtn.click(); });
-    try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); loadVotes(); }catch(e){ document.querySelectorAll(".undo-bar").forEach(x => x.remove()); paintVote(!opening); toast(errText(e)); } }});
+    pillBusy(vPill, true); vBtn.disabled = true;   /* same as registration: Undo only after the server confirms */
+    try{ const v = await call("apiSetVoting", PIN.get(), opening); paintVote(v.open); loadVotes();
+      if (undoing) toast(vmsg); else undoToast(vmsg, () => { vBtn._undoing = true; vBtn.click(); });
+    }catch(e){ paintVote(vOpen); toast(errText(e)); }
+    finally { pillBusy(vPill, false); vBtn.disabled = false; } }});
   let vOpen = null;
   const vBig = el("span", {class:"db-tile-n vt-big", text:"–"});
   const vPill = el("button", {class:"reg-pill vote-pill", type:"button", title:"Open or close King & Queen voting", onclick:() => vBtn.click()});
   function paintVote(open){ vOpen = !!open;
     vBig.textContent = open ? "OPEN" : "CLOSED";
     vPill.classList.toggle("off", !open); vPill.innerHTML = ""; vPill.append(el("i", {"aria-hidden":"true"}), el("span", {text: open ? "Voting OPEN" : "Voting CLOSED"}));
-    vPill.title = open ? "Voting is live: click to close voting" : "Click to open voting"; vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
+    vPill.title = open ? "Voting is live: click to close voting" : "Click to open voting";
+    vPill.setAttribute("role", "switch"); vPill.setAttribute("aria-checked", open ? "true" : "false"); vPill.setAttribute("aria-label", "King & Queen voting " + (open ? "open, click to close" : "closed, click to open")); vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
   const voteCtl = el("div", {class:"vc"}, vState, vBtn, el("button", {class:"btn vc-ref", type:"button", text:"↻ Refresh", onclick:() => { load(); loadVotes(); toast("Updated."); }}));
   { const c = peek("apiAwardsState", PIN.get()); if (c) paintVote(c.open); }
   /* ===== layout: tiles · staff list + totals · Best Dressed results · staff tools ===== */

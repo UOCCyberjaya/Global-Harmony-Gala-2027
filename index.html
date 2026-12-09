@@ -1326,7 +1326,9 @@ body.votepage .brand .when{font-family:var(--script,inherit);font-style:italic;l
 .db-tile-reg .db-tile-t{flex:1;min-width:0;display:flex;flex-direction:column;align-self:stretch}
 .db-tile-reg .db-live-row{margin-top:auto}   /* both pills sit on the bottom line */
 .db-tile-reg .db-tile-t.db-tile-vote2{flex:none;padding-left:1rem;margin-left:.3rem;border-left:1px solid rgba(242,207,115,.25)}
-.vt2-title{margin:0;font-weight:800;color:#FFE08A;white-space:nowrap}
+.vt2-title{margin:0;font-family:var(--display);font-weight:800;font-size:1rem;line-height:1.2;color:#FFE08A}
+.db-tile-reg > .db-tile-t:not(.db-tile-vote2){flex:1 0 auto}   /* registration side keeps its width */
+.db-tile-reg .db-tile-t.db-tile-vote2{flex:0 1 auto!important;min-width:0}
 @media (max-width:1100px){ .db-tiles{grid-template-columns:repeat(2,1fr)} .db-tile-reg{grid-column:1/-1} }
 @media (max-width:640px){ .db-tile-vote2{padding-left:0;margin-left:0;border-left:0;border-top:1px solid rgba(242,207,115,.25);padding-top:.5rem;align-self:auto} }
 
@@ -2645,7 +2647,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "153";
+const APP_BUILD = "154";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -4477,7 +4479,7 @@ function viewDashboard(){
   const tiles = el("section", {class:"db-tiles"},
     el("div", {class:"db-tile t-teal db-tile-reg"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👥"}),
       el("div", {class:"db-tile-t"}, totalNum, el("p", {class:"db-tile-l", text:"Staff registered"}), el("div", {class:"db-live-row"}, live, regSw)),
-      el("div", {class:"db-tile-t db-tile-vote2"}, vBig, el("p", {class:"db-tile-l", text:"👑 King & Queen Vote"}), el("div", {class:"db-live-row"}, vPill))),
+      el("div", {class:"db-tile-t db-tile-vote2"}, el("p", {class:"vt2-title", text:"👑 King & Queen Vote"}), el("div", {class:"db-live-row"}, vPill))),
     tile("🎁", drawNum, "Prizes drawn", drawInfo, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
     rsvpTile);

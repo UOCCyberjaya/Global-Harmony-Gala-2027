@@ -422,16 +422,17 @@ function assignedTable_(list, name, sid, email) {
 }
 function committee_(s) {
   let l = []; try { l = JSON.parse(String(s['Committee'] || '[]')) || []; } catch (e) { l = []; }
-  return (Array.isArray(l) ? l : []).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80) })).filter(x => x.name || x.sid);
+  /* {name, sid} = one person; {dept} = everyone in that department */
+  return (Array.isArray(l) ? l : []).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80), dept: clean_(x && x.dept).slice(0, 160) })).filter(x => x.name || x.sid || x.dept);
 }
-function isCommittee_(t, name, sid, email) {
+function isCommittee_(t, name, sid, email, dept) {
   const l = (t && t.committee) || []; if (!l.length) return false;
-  const nk = nameKey_(name), ids = [idKey_(sid), idKey_(email)].filter(Boolean);
-  return l.some(c => (c.sid && ids.indexOf(idKey_(c.sid)) >= 0) || (c.name && nameKey_(c.name) === nk));
+  const nk = nameKey_(name), ids = [idKey_(sid), idKey_(email)].filter(Boolean), dk = norm_(dept);
+  return l.some(c => (c.dept ? !!dk && norm_(c.dept) === dk : (c.sid && ids.indexOf(idKey_(c.sid)) >= 0) || (c.name && nameKey_(c.name) === nk)));
 }
 /* the department used for seating: "Urusetia" for committee members when Urusetia tables are set, else their own */
 function seatDept_(t, name, sid, email, dept) {
-  return t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)] && isCommittee_(t, name, sid, email) ? COMMITTEE_DEPT : dept;
+  return t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)] && isCommittee_(t, name, sid, email, dept) ? COMMITTEE_DEPT : dept;
 }
 function gender_(v) { const t = String(v || '').trim().toLowerCase(); return /^(m|male|lelaki|l)$/.test(t) ? 'Male' : /^(f|female|perempuan|p)$/.test(t) ? 'Female' : ''; }
 function showTable_(s) { return yes_(s['Show table number'], 'YES'); }
@@ -475,7 +476,7 @@ function apiReassignTables(pin) {
  *  people taken off the list who still sit there are seated again with their own department. */
 function apiSaveCommittee(pin, list) {
   apiCheckPin(pin);
-  const keep = (list || []).slice(0, 300).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80) })).filter(x => x.name || x.sid);
+  const keep = (list || []).slice(0, 300).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80), dept: clean_(x && x.dept).slice(0, 160) })).filter(x => x.name || x.sid || x.dept);
   const lock = lockOrFail_();
   try {
     setSetting_('Committee', JSON.stringify(keep));
@@ -485,7 +486,7 @@ function apiSaveCommittee(pin, list) {
       const r = ss_().getSheetByName(SHEET), all = rows_(r);
       all.forEach((x, i) => {
         if (String(x[C.NAME]).trim() === '') return;
-        const isC = isCommittee_(t, x[C.NAME], x[C.SID], x[C.EMAIL]), at = parseInt(x[C.TABLE], 10), atSec = sec.indexOf(at) >= 0;
+        const isC = isCommittee_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), at = parseInt(x[C.TABLE], 10), atSec = sec.indexOf(at) >= 0;
         if (isC === atSec) return;
         const others = all.filter((y, j) => j !== i && String(y[C.NAME]).trim() !== '');
         const tb = assignTable_(others, isC ? COMMITTEE_DEPT : x[C.DEPT], t);

@@ -1620,6 +1620,10 @@ html body .awn .awn-card:nth-child(3) .awn-name{animation-delay:1s!important}
 .rs-tbl tr.rs-copy td{opacity:.55;font-style:italic;border-top:0;padding-top:0}
 .rs-tbl td.rs-more{color:#FFB15E;font-weight:700}
 .rs-h3{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.rs-dsum{margin:.4rem 0 .8rem}
+.rs-dtbl tr.rs-drow{cursor:pointer}.rs-dtbl tr.rs-drow:hover td{background:rgba(94,240,216,.08)}
+.rs-dtbl tfoot td{border-top:2px solid rgba(242,207,115,.5);color:#FFE08A;font-weight:800}
+.rs-tbl tr.rs-dh td{background:rgba(242,207,115,.1);color:#FFE08A;padding-top:.55rem;padding-bottom:.45rem}
 /* table plan from RSVP */
 .tp-box{margin:1rem 0;padding:.8rem 1rem;border:1px solid rgba(94,240,216,.35);border-radius:14px;background:rgba(94,240,216,.05)}
 .tp-box>summary{cursor:pointer;font-weight:800;font-size:1.05rem;color:#5EF0D8}
@@ -1637,6 +1641,8 @@ html body .awn .awn-card:nth-child(3) .awn-name{animation-delay:1s!important}
 .tp-t.vip{border-color:#F2CF73;background:rgba(242,207,115,.12)}.tp-t.sec{border-color:rgba(94,240,216,.6);background:rgba(94,240,216,.08)}.tp-t.over{border-color:#FF7AC6}
 .tp-cm{margin:.6rem 0;padding:.5rem .8rem;border:1px dashed rgba(94,240,216,.45);border-radius:12px}
 .tp-cm>summary{cursor:pointer;font-weight:800;color:#5EF0D8}
+.tp-cmh{margin:.7rem 0 .3rem;font-weight:800;font-size:.9rem;color:#FFE08A}
+.rs-cmtag{color:#5EF0D8;font-weight:700}
 .tp-ptbl tr.tp-dh td{background:rgba(242,207,115,.1);color:#FFE08A;padding-top:.55rem;padding-bottom:.45rem}
 .tp-cm textarea{width:100%;min-height:7rem;font:inherit;font-size:.9rem;padding:.5rem;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);box-sizing:border-box}
 .tp-cm ol{margin:.4rem 0;padding-left:1.6rem;font-size:.88rem;line-height:1.6}
@@ -2595,7 +2601,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "137";
+const APP_BUILD = "138";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
 const ID_LABEL = (REG_ID === "email" || B.staffIdRequired === false) ? "Email" : "Staff ID";
 function pageUrl(p){ const amp = String(p || "").indexOf("&"); if (amp > 0) return pageUrl0(p.slice(0, amp)) + (window.__PREVIEW ? "" : p.slice(amp)); return pageUrl0(p); }
@@ -3486,10 +3492,44 @@ function viewDashboard(){
       missing: {title:"RSVP yes but not registered yet", items:R.yesMissing.map(personRow)},
       walkin: {title:"Registered without RSVP", items:R.walkIn.map(walkRow)},
       noreg: {title:"Said no to RSVP but registered", items:R.noReg.map(personRow)},
-      dups: {title:"Double RSVP (same name sent more than once · counted once, latest answer kept)", items:R.dups.map(personRow)}
+      dups: {title:"Double RSVP (same name sent more than once · counted once, latest answer kept)", items:R.dups.map(personRow)},
+      dept: {title:"RSVP by department", items:R.all.map(personRow)}
     };
     const byRowName = (a, b) => String(a.name || "").localeCompare(String(b.name || ""), undefined, {sensitivity:"base"}) || a.row - b.row;
     Object.keys(lists).forEach(k => lists[k].items.sort(byRowName));
+    /* by department: "finance" and "Finance" count as one; spelling follows the registration department list */
+    const regDepts = Array.from(new Set((B.departments || []).concat(rows.map(r => r.dept).filter(Boolean))));
+    const canonD = d => { d = String(d || "").replace(/\s+/g, " ").trim(); if (!d) return "(no department)"; const k = d.toLowerCase(); return regDepts.find(x => x.toLowerCase() === k) || d; };
+    lists.dept.items.forEach(it => { it.dept = canonD(it.dept); });
+    const DS = {}; lists.dept.items.forEach(it => { const d = DS[it.dept] = DS[it.dept] || {dept:it.dept, all:0, yes:0, no:0, reg:0, wait:0};
+      d.all++; if (it.ans === "yes"){ d.yes++; if (it.reg) d.reg++; else d.wait++; } else d.no++; });
+    const deptRows = Object.keys(DS).map(k => DS[k]).sort((a, b) => b.yes - a.yes || b.all - a.all || a.dept.localeCompare(b.dept));
+    const dOrder = {}; deptRows.forEach((d, i) => { dOrder[d.dept] = i; });
+    const cmDs = new Set((committeeList || []).filter(c => c.dept).map(c => canonD(c.dept).toLowerCase()));
+    lists.dept.items.sort((a, b) => dOrder[a.dept] - dOrder[b.dept] || (a.ans === "yes" ? 0 : 1) - (b.ans === "yes" ? 0 : 1) || byRowName(a, b));
+    const dlDept = () => {
+      const tot = deptRows.reduce((x, d) => ({all:x.all + d.all, yes:x.yes + d.yes, no:x.no + d.no, reg:x.reg + d.reg, wait:x.wait + d.wait}), {all:0, yes:0, no:0, reg:0, wait:0});
+      const t = [["RSVP BY DEPARTMENT · " + rsvp.file], ["Downloaded", new Date().toLocaleString()], [],
+        ["Department", "Sent RSVP", "Attending (yes)", "Not attending (no)", "Yes & registered", "Yes, not registered yet"]];
+      deptRows.forEach(d => t.push([d.dept, d.all, d.yes, d.no, d.reg, d.wait]));
+      t.push(["TOTAL", tot.all, tot.yes, tot.no, tot.reg, tot.wait], [], ["STAFF BY DEPARTMENT"], ["No.", "Department", "Name", "Email", "Staff ID", "RSVP", "Registered", "Lucky No.", "Table"]);
+      let last = null, n = 0;
+      lists.dept.items.forEach(it => { if (it.dept !== last){ if (last !== null) t.push([]); last = it.dept; n = 0; t.push(["", it.dept.toUpperCase() + " (" + DS[it.dept].yes + " yes / " + DS[it.dept].all + " RSVP)"]); }
+        t.push([++n, it.dept, it.name, it.email, it.sid, YN(it.ans) || "none", it.reg ? "Yes" : "No", it.reg ? it.reg.luckyNo : "", it.reg && it.reg.table || ""]); });
+      saveCsv("Gala-RSVP-by-department-" + stamp() + ".csv", t); };
+    const dlDeptBtn = el("button", {class:"btn primary", type:"button", text:"⬇ Download RSVP by department", onclick:dlDept});
+    /* summary: one row per department; click a row to show only that department below */
+    const deptSum = () => { const tot = deptRows.reduce((x, d) => [x[0] + d.all, x[1] + d.yes, x[2] + d.no, x[3] + d.reg, x[4] + d.wait], [0, 0, 0, 0, 0]);
+      return el("div", {class:"rs-dsum"},
+        el("div", {class:"row"}, dlDeptBtn, el("span", {class:"muted small", text:deptRows.length + " departments · click a department to see its staff"})),
+        el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl rs-dtbl"},
+          el("thead", null, el("tr", null, ["Department", "Sent RSVP", "Attending (yes)", "Not attending", "Yes & registered", "Not registered yet"].map(h => el("th", {text:h})))),
+          el("tbody", null, deptRows.map(d => el("tr", {class:"rs-drow", tabindex:"0", title:"Show " + d.dept, onclick:() => { q.value = q.value === d.dept ? "" : d.dept; paintList(); },
+              onkeydown:e => { if (e.key === "Enter"){ q.value = d.dept; paintList(); } }},
+            el("td", null, el("b", {text:d.dept}), cmDs.has(d.dept.toLowerCase()) ? el("small", {class:"rs-cmtag", text:" 👥 committee"}) : null), el("td", {class:"n", text:String(d.all)}), el("td", {class:"n rs-yes", text:String(d.yes)}), el("td", {class:"n", text:String(d.no)}),
+            el("td", {class:"n", text:String(d.reg)}), el("td", {class:"n", text:String(d.wait)})))),
+          el("tfoot", null, el("tr", null, el("td", null, el("b", {text:"TOTAL"})), tot.map((v, i) => el("td", {class:"n" + (i === 1 ? " rs-yes" : ""), text:String(v)})))))));
+    };
     const q = el("input", {type:"text", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
     const tb = el("tbody");
     const wrap = el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl"},
@@ -3500,16 +3540,19 @@ function viewDashboard(){
       : it.copy ? el("span", {class:"muted", text:"—"}) : it.ans === "yes" ? el("span", {class:"rs-wait", text:"⏳ Not yet"}) : el("span", {class:"muted", text:"— Not registered"});
     const paintList = () => { const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); tb.innerHTML = "";
       const items = L.items.filter(it => !t || [it.name, it.email, it.sid, it.dept].join(" ").toLowerCase().indexOf(t) >= 0);
-      cnt.textContent = (t ? items.length + " of " + L.items.length : "Total " + L.items.length) + (rsvpTab === "all" ? " staff · " + rsvp.rows.length + " responses" : "");
+      cnt.textContent = (t ? items.length + " of " + L.items.length : "Total " + L.items.length) + (rsvpTab === "all" ? " staff · " + rsvp.rows.length + " responses" : rsvpTab === "dept" ? " staff · " + items.filter(x => x.ans === "yes").length + " attending" : "");
       if (!items.length) tb.append(el("tr", null, el("td", {colspan:7, class:"muted", text: L.items.length ? "No match." : "Nobody in this list."})));
-      items.slice(0, 500).forEach((it, i) => {
-        tb.append(el("tr", null, td("n", String(i + 1)), td("", el("b", {text:it.name || "(no name)"})), td("", [it.email, it.sid].filter(Boolean).join(" · ")), td("", it.dept),
+      let lastD = null, nD = 0;
+      items.slice(0, rsvpTab === "dept" ? 2000 : 500).forEach((it, i) => {
+        if (rsvpTab === "dept" && it.dept !== lastD){ lastD = it.dept; nD = 0; const d = DS[it.dept];
+          tb.append(el("tr", {class:"rs-dh"}, el("td", {colspan:7}, el("b", {text:it.dept}), el("span", {class:"muted small", text:" · " + d.yes + " attending · " + d.all + " sent RSVP"})))); }
+        tb.append(el("tr", null, td("n", String(rsvpTab === "dept" ? ++nD : i + 1)), td("", el("b", {text:it.name || "(no name)"})), td("", [it.email, it.sid].filter(Boolean).join(" · ")), td("", it.dept),
           td("", it.ans === "yes" ? el("span", {class:"rs-yes", text:"✓ Yes"}) : it.ans === "no" ? el("span", {class:"rs-no", text:"✗ No"}) : el("span", {class:"muted", text:"— none"})),
           td("", regCell(it)), td("", it.dup ? el("span", {class:"rs-dup", text:"🔁 " + it.dup}) : el("span", {class:"muted", text:"—"}))));
         it.copies.forEach(c => tb.append(el("tr", {class:"rs-copy"}, td("n", "↳"), td("", c.name), td("", [c.email, c.sid].filter(Boolean).join(" · ")), td("", c.dept),
           td("", c.ans === "yes" ? "Yes" : "No"), td("", "—"), td("", "row " + c.row + " · " + c.dup))));
       });
-      if (items.length > 500) tb.append(el("tr", null, el("td", {colspan:7, class:"rs-more", text:"… and " + (items.length - 500) + " more. Use the search box to find a name, or Download RSVP check for the full list."}))); };
+      if (rsvpTab !== "dept" && items.length > 500) tb.append(el("tr", null, el("td", {colspan:7, class:"rs-more", text:"… and " + (items.length - 500) + " more. Use the search box to find a name, or Download RSVP check for the full list."}))); };
     q.addEventListener("input", paintList);
     const dl = el("button", {class:"btn", type:"button", text:"⬇ Download RSVP check", onclick:() => {
       const t = [["RSVP CHECK · " + rsvp.file], ["Checked", new Date().toLocaleString()], [],
@@ -3529,10 +3572,11 @@ function viewDashboard(){
         tile("missing", "⏳", R.yesMissing.length, "RSVP, not registered yet", "orange"),
         tile("walkin", "🚶", R.walkIn.length, "Registered, no RSVP", "violet"),
         tile("noreg", "❗", R.noReg.length, "Said no, but registered", "magenta"),
-        tile("dups", "🔁", R.dups.length, "Double RSVP", "gold")),
+        tile("dups", "🔁", R.dups.length, "Double RSVP", "gold"),
+        tile("dept", "🏢", deptRows.length, "By department", "teal")),
       el("p", {class:"rs-att", text:"Attendance: " + R.yesReg.length + " of " + R.yesTotal + " RSVP’d staff have registered" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
-      el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), q, wrap,
-      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, clr), rsvpSeatBox(R), jfBox);
+      el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), rsvpTab === "dept" ? deptSum() : null, q, wrap,
+      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"⬇ RSVP by department", onclick:dlDept}), clr), rsvpSeatBox(R), jfBox);
     paintList();
   }
   /* ===== table plan from the RSVP list: how many RSVP'd staff per department, and which tables they get =====
@@ -3541,6 +3585,7 @@ function viewDashboard(){
      Secretariat (urusetia) tables are kept as the department "Urusetia", so nobody is seated there automatically. */
   const SEC_DEPT = "Urusetia", PLAN_KEY = "ghg-rsvp-plan";
   let cmDraft = null;   /* committee names typed but not saved yet */
+  let cmDepts = null;   /* committee departments chosen but not saved yet (null = the saved ones) */
   let rsPlan = null; try{ rsPlan = JSON.parse(localStorage.getItem(PLAN_KEY)) || null; }catch(e){}   /* unsaved draft on this laptop */
   const planSave = () => { try{ rsPlan ? localStorage.setItem(PLAN_KEY, JSON.stringify(rsPlan)) : localStorage.removeItem(PLAN_KEY); }catch(e){} };
   const numList = v => Array.from(new Set(String(v || "").split(/[^0-9]+/).map(Number).filter(n => n > 0 && n <= 500))).sort((a, b) => a - b);
@@ -3549,7 +3594,16 @@ function viewDashboard(){
     const canon = d => { d = String(d || "").replace(/\s+/g, " ").trim(); if (!d) return "Other"; const k = d.toLowerCase(); return regDepts.find(x => x.toLowerCase() === k) || d; };
     /* RSVP yes, one per person; the department from the RSVP form, else from the registration */
     const counts = {}, regd = {};
-    R.yesReg.concat(R.yesMissing).forEach(x => { const d = canon(x.p.dept || (x.r && x.r.dept)); counts[d] = (counts[d] || 0) + 1; if (x.r) regd[d] = (regd[d] || 0) + 1; });
+    const ikC = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const cmSaved = committeeList || [], cmPeople = cmSaved.filter(c => !c.dept);
+    const cmDeptList = cmDepts != null ? cmDepts : cmSaved.filter(c => c.dept).map(c => c.dept);
+    const cmD = new Set(cmDeptList.map(d => canon(d).toLowerCase()));
+    const isCm = (name, sid, email, dept) => cmD.has(String(dept || "").toLowerCase()) ||
+      cmPeople.some(c => (c.sid && [ikC(sid), ikC(email)].indexOf(ikC(c.sid)) >= 0) || (c.name && normName(c.name) === normName(name)));
+    const cmByDept = {}; let cmCount = 0;
+    R.yesReg.concat(R.yesMissing).forEach(x => { const d = canon(x.p.dept || (x.r && x.r.dept));
+      if (isCm(x.p.name || (x.r && x.r.name), x.p.sid, x.p.email || (x.r && x.r.email), d)){ cmCount++; cmByDept[d] = (cmByDept[d] || 0) + 1; return; }
+      counts[d] = (counts[d] || 0) + 1; if (x.r) regd[d] = (regd[d] || 0) + 1; });
     const saved = deptMap(), savedT = {}; Object.keys(saved).forEach(d => { savedT[d] = tNums(saved[d]).join(", "); });
     /* the draft (unsaved changes on this laptop) wins over the saved plan */
     /* first time (no plan saved here yet): 43 tables, VIP 1-2, secretariat 3-4 */
@@ -3561,7 +3615,8 @@ function viewDashboard(){
     const ik = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     const people = R.yesReg.concat(R.yesMissing).map(x => { const q = x.p, r = x.r;
       const o = {name:q.name || (r && r.name) || "", sid:q.sid || "", email:q.email || (r && r.email) || "", dept:canon(q.dept || (r && r.dept)), r};
-      o.key = (ik(o.sid) || ik(o.email)) + "|" + normName(o.name); return o; });   /* name too: two people can share one email */
+      o.key = (ik(o.sid) || ik(o.email)) + "|" + normName(o.name); return o; })   /* name too: two people can share one email */
+      .filter(o => !isCm(o.name, o.sid, o.email, o.dept));   /* the committee sits at the secretariat tables */
     const savedSeat = q => { const ids = [ik(q.email), ik(q.sid), q.r ? ik(q.r.staffId) : "", q.r ? ik(q.r.email) : ""].filter(Boolean);
       const l = assignedList || [], hit = l.find(a => a.id && String(a.id).split(/[\s,;]+/).some(t => t && ids.indexOf(ik(t)) >= 0)) || l.find(a => a.name && normName(a.name) === normName(q.name));
       return hit ? hit.table : ""; };
@@ -3593,7 +3648,7 @@ function viewDashboard(){
       const L = layout(), staffT = [];
       for (let t = 1; t <= L.total; t++) if (L.vip.indexOf(t) < 0 && L.sec.indexOf(t) < 0) staffT.push(t);
       const yes = depts.reduce((s, d) => s + (counts[d] || 0), 0), need = depts.reduce((s, d) => s + Math.ceil((counts[d] || 0) / L.seats), 0);
-      sumLine.textContent = L.total + " tables · " + L.vip.length + " VIP · " + L.sec.length + " secretariat · " + staffT.length + " for staff (" + staffT.length * L.seats + " seats) · " + yes + " staff said yes to RSVP";
+      sumLine.textContent = L.total + " tables · " + L.vip.length + " VIP · " + L.sec.length + " secretariat · " + staffT.length + " for staff (" + staffT.length * L.seats + " seats) · " + yes + " staff said yes to RSVP" + (cmCount ? " · " + cmCount + " committee at table " + L.sec.join(" & ") : "");
       const warns = [], clash = L.vip.filter(t => L.sec.indexOf(t) >= 0);
       if (yes > staffT.length * L.seats) warns.push("Not enough seats: " + yes + " RSVP yes, but only " + staffT.length * L.seats + " staff seats.");
       if (clash.length) warns.push("Table " + clash.join(", ") + " is both VIP and secretariat.");
@@ -3712,7 +3767,7 @@ function viewDashboard(){
     /* committee (urusetia): one name per line, "Name" or "Name, Staff ID". They are seated at the secretariat tables
        when they register (whatever their department); saving also moves the ones already registered. */
     function committeeBox(){
-      const list = committeeList || [];
+      const list = (committeeList || []).filter(c => !c.dept);
       const ta = el("textarea", {placeholder:"One committee member per line, e.g.\nAhmad Faris, UOC1234\nNur Aina Binti Rahman", "aria-label":"Committee members"});
       ta.value = cmDraft != null ? cmDraft : list.map(c => c.name + (c.sid ? ", " + c.sid : "")).join("\n");
       const parse = () => ta.value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.split(/\s*[,;\t]\s*/);
@@ -3732,16 +3787,25 @@ function viewDashboard(){
           /* the secretariat tables must be saved first, so the server knows where the committee sits */
           if (numList(savedT[SEC_DEPT]).join(",") !== sec.join(",")){ const o = Object.assign({}, savedT); o[SEC_DEPT] = sec.join(", ");
             const r0 = await call("apiSaveRegSettings", pinNow(), {deptTables:o}); deptTables = (r0 && r0.deptTables) || o; if (cache) cache.reg = r0; }
-          const r = await call("apiSaveCommittee", pinNow(), parse());
-          committeeList = (r && r.committee) || parse(); cmDraft = null;
-          toast("Committee saved (" + committeeList.length + ")." + (r && r.moved ? " " + r.moved + " moved to table " + sec.join(" / ") + "." : ""));
+          const send = parse().concat(cmDeptList.map(d => ({dept:d})));
+          const r = await call("apiSaveCommittee", pinNow(), send);
+          committeeList = (r && r.committee) || send; cmDraft = null; cmDepts = null;
+          toast("Committee saved (" + committeeList.filter(c => !c.dept).length + " names" + (cmDeptList.length ? ", " + cmDeptList.length + " department" + (cmDeptList.length > 1 ? "s" : "") : "") + ")." + (r && r.moved ? " " + r.moved + " moved to table " + sec.join(" / ") + "." : ""));
           lastSig = ""; await load();
         }catch(e){ toast(errText(e)); } finally { saveC.disabled = false; } }});
       paintStat();
-      return el("details", {class:"tp-cm", open: !list.length || cmDraft != null ? true : null},
-        el("summary", {text:"👥 Committee (urusetia) → table " + (numList(P.sec).join(" & ") || "?") + " · " + list.length + " names"}),
-        note("Put the committee members here. When they register, they get the secretariat tables automatically, whatever their department. Saving also moves the ones who already registered. Add or remove names any time."),
-        ta, el("div", {class:"row"}, saveC), stat);
+      /* whole departments in the committee: everyone from them sits at the secretariat tables */
+      const dSel = el("select", {"aria-label":"Committee department"}, el("option", {value:"", text:"Choose a department"}),
+        regDepts.slice().sort((a, b) => a.localeCompare(b)).filter(d => !cmD.has(d.toLowerCase())).map(d => el("option", {value:d, text:d})));
+      const dAdd = el("button", {class:"btn mini", type:"button", text:"+ Add department", onclick:() => { if (!dSel.value) return; cmDepts = cmDeptList.concat([dSel.value]); paintRsvp(); }});
+      const dChips = el("div", {class:"tf-list"}, cmDeptList.length ? cmDeptList.map(d => el("span", {class:"tf-chip"}, el("span", {text:d + " · " + (cmByDept[canon(d)] || 0) + " RSVP yes"}),
+          el("button", {type:"button", class:"tf-x", title:"Remove", "aria-label":"Remove " + d, text:"✕", onclick:() => { cmDepts = cmDeptList.filter(x => x !== d); paintRsvp(); }})))
+        : el("span", {class:"muted small", text:"No whole department yet."}));
+      return el("details", {class:"tp-cm", open: !list.length || cmDraft != null || cmDepts != null ? true : null},
+        el("summary", {text:"👥 Committee (urusetia) → table " + (numList(P.sec).join(" & ") || "?") + " · " + list.length + " names" + (cmDeptList.length ? " + " + cmDeptList.length + " department" + (cmDeptList.length > 1 ? "s" : "") : "") + (cmCount ? " · " + cmCount + " staff" : "") + (cmDepts != null ? " · unsaved" : "")}),
+        note("Put the committee members here. When they register, they get the secretariat tables automatically, whatever their department. Saving also moves the ones who already registered. They are left out of the department and per-person lists above."),
+        el("p", {class:"tp-cmh", text:"Whole departments (everyone in it is committee)"}), dChips, el("div", {class:"row"}, dSel, dAdd),
+        el("p", {class:"tp-cmh", text:"Committee members by name"}), ta, el("div", {class:"row"}, saveC), stat);
     }
   }
   /* RSVP lock: LOCKED = only staff on the RSVP list can register on their phone; UNLOCKED = every staff member can.
@@ -4037,6 +4101,7 @@ function viewDashboard(){
     qb("🎰", "Lucky Draw", () => openSet("draw"), "gold"),
     qb("🎁", "Prizes", () => openSet("prizes"), "orange"),
     qb("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
+    qb("🏢", "RSVP by Department", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
     qb("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"),
     qb("♻", "Reset All Data", () => openSet("clear"), "orange"),
     qb("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"));
@@ -4069,6 +4134,7 @@ function viewDashboard(){
       sideItem("🖥️", "Reg. Desk", "kiosk"),
       sideItem("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
       sideItem("✅", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("🏢", "RSVP by Dept", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
       el("p", {class:"sb-sec", text:"Screens"}),
       sideItem("🎰", "Lucky Draw", "draw"),
       el("p", {class:"sb-sec", text:"Settings"}),

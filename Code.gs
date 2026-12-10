@@ -392,6 +392,28 @@ function departments_(s) {
   const own = String(s['Departments'] || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean);
   return own.length ? own : DEFAULT_DEPARTMENTS;
 }
+/* 2026-12-10: the department fixes made on any dashboard laptop (RSVP Check ✏️) also reach the registration form */
+function fixDept_(fx, d) {
+  let v = clean_(d);
+  for (let i = 0; i < 3 && v; i++) { const n = fx.map[v.toLowerCase()]; if (!n || n === v) break; v = clean_(n); }
+  return v;
+}
+/* the same name key the dashboard uses for one-person fixes ("n:<key>") */
+function fixNameKey_(v) { return String(v || '').toLowerCase().replace(/\b(bin|binti|bt|b|a\/l|a\/p|al|ap)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+/** The registration form's department list: the Settings list with the dashboard's name fixes applied, plus every fixed name. */
+function formDepartments_(s) {
+  const fx = deptFix_(s), seen = {}, out = [];
+  const add = d => { d = clean_(d); const k = d.toLowerCase(); if (d && !seen[k]) { seen[k] = 1; out.push(d); } };
+  departments_(s).forEach(d => add(fixDept_(fx, d)));
+  Object.keys(fx.map).forEach(k => add(fixDept_(fx, fx.map[k])));
+  Object.keys(fx.people).forEach(k => add(fixDept_(fx, fx.people[k])));
+  return out.sort((a, b) => a.localeCompare(b));
+}
+/** The department a person is registered under: their one-person fix first, else the chosen department with the name fixes applied. */
+function regDept_(s, name, dept) {
+  const fx = deptFix_(s), own = fx.people['n:' + fixNameKey_(name)];
+  return clean_(own ? fixDept_(fx, own) : fixDept_(fx, dept));
+}
 
 function already_(x) {
   return { status: 'already', luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]),
@@ -666,7 +688,7 @@ function apiRegisterRow_(form) {
   const name = clean_(form.name), sid = guest ? '' : (emailId ? rawId : idKey_(form.staffId)), phone = phoneKey_(form.phone);
   const org = guest ? 'Guest' : emailId ? (ORGS.find(o => o === String(form.org || '').trim()) || 'Other')
     : (orgFromSid_(idKey_(form.staffId), String(form.org || '').trim()) || ORGS.find(o => o === String(form.org || '').trim()) || 'Other');   /* UOC = University of Cyberjaya or Cyberjaya College Central (staff choose) */
-  const dept = guest ? (clean_(form.company) || 'Guest') : clean_(form.dept);
+  const dept = guest ? (clean_(form.company) || 'Guest') : regDept_(s, name, form.dept);   /* dashboard department fixes apply */
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   if (!name) throw new Error('Please enter your name.');
   if (!sid) throw new Error(emailId || !yes_(s['Staff ID required'], 'YES') ? 'Please enter your work email.' : 'Please enter your staff ID.');
@@ -682,7 +704,8 @@ function apiRegisterRow_(form) {
   /* staff register as staff only: checked against the HR staff list when it has been pasted in */
   /* allowed list (RSVP / HR, uploaded on the dashboard): only staff on it can register on their phone; the registration desk can still register walk-ins */
   const sl = staffList_();
-  if (sl.size && !desk && !guest) {
+  /* committee members (dashboard → Committee) can always register on their phone, RSVP or not; they get the committee tables */
+  if (sl.size && !desk && !guest && !isCommittee_(tableSettings_(s), name, sid, email, dept)) {
     const okId = sid && sl.ids.has(sid);
     const okEmail = email && sl.emails.has(email);
     const nk0 = nameKey_(name), toks = nk0.split(' ').filter(w => w && !/^(bin|binti|bt|b|al|ap|a\/l|a\/p)$/.test(w));
@@ -1121,7 +1144,7 @@ function apiConfigBuild_() {
     staffIdRequired: yes_(s['Staff ID required'], 'YES'),
     phoneRequired: yes_(s['Phone number required'], 'YES'),
     orgs: ORGS,
-    departments: departments_(s),
+    departments: formDepartments_(s),
     demo: yes_(s['Demo label'], 'NO'),
     votingOpen: yes_(s['Voting open'], 'NO'),
     guestOpen: false, showTable: showTable_(s),

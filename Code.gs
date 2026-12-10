@@ -67,7 +67,7 @@ const DEFAULT_DEPARTMENTS = [
   'International Student Recruitment Department', 'International Student Visa Department', 'Laboratory', 'Library and Knowledge Management',
   'Malaysian Student Recruitment Department', 'Oxbridge Language Centre', 'Quality Management and Enhancement Centre (QUAMEC)', 'Registry',
   'Regulatory and Governance Department', 'Research Management Department', 'School of Biomedical Engineering',
-  'Student Experience and Support Department (pka STAD)', 'Tabung Amanah Zakat UOC'
+  'Student Experience and Support Department (SESD)', 'Tabung Amanah Zakat UOC'
 ];
 const PRIZES = 'Prizes';
 const WINNERS = 'Lucky Draw';
@@ -363,7 +363,7 @@ function doGet(e) {
     guestOpen: false, showTable: showTable_(s),
     orgs: ORGS,
     demo: yes_(s['Demo label'], 'NO'),
-    departments: departments_(s)
+    departments: formDepartments_(s)
   }).replace(/</g, '\\u003c');
   return HtmlService.createHtmlOutput(PAGE_HTML.replace('%%BOOT_JSON%%', () => boot))
     .setTitle('Global Harmony Gala Registration')
@@ -900,7 +900,7 @@ function apiDashboard(pin) {
   const tz = Session.getScriptTimeZone();
   const ts = tableSettings_(settings_());
   return {
-    deptFix: deptFix_(settings_()), departments: departments_(settings_()),
+    deptFix: deptFix_(settings_()), departments: formDepartments_(settings_()),
     vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw, committee: ts.committee, assigned: seatsList_(),
     rows: rows_(ss_().getSheetByName(SHEET)).filter(x => x[C.NAME] !== '').map(x => ({
       luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), phone: String(x[C.PHONE] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]), email: String(x[C.EMAIL] || ''), table: x[C.TABLE] || '', gender: gender_(x[C.GENDER]),
@@ -1430,7 +1430,7 @@ function apiRegSettings(pin) {
   const t = tableSettings_(s);
   const regRows = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() !== '');
   const deptCounts = {}; regRows.forEach(x => { const d = String(x[C.DEPT] || 'Other'); deptCounts[d] = (deptCounts[d] || 0) + 1; });
-  return { open: isOpen_(s), staffIdRequired: yes_(s['Staff ID required'], 'YES'), guestOpen: false, departments: departments_(s), deptCounts: deptCounts, deptTables: t.raw, staffList: staffList_().size, prefixes: prefixes_(s).join(', '),
+  return { open: isOpen_(s), staffIdRequired: yes_(s['Staff ID required'], 'YES'), guestOpen: false, departments: formDepartments_(s), deptCounts: deptCounts, deptTables: t.raw, staffList: staffList_().size, prefixes: prefixes_(s).join(', '),
     seats: t.seats, tables: t.count, reserved: t.reserved.join(', '), committee: t.committee, showTable: showTable_(s), tableList: tablesSummary_(), vips: vips_(),
     emailRequired: yes_(s['Staff email required'], 'YES'), emailDomains: domList_(s['Staff email domains']).join(', '), emailBlocked: domList_(s['Blocked email domains']).join(', ') };
 }

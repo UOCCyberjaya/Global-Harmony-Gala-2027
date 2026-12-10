@@ -1278,10 +1278,23 @@ function apiVoteList(form) {
   const no = parseInt(form && form.luckyNo, 10);
   if (no) { const me = regs.find(x => Number(x[C.NO]) === no);
     if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; } }
+  else if (form && form.deviceId) {   /* scan-and-vote: has this phone voted already? */
+    try { const v = voterByDevice_(form.deviceId), mine = votes_().filter(x => idKey_(x[1]) === v.sid);
+      out.me = { name: v.name, voted: { KING: mine.some(x => x[3] === 'KING'), QUEEN: mine.some(x => x[3] === 'QUEEN') } }; } catch (e) {}
+  }
   return out;
+}
+/* Scan-and-vote (2026-12-10, committee's choice): no lucky number, the phone is the voter. The phone used to register
+   counts as that staff member (registration column DEV); any other phone votes once as itself. */
+function voterByDevice_(raw) {
+  const dev = String(raw || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  if (!dev) throw new Error('Please allow this page to save on your phone (turn off private browsing), then try again.');
+  const r = rows_(ss_().getSheetByName(SHEET)).find(x => String(x[C.DEV] || '') === dev && String(x[C.NAME]).trim() && pkey_(x));
+  return r ? { sid: pkey_(r), name: String(r[C.NAME]) } : { sid: idKey_('PHONE' + dev), name: '', open: true };
 }
 function voter_(form) {
   if (form && form.luckyNo) return voterByNo_(form.luckyNo);
+  if (form && !form.staffId && form.deviceId) return voterByDevice_(form.deviceId);
   const mode = voteMode_(settings_());
   if (mode === 'OPEN') {
     const dev = String((form && form.deviceId) || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
@@ -1345,7 +1358,7 @@ function apiVote(form) {
       const pick = String(form[cat.toLowerCase()] || '').trim(); if (!pick) return;
       const n = (nomMode ? pool_(cat, '') : noms).find(x => x.id === pick); if (!n) throw new Error('That person can’t be chosen. Please reload the page and choose again.');
       if (all.some(x => idKey_(x[1]) === v.sid && x[3] === cat)) { done[cat] = 'already'; return; }
-      rows.push([new Date(), v.sid, v.name, cat, n.id, n.name, device]); done[cat] = 'ok';
+      rows.push([new Date(), v.sid, v.name || '(phone vote)', cat, n.id, n.name, device]); done[cat] = 'ok';
     });
     if (!rows.length && !Object.keys(done).length) throw new Error('Please choose who you’re voting for.');
     const hadVoted = all.some(x => idKey_(x[1]) === v.sid);

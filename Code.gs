@@ -466,7 +466,16 @@ function assignedTable_(list, name, sid, email) {
 function committee_(s) {
   let l = []; try { l = JSON.parse(String(s['Committee'] || '[]')) || []; } catch (e) { l = []; }
   /* {name, sid} = one person; {dept} = everyone in that department */
-  return (Array.isArray(l) ? l : []).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80), dept: clean_(x && x.dept).slice(0, 160) })).filter(x => x.name || x.sid || x.dept);
+  return (Array.isArray(l) ? l : []).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80), dept: clean_(x && x.dept).slice(0, 160),
+    table: parseInt(x && x.table, 10) > 0 ? Math.min(500, parseInt(x.table, 10)) : "" })).filter(x => x.name || x.sid || x.dept);
+}
+/* 2026-12-10: each committee member can have a fixed table (the dashboard splits them evenly, e.g. 8 at table 3, 8 at table 4).
+   It comes first when they register, and is kept apart from the per-person table plan so saving that plan never clears it. */
+function committeeTable_(t, name, sid, email) {
+  const l = ((t && t.committee) || []).filter(c => !c.dept && c.table); if (!l.length) return "";
+  const nk = nameKey_(name), ids = [idKey_(sid), idKey_(email)].filter(Boolean);
+  const hit = l.find(c => c.sid && ids.indexOf(idKey_(c.sid)) >= 0) || l.find(c => c.name && nameKey_(c.name) === nk);
+  return hit ? hit.table : "";
 }
 function isCommittee_(t, name, sid, email, dept) {
   const l = (t && t.committee) || []; if (!l.length) return false;
@@ -509,7 +518,7 @@ function apiReassignTables(pin) {
     const time = x => x[C.AT] instanceof Date ? x[C.AT].getTime() : 0;
     idx.sort((a, b) => rank(all[a][C.DEPT]) - rank(all[b][C.DEPT]) || String(all[a][C.DEPT]).localeCompare(String(all[b][C.DEPT])) || time(all[a]) - time(all[b]));
     const done = [], out = all.map(x => [x[C.TABLE]]), pre = seatsList_();
-    idx.forEach(i => { const tb = assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
+    idx.forEach(i => { const tb = committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
     if (all.length) r.getRange(2, C.TABLE + 1, all.length, 1).setNumberFormat('0').setValues(out.map(x => [x[0] === undefined ? '' : x[0]]));
     SpreadsheetApp.flush();
     return apiRegSettings(pin);
@@ -519,7 +528,8 @@ function apiReassignTables(pin) {
  *  people taken off the list who still sit there are seated again with their own department. */
 function apiSaveCommittee(pin, list) {
   apiCheckPin(pin);
-  const keep = (list || []).slice(0, 300).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80), dept: clean_(x && x.dept).slice(0, 160) })).filter(x => x.name || x.sid || x.dept);
+  const keep = (list || []).slice(0, 300).map(x => ({ name: clean_(x && x.name).slice(0, 120), sid: clean_(x && x.sid).slice(0, 80), dept: clean_(x && x.dept).slice(0, 160),
+    table: parseInt(x && x.table, 10) > 0 ? Math.min(500, parseInt(x.table, 10)) : "" })).filter(x => x.name || x.sid || x.dept);
   const lock = lockOrFail_();
   try {
     setSetting_('Committee', JSON.stringify(keep));
@@ -530,9 +540,10 @@ function apiSaveCommittee(pin, list) {
       all.forEach((x, i) => {
         if (String(x[C.NAME]).trim() === '') return;
         const isC = isCommittee_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), at = parseInt(x[C.TABLE], 10), atSec = sec.indexOf(at) >= 0;
-        if (isC === atSec) return;
+        const fixed = isC ? committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) : "";
+        if (fixed ? at === fixed : isC === atSec) return;
         const others = all.filter((y, j) => j !== i && String(y[C.NAME]).trim() !== '');
-        const tb = assignTable_(others, isC ? COMMITTEE_DEPT : x[C.DEPT], t);
+        const tb = fixed || assignTable_(others, isC ? COMMITTEE_DEPT : x[C.DEPT], t);
         x[C.TABLE] = tb; r.getRange(i + 2, C.TABLE + 1).setNumberFormat('0').setValue(tb); moved++;
       });
       SpreadsheetApp.flush();
@@ -759,7 +770,7 @@ function apiRegisterRow_(form) {
     if (!free) throw new Error('All lucky numbers are taken. Please ask at the registration counter.');
     let n;
     do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
-    const ts = tableSettings_(s), table = assignedTable_(seatsList_(), name, sid, email) || assignTable_(data, seatDept_(ts, name, sid, email, dept), ts);
+    const ts = tableSettings_(s), table = committeeTable_(ts, name, sid, email) || assignedTable_(seatsList_(), name, sid, email) || assignTable_(data, seatDept_(ts, name, sid, email, dept), ts);
     const row = r.getLastRow() + 1;
     r.getRange(row, 1, 1, HEADERS.length)
       .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@']])

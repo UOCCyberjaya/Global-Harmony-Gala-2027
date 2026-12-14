@@ -731,8 +731,13 @@ function apiRegisterRow_(form) {
   if (!dept) throw new Error('Please choose your department.');
   if (!isOpen_(s)) throw new Error('Registration is closed. Please ask at the registration counter.');
 
+  /* LOAD (500 people at once): everything that doesn't depend on the registration rows is worked out BEFORE the lock,
+     so each person holds the lock as briefly as possible (committee / assigned seats read the settings + "Assigned Seats" sheet) */
+  const ts = tableSettings_(s), fixedTable = committeeTable_(ts, name, sid, email) || assignedTable_(seatsList_(), name, sid, email);
+  const seatD = fixedTable ? '' : seatDept_(ts, name, sid, email, dept);
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(25000)) throw new Error('Lots of people are registering right now. Please try again.');
+  /* wait up to 28 s for our turn (the phone keeps retrying for ~3 minutes after that) */
+  if (!lock.tryLock(28000)) throw new Error('Lots of people are registering right now. Please try again.');
   try {
     const r = ss_().getSheetByName(SHEET);
     const data = rows_(r).filter(x => String(x[C.NAME]).trim() !== '');
@@ -770,7 +775,7 @@ function apiRegisterRow_(form) {
     if (!free) throw new Error('All lucky numbers are taken. Please ask at the registration counter.');
     let n;
     do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
-    const ts = tableSettings_(s), table = committeeTable_(ts, name, sid, email) || assignedTable_(seatsList_(), name, sid, email) || assignTable_(data, seatDept_(ts, name, sid, email, dept), ts);
+    const table = fixedTable || assignTable_(data, seatD, ts);   /* only the free-table pick needs the fresh rows */
     const row = r.getLastRow() + 1;
     r.getRange(row, 1, 1, HEADERS.length)
       .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@']])
@@ -1383,14 +1388,21 @@ function apiVote(form) {
   if (!yes_(s['Voting open'], 'NO')) throw new Error('Voting is closed.');
   const v = voter_(form);
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  /* LOAD (everyone votes the moment voting opens): check the picks against the nominees BEFORE the lock,
+     so inside the lock we only read the votes and write one row each */
+  const nomMode = nomMode_(), noms = nomMode ? null : candidates_(''), picked = {};
+  CATS.forEach(cat => {
+    const pick = String(form[cat.toLowerCase()] || '').trim(); if (!pick) return;
+    const n = (nomMode ? pool_(cat, '') : noms).find(x => x.id === pick); if (!n) throw new Error('That person can’t be chosen. Please reload the page and choose again.');
+    picked[cat] = n;
+  });
   const lock = lockOrFail_();
   try {
-    const nomMode = nomMode_(), noms = nomMode ? null : candidates_(''), vs = ss_().getSheetByName(VOTES), all = votes_();
+    const vs = ss_().getSheetByName(VOTES), all = votes_();
     if (device && !v.open) { const other = all.find(x => String(x[6]) === device && idKey_(x[1]) !== v.sid); if (other) throw new Error('This phone has already been used to vote by someone else. Each person votes on their own phone.'); }
     const rows = []; const done = {};
     CATS.forEach(cat => {
-      const pick = String(form[cat.toLowerCase()] || '').trim(); if (!pick) return;
-      const n = (nomMode ? pool_(cat, '') : noms).find(x => x.id === pick); if (!n) throw new Error('That person can’t be chosen. Please reload the page and choose again.');
+      const n = picked[cat]; if (!n) return;
       if (all.some(x => idKey_(x[1]) === v.sid && x[3] === cat)) { done[cat] = 'already'; return; }
       rows.push([new Date(), v.sid, v.name || '(phone vote)', cat, n.id, n.name, device]); done[cat] = 'ok';
     });

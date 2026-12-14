@@ -112,6 +112,18 @@ input::placeholder{color:rgba(200,189,230,.6)}
 .poster ol li b{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:linear-gradient(180deg,#FBE29A,#C9962E);color:var(--on-gold);font-size:1rem}
 .poster .fine{color:var(--muted);margin:1rem 0 0;font-size:.9rem}
 #waitBar{position:fixed;left:50%;top:calc(.8rem + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:10000;width:min(92vw,30rem);background:#7a4d00;color:#fff;padding:.75rem 1rem;border-radius:12px;font-weight:600;font-size:.95rem;line-height:1.35;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* department table picker (Seating Setup) */
+.tp-pick{position:fixed;z-index:9000;overflow:auto;padding:.85rem;border-radius:14px;background:#1d1240;border:1px solid rgba(242,207,115,.45);box-shadow:0 18px 44px -12px rgba(0,0,0,.8);display:flex;flex-direction:column;gap:.6rem}
+.tp-pick[hidden]{display:none}
+.tp-pick-h{display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:var(--gold);font-size:.95rem}
+.tp-pick-l{margin:0;font-size:.8rem;font-weight:700;letter-spacing:.04em;color:#C9A6FF}
+.tp-pick-row{display:flex;flex-wrap:wrap;gap:.4rem}
+.tp-pick-free{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr))}
+.tp-chip{min-width:3.2rem;min-height:44px;padding:0 .7rem;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font:700 .95rem var(--display,inherit);cursor:pointer}
+.tp-chip:hover{border-color:var(--gold);background:rgba(242,207,115,.12)}
+.tp-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tp-chip.on{background:linear-gradient(180deg,#FBE29A,#C9962E);color:#2a1a00;border-color:transparent}
+.tp-chip.on span{opacity:.7}
 .toast{position:fixed;left:50%;bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,1rem);background:var(--ink);color:var(--bg);padding:.7rem 1.1rem;border-radius:10px;font-weight:600;opacity:0;transition:.25s;max-width:90vw;text-align:center;pointer-events:none;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 /* lucky draw: landscape stage */
@@ -1110,7 +1122,9 @@ body.sb-rail .sb.hov .sb-item:nth-child(n) .sb-t{transition-delay:.06s}
 body.sb-rail .sb .sb-item:hover{padding-left:24px!important;background:linear-gradient(90deg,rgba(242,207,115,.22),rgba(242,207,115,0))!important;color:#FFE08A!important}
 body.sb-rail .sb .sb-item:hover .sb-i{transform:scale(1.12)}
 body.sb-rail .sb .sb-sec{text-align:left;padding:.55rem .9rem .3rem 22px!important;font-size:.6rem!important;white-space:nowrap;overflow:hidden;position:relative}
-body.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec{color:transparent!important;text-shadow:none!important;height:10px;padding:0!important;margin:6px 16px;border-radius:2px;background:linear-gradient(90deg,rgba(242,207,115,.55),rgba(255,156,203,.35))!important}
+/* collapsed rail: the section title keeps its full height (text hidden, a short bar drawn on top), so pressing a menu button never shifts the list under the pointer (build 179: the first click on "Nominees" used to land on the list and do nothing) */
+body.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec{color:transparent!important;text-shadow:none!important;background:none!important}
+body.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec::after{content:"";position:absolute;left:16px;right:16px;top:50%;height:8px;margin-top:-4px;border-radius:2px;background:linear-gradient(90deg,rgba(242,207,115,.55),rgba(255,156,203,.35))}
 body.sb-rail.sb-pin .sb .sb-sec{color:#FFE08A!important;height:auto;margin:0;padding:.55rem .9rem .3rem 22px!important;background:linear-gradient(90deg,rgba(242,207,115,.12),rgba(255,156,203,.12))!important}
 body.sb-rail .sb .sb-car{margin-left:auto}
 body.sb-rail .sb .sb-kids .sb-item{padding-left:34px!important;min-height:40px!important;font-size:.78rem!important}
@@ -2584,7 +2598,6 @@ body.sb-rail .sb .sb-head{height:42px!important}
 body.sb-rail .sb .sb-item{min-height:37px!important;padding:.22rem .8rem .22rem 19px!important;font-size:.8rem!important;gap:.7rem!important}
 body.sb-rail .sb .sb-i{width:28px!important;height:28px!important;font-size:.95rem!important;border-radius:9px}
 body.sb-rail .sb .sb-sec{padding:.38rem .9rem .18rem 22px!important;font-size:.56rem!important}
-body.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec{height:8px;margin:5px 16px}
 body.sb-rail .sb .sb-kids .sb-item{min-height:34px!important;font-size:.74rem!important}
 /* the open panel is only as wide as its longest label ("Reset All Data" ends at about 150 px), no empty band on the right */
 body.sb-rail .sb.hov,body.sb-rail .sb:focus-within,body.sb-rail.sb-pin .sb{width:166px!important}
@@ -2733,7 +2746,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 178 and Code.gs on 2026-12-14 18:52. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 179 and Code.gs on 2026-12-14 19:08. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -4588,7 +4601,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "178";
+const APP_BUILD = "179";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -5125,7 +5138,7 @@ function viewDashboard(){
       go("📝", "Staff Registration", "", "Staff QR page", "teal"),
       go("🔳", "Staff QR", "poster", "Poster to print", "teal"),
       go("🧾", "Registration Desk", "kiosk", "Tablet at the counter", "orange"),
-      el("a", {class:"db-link t-teal", href:"#seating", onclick:e => { e.preventDefault(); seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }},
+      el("a", {class:"db-link t-teal", href:"#seating", onclick:e => { e.preventDefault(); seatCard.open = true; paintSeats(); seatCard.scrollIntoView({block:"start"}); }},
         el("span", {class:"db-link-i", "aria-hidden":"true", text:"🍽"}), el("span", {class:"db-link-t"}, el("b", {text:"Seating Plan"}), el("small", {text:"Tables and who sits there"})))),
     group("Big Screens", "gold",
       go("🎰", "Lucky Draw", "draw", "Projector", "gold"),
@@ -5848,9 +5861,55 @@ function viewDashboard(){
     showT.value = cache && cache.reg && cache.reg.showTable === false ? "0" : "1";
     showT.addEventListener("change", async () => { try{ const r = await call("apiSaveRegSettings", pinNow(), {showTable:showT.value === "1"}); if (cache) cache.reg = r; toast(showT.value === "1" ? "Staff see their table number after registering." : "Table numbers are hidden from staff for now."); }catch(e){ toast(errText(e)); } });
     const tInputs = {};
+    /* table picker (user 2026-12-14): clicking a department's "Table numbers" box lists the free tables to tap.
+       VIP and committee tables never show, and a table another department already has is left out (typing still works, e.g. to share). */
+    let pickFor = null, pickIn = null;
+    const pick = el("div", {class:"tp-pick", role:"dialog", "aria-label":"Choose tables", hidden:true});
+    const closePick = () => { pick.hidden = true; pickFor = null; pickIn = null; };
+    function paintPick(){
+      if (!pickFor) return;
+      const d = pickFor, total = Math.max(0, parseInt(P.total, 10) || 0), skip = new Set(numList(P.vip).concat(numList(P.sec)));
+      const mine = numList(P.depts[d]), taken = new Set();
+      Object.keys(P.depts).forEach(o => { if (o !== d) numList(P.depts[o]).forEach(t => taken.add(t)); });
+      const setMine = l => { const v = l.slice().sort((a, b) => a - b).join(", "); pickIn.value = v; P.depts[d] = v; touch(); paintPick(); };
+      const free = []; for (let t = 1; t <= total; t++) if (!skip.has(t) && !taken.has(t) && mine.indexOf(t) < 0) free.push(t);
+      pick.innerHTML = "";
+      pick.append(el("div", {class:"tp-pick-h"}, el("b", {text:"Tables for " + d}), el("button", {type:"button", class:"btn mini primary", text:"Done", onclick:closePick})),
+        mine.length ? el("div", {class:"tp-pick-row"}, mine.map(t => el("button", {type:"button", class:"tp-chip on", title:"Remove table " + t, "aria-label":"Remove table " + t, onclick:() => setMine(mine.filter(x => x !== t))}, "T" + t, el("span", {"aria-hidden":"true", text:" ✕"}))))
+          : el("p", {class:"muted small", style:"margin:0", text:"No table yet: tap the tables below."}),
+        el("p", {class:"tp-pick-l", text:free.length ? "Free tables (" + free.length + ")" : "No free tables left (VIP and committee tables are kept apart)."}),
+        el("div", {class:"tp-pick-row tp-pick-free"}, free.map(t => el("button", {type:"button", class:"tp-chip", "aria-label":"Add table " + t, onclick:() => setMine(mine.concat([t]))}, "T" + t))));
+    }
+    function openPick(d, i){
+      if (pickFor === d && !pick.hidden) return;
+      pickFor = d; pickIn = i; pick.hidden = false; paintPick();
+      if (!pick.isConnected) document.body.append(pick);
+      placePick();
+    }
+    /* next to the department box; called again when the page scrolls, so it follows the box */
+    function placePick(){
+      const i = pickIn; if (!i || !i.isConnected){ closePick(); return; }
+      const r = i.getBoundingClientRect(), w = Math.min(360, innerWidth - 16);
+      if (r.bottom < 0 || r.top > innerHeight){ pick.hidden = true; return; }   /* its box scrolled away */
+      pick.style.width = w + "px";
+      /* beside the box when there is room, so the other departments’ boxes stay clickable; else below / above it */
+      const side = r.right + 12 + w <= innerWidth - 8 ? r.right + 12 : r.left - 12 - w >= 8 ? r.left - 12 - w : null;
+      if (side !== null){ pick.style.left = side + "px"; pick.style.bottom = ""; const h = Math.min(innerHeight - 16, 420); pick.style.maxHeight = h + "px"; pick.style.top = Math.max(8, Math.min(r.top - 40, innerHeight - h - 8)) + "px"; return; }
+      pick.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+      const below = innerHeight - r.bottom;
+      if (below > 280 || below > r.top){ pick.style.top = (r.bottom + 6) + "px"; pick.style.bottom = ""; pick.style.maxHeight = Math.max(160, below - 16) + "px"; }
+      else { pick.style.top = ""; pick.style.bottom = (innerHeight - r.top + 6) + "px"; pick.style.maxHeight = Math.max(160, r.top - 16) + "px"; }
+    }
+    if (!window.__tpPickWired){ window.__tpPickWired = true;
+      document.addEventListener("pointerdown", e => { const p = document.querySelector(".tp-pick"); if (p && !p.hidden && !p.contains(e.target) && !(e.target.closest && e.target.closest(".tp-tbl input"))) p.hidden = true; }, true);
+      document.addEventListener("keydown", e => { const p = document.querySelector(".tp-pick"); if (e.key === "Escape" && p && !p.hidden) p.hidden = true; });
+      document.addEventListener("scroll", e => { const p = document.querySelector(".tp-pick"); if (p && !p.hidden && !(e.target instanceof Node && p.contains(e.target)) && p._place) p._place(); }, true); }
+    pick._place = placePick;
+    document.querySelectorAll(".tp-pick").forEach(x => x.remove());   /* a repaint of the plan builds a fresh picker */
     const tbody = el("tbody", null, depts.map(d => {
       const i = el("input", {type:"text", value:P.depts[d] || "", placeholder:"e.g. 5, 6", "aria-label":"Tables for " + d, style:"width:8rem"});
-      i.addEventListener("input", () => { P.depts[d] = i.value; touch(); }); tInputs[d] = i;
+      i.addEventListener("input", () => { P.depts[d] = i.value; touch(); if (pickFor === d) paintPick(); }); tInputs[d] = i;
+      i.addEventListener("click", () => openPick(d, i)); i.addEventListener("focus", () => openPick(d, i));
       const known = regDepts.some(x => x.toLowerCase() === d.toLowerCase());
       return el("tr", null, el("td", null, el("b", {text:d}), known ? null : el("small", {class:"tp-warn", text:" ⚠ not in the registration list"})),
         el("td", {class:"n", text:String(counts[d] || 0)}), el("td", {class:"n muted", text:String(regd[d] || 0)}),
@@ -6108,7 +6167,10 @@ function viewDashboard(){
   /* ===== Best Dress nominees: the committee photographs the best-dressed staff; staff then vote only for them ===== */
   const nomBody = el("div", {class:"nm-body"});
   let nomList = null, voteFrom = null;
-  async function paintNoms(force){
+  /* one paint at a time: the menu click and the card toggle event both ask for it; the second waits for the first */
+  let nomBusy = null;
+  function paintNoms(force){ if (nomBusy) return nomBusy; nomBusy = paintNoms0(force).finally(() => { nomBusy = null; }); return nomBusy; }
+  async function paintNoms0(force){
     if (!nomCard.open && !force) return;
     if (!nomList) nomBody.innerHTML = '<p class="muted small">Loading…</p>';
     try{ const r = await Promise.all([call("apiNominees", PIN.get()), call("apiConfig").catch(() => null)]); nomList = r[0] || []; if (r[1] && r[1].voteFrom && voteFrom === null) voteFrom = r[1].voteFrom; }catch(e){ nomBody.innerHTML = ""; nomBody.append(el("p", {class:"msg", text:errText(e)})); return; }
@@ -6204,10 +6266,10 @@ function viewDashboard(){
     if (!setupCard.open) return;
     setupBody.innerHTML = "";
     if (!rsvp){ setupBody.append(note("Load the RSVP list first (✅ RSVP Check → Import from Jotform): the plan counts the staff who said yes, per department."),
-      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"✅ Open RSVP Check", onclick:() => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }}))); return; }
+      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"✅ Open RSVP Check", onclick:() => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }}))); return; }
     setupBody.append(rsvpSeatBox(rsvpCompare()));
   }
-  function openSetup(){ try{ if (seatDlg.open) seatDlg.close(); }catch(e){} setupCard.open = true; paintSetup(); setupCard.scrollIntoView({behavior:"smooth", block:"start"}); }
+  function openSetup(){ try{ if (seatDlg.open) seatDlg.close(); }catch(e){} setupCard.open = true; paintSetup(); setupCard.scrollIntoView({block:"start"}); }
   /* ===== seating plan: every table, and who sits there by department ===== */
   const seatQ = el("input", {type:"text", placeholder:"🔍 Search name, department or table", "aria-label":"Search seating", autocomplete:"off"});
   const seatNo = el("input", {type:"number", min:"1", max:"500", placeholder:"Table no.", "aria-label":"Table number", style:"width:6.5rem"});
@@ -6482,7 +6544,7 @@ function viewDashboard(){
       dlItem("🎰", "Lucky Draw Winners", "Prize, number, name and status", dlDraw, "gold"),
       dlItem("🍽", "Seating Plan", "Every table: staff by department", async () => dlSeating(), "teal")));
   /* quick access: every setting one click away */
-  const openSet = k => { setCard.open = true; const b = Array.from(setTabs.children).find(x => x.dataset.k === k); if (b) b.click(); setTimeout(() => setCard.scrollIntoView({behavior:"smooth", block:"start"}), 60); };
+  const openSet = k => { setCard.open = true; const b = Array.from(setTabs.children).find(x => x.dataset.k === k); if (b) b.click(); setTimeout(() => setCard.scrollIntoView({block:"start"}), 60); };
   /* clear test data: everything from the rehearsal goes; settings, prizes and the PIN stay */
   /* 🎵 Songs: upload MP3s from the dashboard instead of GitHub. An uploaded song is used exactly like the GitHub file
      with the same name (same settings, same moments on Lucky Draw and King & Queen); every committee laptop gets it. */
@@ -6636,10 +6698,10 @@ function viewDashboard(){
         qb("🎰", "Lucky Draw", () => openSet("draw"), "gold"),
     qb("🎁", "Prizes", () => openSet("prizes"), "orange"),
     qb("🗳", "Voting", () => openSet("vote"), "magenta"),
-    qb("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
-    qb("🏢", "RSVP by Department", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "teal"),
-    qb("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"),
-    qb("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }, "violet"));
+    qb("📋", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }, "teal"),
+    qb("🏢", "RSVP by Department", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }, "teal"),
+    qb("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({block:"start"}); }, "violet"),
+    qb("⬇", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({block:"start"}); }, "violet"));
   /* side menu (☰ MENU opens / closes it); a group opens its own small list */
   const sideGroup = (icon, text, items) => {
     const kids = el("div", {class:"sb-kids"}, items);
@@ -6648,6 +6710,9 @@ function viewDashboard(){
     return [head, kids];
   };
   /* side menu (☰ MENU opens / closes it) */
+  /* open a menu card and bring it into view; scroll again once its content has loaded (a re-render can cancel a smooth scroll) */
+  const showCard = (card, paint) => { card.open = true; const go = () => card.scrollIntoView({block:"start"});   /* an instant jump: a smooth scroll stalls on a busy laptop */
+    requestAnimationFrame(go); const p = paint && paint(); if (p && p.then) p.then(() => { if (Math.abs(card.getBoundingClientRect().top) > 40) go(); }, () => {}); };
   const sideItem = (icon, text, act, tone) => { const isLink = typeof act === "string";   /* "" = the staff registration page */
     const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { act(); if (innerWidth < 900) setSide(false); }},
       el("span", {class:"sb-i", "aria-hidden":"true", text:icon}), el("span", {class:"sb-t", text:text}));
@@ -6687,22 +6752,22 @@ function viewDashboard(){
       sideItem("📝", "Staff Register", ""),
       sideItem("📲", "Staff QR", "poster"),
       sideItem("🖥️", "Reg. Desk", "kiosk"),
-      sideItem("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("🪑", "Seating Plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({block:"start"}); }),
       sideItem("🛠️", "Seating Setup", () => openSetup()),
-      sideItem("✅", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
-      sideItem("🏢", "RSVP by Dept", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("✅", "RSVP Check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }),
+      sideItem("🏢", "RSVP by Dept", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }),
       el("p", {class:"sb-sec", text:"Screens"}),
       sideItem("🎰", "Lucky Draw", "draw"),
       sideItem("👑", "Best Dress", "bestdress"),
       el("p", {class:"sb-sec", text:"Voting"}),
-      sideItem("📸", "Nominees", () => { nomCard.open = true; paintNoms(true); nomCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("📸", "Nominees", () => showCard(nomCard, () => paintNoms(true))),
       sideItem("🗳️", "Voting Page", "vote"),
       el("p", {class:"sb-sec", text:"Settings"}),
       sideItem("⚙️", "Registration", () => openSet("reg")),
       sideItem("🎁", "Prizes & Draw", () => openSet("prizes")),
       sideItem("📊", "Voting", () => openSet("vote")),
       sideItem("🎵", "Songs", () => openSet("songs")),
-      sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({behavior:"smooth", block:"start"}); }),
+      sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({block:"start"}); }),
       sideItem("🗑️", "Reset All Data", () => openSet("clear"), "danger")),   /* "Copy Demo Data" removed from the menu (importDemo stays for the console) */
     el("div", {class:"sb-foot"}, outBtn));
   /* copy registrations from the Demo sheet: read them from the Demo link (AJAX), save them here */
@@ -6798,7 +6863,7 @@ function viewDashboard(){
   totalNum.classList.add("db-tile-n"); voteNum.className = "db-tile-n";
   /* RSVP tile: registered / RSVP'd at a glance, ↻ pulls the latest Jotform responses and rechecks; the tile itself opens RSVP Check */
   const rsNum = el("span", {class:"db-tile-n", text:"–"}), rsSub = el("p", {class:"db-tile-l", text:"RSVP Check"}), rsMore = el("p", {class:"rs-tile-sub"});
-  const rsOpen = () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({behavior:"smooth", block:"start"}); };
+  const rsOpen = () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); };
   const rsRefBtn = el("button", {class:"btn mini rs-ref", type:"button", title:"Pull the latest RSVP responses from Jotform and recheck who has registered", onclick:async e => { e.stopPropagation();
     rsRefBtn.disabled = true; rsRefBtn.textContent = "Refreshing…";
     try{ if (jf.key && jf.formId && (!rsvp || rsvp.jf)){ if (await jfImportNow(false)) toast("RSVP list refreshed from Jotform."); } else { paintRsvpTile(); toast(rsvp ? "RSVP check updated." : "No RSVP list yet: open RSVP Check to import it from Jotform."); } load(); }

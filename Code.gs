@@ -189,7 +189,7 @@ function cached_(key, seconds, build) {
   try { c.put(key, JSON.stringify(v), seconds); } catch (e) {}
   return v;
 }
-function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig']); } catch (e) {} }
+function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig', 'settings', 'votePool']); } catch (e) {} }
 
 function ssBuild_() {
   const props = PropertiesService.getScriptProperties();
@@ -200,6 +200,9 @@ function ssBuild_() {
     if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { /* deleted: make a new one */ } }
   }
   if (!ss) ss = SpreadsheetApp.create('Global Harmony Gala Registrations');
+  /* LOAD (build 178): the checks below cost ~25 Google Sheets calls. They ran on EVERY request, so 500 phones at once hit
+     Google's "Too many simultaneous invocations: Spreadsheets". Once they pass, skip them for 10 minutes. */
+  let ready = null; try { ready = CacheService.getScriptCache(); if (ready.get('ssReady') === '1' && ss.getSheetByName(SHEET)) return ss; } catch (e) {}
   let r = ss.getSheetByName(SHEET);
   if (!r) {
     const first = ss.getSheets()[0];
@@ -290,13 +293,18 @@ function ssBuild_() {
     DEFAULTS.slice(1).forEach(x => { if (!have.has(x[0])) s.appendRow(x); });
   }
   if (props.getProperty('SHEET_ID') !== ss.getId()) props.setProperty('SHEET_ID', ss.getId());
+  try { if (ready) ready.put('ssReady', '1', 600); } catch (e) {}
   return ss;
 }
 
+/* LOAD (build 178): the Settings sheet is kept in the script cache for 20 s (dropped at once by setSetting_ / cacheDrop_),
+   so a rush of phones doesn't read it on every request. Not cached when a value is a date (JSON would turn it into text). */
 function settingsBuild_() {
+  let c = null; try { c = CacheService.getScriptCache(); const hit = c.get('settings'); if (hit) return JSON.parse(hit); } catch (e) {}
   const out = {};
   const s = ss_().getSheetByName(SETTINGS);
   if (s) s.getDataRange().getValues().slice(1).forEach(x => { if (x[0]) out[String(x[0]).trim()] = x[1]; });
+  try { if (c && !Object.keys(out).some(k => out[k] instanceof Date)) c.put('settings', JSON.stringify(out), 20); } catch (e) {}
   return out;
 }
 function yes_(v, dflt) { const t = String(v == null || v === '' ? dflt : v).trim(); return /^(y|yes|ya|true)$/i.test(t); }
@@ -1220,9 +1228,13 @@ function nominees_() {
     .filter(x => String(x[0]).trim() && String(x[2]).trim() && CATS.indexOf(String(x[1]).trim().toUpperCase()) >= 0)
     .map(x => ({ id: String(x[0]).trim(), cat: String(x[1]).trim().toUpperCase(), name: String(x[2]).trim(), staffId: String(x[3] || '').trim(), dept: String(x[4] || '').trim(), org: String(x[5] || '').trim() })) : [];
 }
+/* Votes are saved WITHOUT the script lock (build 178, so 500 phones can vote the moment voting opens),
+   so the same person could in a rare race leave two rows for one award: only their FIRST row per award counts, everywhere. */
 function votes_() {
   const vs = ss_().getSheetByName(VOTES);
-  return vs.getLastRow() > 1 ? vs.getRange(2, 1, vs.getLastRow() - 1, V_HEAD.length).getValues().filter(x => String(x[1]).trim()) : [];
+  const all = vs.getLastRow() > 1 ? vs.getRange(2, 1, vs.getLastRow() - 1, V_HEAD.length).getValues().filter(x => String(x[1]).trim()) : [];
+  const seen = new Set();
+  return all.filter(x => { const k = idKey_(x[1]) + '|' + x[3]; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 function voteMode_(s) { const v = String(s['Voter check'] || '').toUpperCase(); return /OPEN/.test(v) ? 'OPEN' : /SAME|AUTO/.test(v) ? 'AUTO' : /PHONE/.test(v) ? 'FULL' : 'STAFFID'; }
 function awardLabels_(s) {
@@ -1388,16 +1400,25 @@ function apiVote(form) {
   if (!yes_(s['Voting open'], 'NO')) throw new Error('Voting is closed.');
   const v = voter_(form);
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
-  /* LOAD (everyone votes the moment voting opens): check the picks against the nominees BEFORE the lock,
-     so inside the lock we only read the votes and write one row each */
-  const nomMode = nomMode_(), noms = nomMode ? null : candidates_(''), picked = {};
+  /* LOAD (everyone votes the moment voting opens): who can be chosen, per award, {id: name}, kept in the script cache
+     for 30 s (dropped at once when nominees or settings are saved) instead of reading two sheets on every vote */
+  const buildPool = () => {
+    const nomMode = nomMode_(), all = nomMode ? null : candidates_(''), out = {};
+    CATS.forEach(cat => { out[cat] = {}; (nomMode ? pool_(cat, '') : all).forEach(x => { out[cat][x.id] = x.name; }); });
+    return out;
+  };
+  const missing = p => CATS.some(cat => { const k = String(form[cat.toLowerCase()] || '').trim(); return k && (p[cat] || {})[k] === undefined; });
+  let pool = cached_('votePool', 30, buildPool);
+  /* someone just added (cache older than them): read the sheets once more before refusing */
+  if (missing(pool)) { pool = buildPool(); try { CacheService.getScriptCache().put('votePool', JSON.stringify(pool), 30); } catch (e) {} }
+  const picked = {};
   CATS.forEach(cat => {
     const pick = String(form[cat.toLowerCase()] || '').trim(); if (!pick) return;
-    const n = (nomMode ? pool_(cat, '') : noms).find(x => x.id === pick); if (!n) throw new Error('That person can’t be chosen. Please reload the page and choose again.');
-    picked[cat] = n;
+    const name = (pool[cat] || {})[pick]; if (name === undefined) throw new Error('That person can’t be chosen. Please reload the page and choose again.');
+    picked[cat] = { id: pick, name: name };
   });
-  const lock = lockOrFail_();
-  try {
+  /* no lock: appendRow is atomic, and votes_() keeps only each person's first vote per award */
+  {
     const vs = ss_().getSheetByName(VOTES), all = votes_();
     if (device && !v.open) { const other = all.find(x => String(x[6]) === device && idKey_(x[1]) !== v.sid); if (other) throw new Error('This phone has already been used to vote by someone else. Each person votes on their own phone.'); }
     const rows = []; const done = {};
@@ -1409,9 +1430,10 @@ function apiVote(form) {
     if (!rows.length && !Object.keys(done).length) throw new Error('Please choose who you’re voting for.');
     const hadVoted = all.some(x => idKey_(x[1]) === v.sid);
     if (!hadVoted && CATS.some(c => !String(form[c.toLowerCase()] || '').trim())) throw new Error('Please choose one King and one Queen, then send your vote.');
-    if (rows.length) { vs.getRange(vs.getLastRow() + 1, 1, rows.length, V_HEAD.length).setValues(rows); SpreadsheetApp.flush(); }
+    /* appendRow (not "last row + 1"): two phones saving at the same moment never overwrite each other */
+    if (rows.length) { rows.forEach(r => vs.appendRow(r)); SpreadsheetApp.flush(); }
     return { name: v.name, result: done };
-  } finally { lock.releaseLock(); }
+  }
 }
 
 /** Staff: full awards state with live counts. */
@@ -1495,7 +1517,7 @@ function apiSaveNominees(pin, list) {
     const ns = ss_().getSheetByName(NOMINEES);
     if (ns.getLastRow() > 1) ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).clearContent();
     if (rows.length) ns.getRange(2, 1, rows.length, N_HEAD.length).setNumberFormat('@').setValues(rows);
-    SpreadsheetApp.flush(); NOM_CACHE = null;
+    SpreadsheetApp.flush(); NOM_CACHE = null; cacheDrop_();   /* the vote pick list (votePool) is rebuilt at once */
     return awardsState_();
   } finally { lock.releaseLock(); }
 }
@@ -1588,7 +1610,7 @@ function apiAddNominee(pin, o) {
     const row = [id, cat, name, sid, (o.manual && clean_(o.dept)) || (r ? String(r[C.DEPT] || '') : clean_(o.dept)), r ? String(r[C.ORG] || '') : (clean_(o.org) || (typeof orgFromSid_ === 'function' ? orgFromSid_(sid) : ''))];
     if (i >= 0) ns.getRange(i + 2, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
     else ns.getRange(ns.getLastRow() + 1, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
-    SpreadsheetApp.flush(); NOM_CACHE = null;
+    SpreadsheetApp.flush(); NOM_CACHE = null; cacheDrop_();   /* the vote pick list (votePool) is rebuilt at once */
   } finally { lock.releaseLock(); }
   if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb);
   return apiNominees(pin);
@@ -1600,7 +1622,7 @@ function apiRemoveNominee(pin, id, cat) {
     const ns = ss_().getSheetByName(NOMINEES);
     const all = ns.getLastRow() > 1 ? ns.getRange(2, 1, ns.getLastRow() - 1, N_HEAD.length).getValues() : [];
     for (let i = all.length - 1; i >= 0; i--) if (String(all[i][0]).trim() === String(id) && (!cat || String(all[i][1]).toUpperCase() === String(cat).toUpperCase())) ns.deleteRow(i + 2);
-    SpreadsheetApp.flush(); NOM_CACHE = null;
+    SpreadsheetApp.flush(); NOM_CACHE = null; cacheDrop_();   /* the vote pick list (votePool) is rebuilt at once */
   } finally { lock.releaseLock(); }
   return apiNominees(pin);
 }

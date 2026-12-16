@@ -2902,6 +2902,7 @@ html body.dashmode .setup-card .tp-box{margin:0}
 .tp-veg-list li{padding:.35rem .6rem;min-height:0}
 .tp-veg-list li b{font-size:.92rem}
 .tp-veg-list .btn.mini{min-height:36px;min-width:36px;padding:0 .5rem}
+.rs-bad-mail{color:#FFB15E}
 /* build 195: a button waiting for the server */
 button.is-busy{cursor:progress}
 button.is-busy:not(.sb-item)::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.45em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.12em;animation:ghg-spin .7s linear infinite}
@@ -3094,7 +3095,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "198";
+const APP_BUILD = "199";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -4071,6 +4072,9 @@ function viewDashboard(){
       } else people.push(p);
       p.keys = keys.concat(prev ? prev.keys || [] : []); p.keys.forEach(k => { byKey[k] = p; });
     });
+    /* build 199: the right work email set on the dashboard (✏️ or the BrioHR file) wins over the email typed in the RSVP */
+    people.forEach(p => { const f = deptFix.emails && deptFix.emails["n:" + normName(p.name)];
+      if (f && normEmail(f) !== normEmail(p.email)){ p.otherEmail = p.otherEmail || p.email; p.email = f; p.emailFixed = true; } });
     return people;
   }
   const byNameSort = (a, b) => String(a[0] || "").localeCompare(String(b[0] || ""), undefined, {sensitivity:"base"});
@@ -4253,7 +4257,7 @@ function viewDashboard(){
       el("span", {class:"rs-n", text:String(n)}), el("span", {class:"rs-t", text:icon + " " + t}));
     /* one table for every view: a row per person, with the earlier copies of a double RSVP kept right under it (marked, not counted) */
     const YN = a => a === "yes" ? "Yes" : a === "no" ? "No" : "";
-    const personRow = x => { const p = x.p, r = x.r; return {name:p.name || (r && r.name) || "", email:p.email || (r && r.email) || "", sid:p.sid || "", dept:p.dept || (r && r.dept) || "", ans:p.ans, reg:r,
+    const personRow = x => { const p = x.p, r = x.r; return {name:p.name || (r && r.name) || "", email:p.email || (r && r.email) || "", fixed:!!p.emailFixed, was:p.otherEmail || "", sid:p.sid || "", dept:p.dept || (r && r.dept) || "", ans:p.ans, reg:r,
       dup: p.times > 1 ? "sent " + p.times + "× (rows " + p.rows.join(", ") + ")" + (p.first && p.first !== p.ans ? " · was " + YN(p.first) : "") : "", row:p.row,
       copies: p.copies.map(c => ({name:c.name, email:c.email, sid:c.sid, dept:c.dept, ans:c.ans, reg:null, copy:true, dup:"older copy · not counted", row:c.row}))}; };
     const walkRow = r => ({name:r.name, email:r.email || "", sid:r.staffId || "", dept:r.dept || "", ans:"", reg:r, dup:"", row:0, copies:[]});
@@ -4326,7 +4330,7 @@ function viewDashboard(){
       items.slice(0, rsvpTab === "dept" ? 2000 : 500).forEach((it, i) => {
         if (rsvpTab === "dept" && it.dept !== lastD){ lastD = it.dept; nD = 0; const d = DS[it.dept];
           tb.append(el("tr", {class:"rs-dh"}, el("td", {colspan:7}, el("b", {text:it.dept}), el("span", {class:"muted small", text:" · " + d.yes + " attending · " + d.all + " sent RSVP"})))); }
-        tb.append(el("tr", null, td("n", String(rsvpTab === "dept" ? ++nD : i + 1)), td("", el("b", {text:it.name || "(no name)"})), td("", [it.email, it.sid].filter(Boolean).join(" · ")),
+        tb.append(el("tr", null, td("n", String(rsvpTab === "dept" ? ++nD : i + 1)), td("", el("b", {text:it.name || "(no name)"})), td("", emailCell(it)),
           td("", rsvpTab === "dept" || rsvpTab === "all" || rsvpTab === "yes" ? [it.dept, " ", el("button", {class:"rs-ed", type:"button", title:"Change this person’s department", "aria-label":"Change the department of " + it.name, text:"✏️",
             onclick:() => { const pk = "n:" + normName(it.name); deptPick("Department of " + it.name, it.dept, v => { deptFix.people = deptFix.people || {}; deptFix.people[pk] = v; saveDeptFix(it.name + " → " + v + " (every laptop)."); },
               deptFix.people && deptFix.people[pk] ? () => { delete deptFix.people[pk]; saveDeptFix("Change undone."); } : null); }})] : it.dept),
@@ -4337,6 +4341,49 @@ function viewDashboard(){
       });
       if (rsvpTab !== "dept" && items.length > 500) tb.append(el("tr", null, el("td", {colspan:7, class:"rs-more", text:"… and " + (items.length - 500) + " more. Use the search box to find a name, or Download RSVP check for the full list."}))); };
     q.addEventListener("input", paintList);
+    /* build 199: the email, a warning when it is not a work email (registration would refuse it), and ✏️ to set the right one */
+    function emailCell(it){
+      const bad = it.email && !workMail(it.email) && !it.reg;
+      return [el("span", {class: bad ? "rs-bad-mail" : "", text:[it.email, it.sid].filter(Boolean).join(" · ") || "—"}),
+        it.fixed ? el("small", {class:"muted", text:" (RSVP: " + (it.was || "none") + ")"}) : null,
+        bad ? el("small", {class:"rs-bad-mail", text:" not a work email"}) : null, " ",
+        it.copy ? null : el("button", {class:"rs-ed", type:"button", title:"Set this person’s work email", "aria-label":"Set the work email of " + it.name, text:"✏️",
+          onclick:() => { const v = prompt("Work email of " + it.name + " (leave empty to use the RSVP email again):", it.email || ""); if (v === null) return;
+            const pk = "n:" + normName(it.name), e = v.trim().toLowerCase(); deptFix.emails = deptFix.emails || {};
+            if (!e){ delete deptFix.emails[pk]; saveDeptFix("Email change undone."); return; }
+            if (!/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e)){ toast("That is not an email address."); return; }
+            if (!workMail(e) && !confirm(e + " is not a work email, so registration will refuse it. Save anyway?")) return;
+            deptFix.emails[pk] = e; saveDeptFix(it.name + " → " + e + " (every laptop)."); }})];
+    }
+    /* build 199: fix wrong RSVP emails from the BrioHR staff export (CSV with Name and Email columns). The file stays on this laptop:
+       only the corrected emails are saved, as email fixes shared by every dashboard laptop. */
+    const brioIn = el("input", {type:"file", accept:".csv,text/csv", hidden:true});
+    brioIn.addEventListener("change", async () => {
+      const f = brioIn.files && brioIn.files[0]; brioIn.value = ""; if (!f) return;
+      const t = parseCsv(await f.text()), h = (t[0] || []).map(x => String(x).trim().toLowerCase());
+      const ni = h.findIndex(x => x === "name" || x === "full name" || x === "employee name"), ei = h.findIndex(x => x === "email" || x === "work email" || x === "email address");
+      if (ni < 0 || ei < 0){ toast("The file needs a Name and an Email column (BrioHR export)."); return; }
+      const brio = t.slice(1).map(r => ({name:String(r[ni] || "").trim(), email:String(r[ei] || "").trim().toLowerCase()})).filter(b => b.name && workMail(b.email));
+      const emails = new Set(brio.map(b => b.email));
+      const tok = n => normName(n).split(" ").filter(w => w.length > 1 && !/^(dr|bin|binti|bte|bt|al|ap|prof|mr|mrs|ms|haji|hajah|hj|hjh)$/.test(w));
+      const local = e => String(e || "").split("@")[0];
+      const fixes = [];
+      rsvpPeople().forEach(p => {
+        if (p.email && emails.has(normEmail(p.email))) return;   /* already a BrioHR work email */
+        const one = l => l.length === 1 ? l[0] : null;
+        const hit = one(brio.filter(b => p.email && local(b.email) === local(p.email).toLowerCase()))
+          || one(brio.filter(b => normName(b.name) === normName(p.name)))
+          || (tok(p.name).length >= 2 ? one(brio.filter(b => { const bt = tok(b.name); return tok(p.name).every(w => bt.indexOf(w) >= 0); })) : null);
+        if (hit) fixes.push({p, hit});
+      });
+      if (!fixes.length){ toast("Every RSVP email already matches BrioHR, or no match was found."); return; }
+      const list = fixes.map(x => "• " + x.p.name + ": " + (x.p.email || "none") + " → " + x.hit.email + (normName(x.hit.name) !== normName(x.p.name) ? "  (BrioHR: " + x.hit.name + ")" : "")).join("\n");
+      if (!confirm("Use the BrioHR work email for " + fixes.length + " staff?\n\n" + list.slice(0, 3000) + "\n\nSaved for every dashboard laptop. You can undo one with ✏️.")) return;
+      deptFix.emails = deptFix.emails || {};
+      fixes.forEach(x => { deptFix.emails["n:" + normName(x.p.name)] = x.hit.email; });
+      saveDeptFix(fixes.length + " emails fixed from BrioHR (every laptop)." + (lockInfo && lockInfo.count ? " Press Unlock, then Lock to RSVP list, so phones accept the new emails." : ""));
+    });
+    const brioB = el("button", {class:"btn mini", type:"button", text:"Fix emails from BrioHR file", title:"Pick the BrioHR staff export (CSV): wrong or personal RSVP emails get the work email", onclick:() => brioIn.click()});
     const dl = el("button", {class:"btn", type:"button", text:"⬇ Download RSVP check", onclick:() => {
       const t = [["RSVP CHECK · " + rsvp.file], ["Checked", new Date().toLocaleString()], [],
         ["Rows counted (sent " + fmtDay(rsvpFrom()) + (rsvpTo() ? " to " + fmtDay(rsvpTo()) : " onwards") + ")", rsvp.rows.length - rsvpOldCount()], ["Left out (outside those dates)", rsvpOldCount()], ["Staff (double RSVPs merged)", R.people], ["Double RSVP", R.dups.length],
@@ -4398,7 +4445,7 @@ function viewDashboard(){
         tile("dept", "🏢", deptRows.length, "By department", "teal")),
       el("p", {class:"rs-att", text:"Arrived: " + R.yesReg.length + " of " + R.yesTotal + " staff who said Yes" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
       el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), rsvpTab === "dept" ? deptSum() : "", q, wrap,
-      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"⬇ RSVP by department", onclick:dlDept}), clr, window.__OFFLINE ? null : testReg),
+      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"⬇ RSVP by department", onclick:dlDept}), window.__OFFLINE ? null : brioB, brioIn, clr, window.__OFFLINE ? null : testReg),
       el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Open seating setup", onclick:() => openSetup()})), jfBox);
     paintList();
   }

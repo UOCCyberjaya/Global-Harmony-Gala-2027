@@ -759,7 +759,7 @@ function staffPhotos_(sids) {
     const k = idKey_(x[0]); if (!want.has(k) || out[k]) return;
     const v = sh.getRange(i + 2, 1, 1, width).getValues()[0];
     const hd = v.slice(SP_HEAD.length).map(p => String(p || '')).join('');
-    out[k] = { photo: hd.indexOf('data:image/') === 0 ? hd : String(v[2] || ''), thumb: String(v[3] || '') };
+    out[k] = { photo: hd.indexOf('data:image/') === 0 ? hd : String(v[2] || ''), thumb: String(v[3] || ''), small: String(v[2] || '') };
   });
   return out;
 }
@@ -1354,7 +1354,10 @@ function cid_(sid) {
 function staffThumbs_() {
   const out = {}, noms = nominees_();
   const ph = staffPhotos_(noms.map(n => n.staffId));
-  noms.forEach(n => { const p = ph[idKey_(n.staffId)]; if (p && (p.thumb || p.photo)) out[n.id] = p.thumb || p.photo; });
+  /* build 207: the voting list carries the small picture (thumb, else the normal photo), never the HD copy, so the
+     list stays light on phones; a data:image check keeps a bad cell from showing as a broken picture */
+  const ok = v => String(v || '').indexOf('data:image/') === 0;
+  noms.forEach(n => { const p = ph[idKey_(n.staffId)]; if (!p) return; const t = ok(p.thumb) ? p.thumb : ok(p.small) ? p.small : (ok(p.photo) && p.photo.length <= 60000) ? p.photo : ''; if (t) out[n.id] = t; });
   return out;
 }
 /** Thumbnails of the nominees (small pictures for the voting page). */

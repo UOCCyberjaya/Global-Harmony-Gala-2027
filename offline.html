@@ -944,7 +944,7 @@ html:has(body.drawmode),body.drawmode{overflow-x:hidden}
 .db-rank .rv{font-size:1.1rem}
 /* RSVP, Seating, Settings, Downloads: only shown when opened from the menu */
 .db-pop:not([open]){display:none!important}
-.db-pop[open]{animation:popIn .25s ease-out}
+.db-pop[open]{animation:popIn .16s ease-out}
 @keyframes popIn{from{opacity:0;transform:translateY(8px)}}
 /* slimmer side menu */
 .sb{width:76px}
@@ -1969,8 +1969,8 @@ html.pv-open #app,html.pv-open .bgart,html.pv-open .demobar,html.pv-open .demono
 .aw-congrats-kick{margin:0;font-weight:800;letter-spacing:.42em;text-transform:uppercase;color:#FFE08A;font-size:clamp(.9rem,2.4vh,1.6rem);text-shadow:0 0 14px rgba(242,207,115,.7),0 2px 0 #000;animation:fadeUp .8s ease both}
 .aw-congrats-title{margin:.3vh 0 0;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.06em;line-height:1.05;font-size:clamp(1.8rem,6.2vh,4.6rem);
   background:linear-gradient(90deg,#7FB2FF,#FFE08A,#FF7AC6,#ffffff,#C38BFF,#7FB2FF);background-size:400% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  animation:shimmer 3s linear infinite,labelBlink 1.4s ease-in-out infinite,popIn 1s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes popIn{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
+  animation:shimmer 3s linear infinite,labelBlink 1.4s ease-in-out infinite,popInBig 1s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes popInBig{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}
 .aw-finale{position:fixed;inset:0;pointer-events:none;z-index:0}
 .aw-finale canvas{position:absolute;inset:0;width:100%;height:100%}
 .aw.final .aw-body,.aw.final .ld-head{position:relative;z-index:1}
@@ -2874,6 +2874,42 @@ html body.dashmode .db-top .db-sw-row{border:0;border-radius:0;background:none;p
 html body.dashmode .db-top .db-sw-row + .db-sw-row{border-left:1px solid rgba(242,207,115,.22)}
 html body.dashmode .db-top .db-tiles.db-figs{margin:0;border:0;border-top:1px solid rgba(242,207,115,.22);border-radius:0;background:none;padding:1rem 1.5rem}
 @media (max-width:900px){ html body.dashmode .db-top .db-sw-row + .db-sw-row{border-left:0;border-top:1px solid rgba(242,207,115,.22)} }
+/* build 195: section view: only the opened menu section shows, starting at the top */
+html body.dashmode.db-view .brand, html body.dashmode.db-view #app > :not(.db-pop){display:none!important}
+html body.dashmode.db-view #app > .db-pop[open]{margin:0!important;min-height:100vh}
+/* build 195: Seating setup and Seating plan, tidied: one heading per card, one toolbar row, compact table chips,
+   plain buttons the same height as the inputs, department names in sentence case */
+html body.dashmode .setup-card .tp-box>summary{display:none}
+html body.dashmode .setup-card .tp-box{margin:0}
+.tp-head .tp-sum{font-weight:600;font-size:.92rem;color:var(--ink);line-height:1.45}
+.tp-tabs button{font-weight:700}
+.tp-set{align-items:flex-end}
+.tp-set label{font-weight:600}
+.tp-act{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.setup-card .btn, #seating .btn, .seat-dlg .btn{min-height:44px;font-size:.92rem}
+.setup-card .btn.primary, .seat-dlg .btn.primary{box-shadow:none}
+.tp-step{font-size:.95rem;font-weight:700;margin:1rem 0 .35rem}
+.seat-tools{display:grid;grid-template-columns:minmax(0,1fr) auto 6.5rem auto;gap:.5rem;align-items:stretch;margin:.4rem 0 .6rem}
+.seat-tools .seat-add{display:contents}
+.seat-tools input{max-width:none;width:100%;min-height:44px;box-sizing:border-box}
+#seating .note, #seating .seat-sum{margin:.2rem 0 .5rem}
+.seat-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:.3rem;margin:0 0 .7rem}
+.seat-chip{min-height:36px;padding:.3rem .5rem;border-radius:8px;font-size:.8rem;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seat-grid{gap:.5rem}
+.seat-card{border-radius:10px}
+.seat-card:hover{transform:none}
+.seat-dept{font-size:.8rem;font-weight:700;letter-spacing:0;text-transform:none}
+@media (max-width:700px){.seat-tools{grid-template-columns:minmax(0,1fr) 6.5rem auto}.seat-tools>.btn{grid-column:1/-1;order:3}}
+.tp-set .tp-save{align-self:flex-end}
+.tp-veg-list li{padding:.35rem .6rem;min-height:0}
+.tp-veg-list li b{font-size:.92rem}
+.tp-veg-list .btn.mini{min-height:36px;min-width:36px;padding:0 .5rem}
+/* build 195: a button waiting for the server */
+button.is-busy{cursor:progress}
+button.is-busy:not(.sb-item)::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.45em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.12em;animation:ghg-spin .7s linear infinite}
+html body .sb-item.is-busy{opacity:.7}
+@keyframes ghg-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){button.is-busy:not(.sb-item)::after{animation:none;border-right-color:currentColor;opacity:.5}}
 /* build 193: nominee card photo status (stays on the card) */
 .nm-pstate{display:block;min-height:0;font-size:.78rem;line-height:1.3;color:#D9CCF5}
 .nm-pstate:empty{display:none}
@@ -3001,7 +3037,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 194 and Code.gs on 2026-12-16 19:28. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 195 and Code.gs on 2026-12-16 19:46. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -4915,7 +4951,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "194";
+const APP_BUILD = "195";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAA3CAYAAACo29JGAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAA3uSURBVGhD5ZlpcJTVmse75sNMjePcuvNp7q0anQ96R1DH6+Bcr46O3nEZHBWFKr0ugIpwRUXHhcUNwxKUhCyEBEgwBrIBCUmAJEhWIAnZOvu+dpoknXTS6XR3uju9L7+pcwJc7XKgG7Am1vyrurret9/3nP//PM95nuc8rVBcAxprO9HrjPi8Pn5KiPHFPIHz3zDc9YvnSIrNwmQwB879fwLBQ/ARvAK5hoSNa6NwOd2B488LCF6CXyDnq+Kum58jJ6M4cLx5iWMZxQi+gRp+FA/e9iq1la2BY8xrCL6Cd6CWH0CswM9N2CUI3le04LGMosB3flYQ/AM1SWxYuyvw2RsM//c+P3Z9YyB0/EDYwr9Z8pNERT9+XA4X+gkTIwNa+ttH6G5S09c6zFD3GNqRKWbNthuaL4UOoeeyuMTYo4HPXAMuWsHvxzpjo6f5AqcP13FgeyFbV6Xz8dOJrHs4jjUPxPLWQ7G8/0QCn7z0LXs25JKTeJaGsz3otaaLQq/PokLPZXHGG5Cg/X4fRv0MlYWt7PogmzfvjWbVoki2rUjhUFQRJVlKqr/roOFML/WlXZzJbSR77xki3j3MusfiWLlgF5uWJZO9/ywjAxN4Pd5rFij0XBYX+GNwuDix34/D5qCxooctb6Ty0q/D+eLVZM6daEbVpUE3ZmDW7MDjduPz/Zmsx+3FPuvANDWDZmiSlvMDxH2Swyu37uDtR+I4nlyBacqMz3dtLnud4uasNWOwkBldwtKbwtmwLBFleTfGKTMul0sugM/rRa810t2koq6ok6qTrVQXttNaPYBGrcNuc8495/NJdx5T69kXlssSxZd8+kKydG+P2xM49VUhhYkiOHQIC/gwG62890QcSxVbyd5bjtlgw+cX7gRjah3HEs/wwbPxvPD323hGsVU+98dfb+eFv9jG04ownlds4/X7drJ3cx7ttYO4HSKo+XHaXfQ2XeCNuyJZcXsElYVtOJ1zixUspDhRdYcGn7TY9KQZr9dLR+0gyjPdeLwesf5oVDoSw46z7ObtvHz714S/lU7+oUqGOjXM6GdxWJzYTHbGVTqqClpI3HqCdx6NYYliCx8t2UtrTb90Wb8fJkb0hK9O44+/DKfkaD12qwO/+CEISHGhh2E/Noud1++OJP6TY+g003h9XpxOJ+V5jSz/x528eX8UWXtLmZow4ZVEhdv58Xo80sW8XvHx4vP75t61u6k61crm5Sk8o9hGwic5UpjP75d7du/nJ3j5H8I5c7wJ+6w9KAte034zTptx2p2cTK1i1X1RvHZ3BDWnO+S+KslWcjDiOzSDk9K6QoTYk8O9EzSf66Miv4XirAbO5DZRV9JJb8swU+NGnA4nfp8Pj8sjrbzqdzGsWBBBl3IIr8/DhGaK+E/yWPNADC1VfUHl5JDFidU+vKeUrD1lmPQWtOopItdlsnJBBPs3n0DdM47D7pTBYXLMSOWpNuI25fDK7TtY868xfPxMEhufT2b9kgOsfTiOlXd9zZfLUyg4dJ6BzhHcLo+MvgPto3z24rcsvz2C1qo+fH6PjLzrn00iLapIzn019wxJnLCE0+Hi5KHzrFwYyUdL9lFX1onX6aHoSB3vPx7Pe08mUJnfRk1RBzvWpLNiwU5i1+eSe6AC5ZkuLvRpmdRMMzY0SVeDipLselK+Os1bD8Xw34sT+C69FrNhVrqrVq1n+6o0Vi+KpVOpkgvWVjdAR/3gxQh7ZYQkTrhXRWELdstcTovflMdzf7mFjKgyxlQ6GcLjP8vjvcf2sHzhTiLeOcK5k00Y9RbpRiIpC4KCuPgWXiAsZbM46KwbJDWymKcVm/lm66m5SsXnRd2rZcOSJBI+z8M6MyvHEO9dzWoCIYjzU1PSwbOKMC70auUERt0MpzLqWPtQHB8u3ktFfitOi5PiLCUnkqsYGZiUoq5KxC8CjReT3krFyRaeVXxJ/MY8TAYLLpdb1qNt1YPYrMEFkksIWpx91knC58f5Yvm3GHQzcpKCtEoZmjvqVSSGFfDWv8eQGlnEUO+4JOINMQqLRRD5TVnaw5OKTzm46xRuafG5CCu2RSgISpyo7Hua1ay+L4ayY0o5oUjQSxXbZOIVbtbdqGbV/ZFEvZ8lo99VrXUFiPGr8lvprFddU2VyCcGJ8/spOabktTt3yigm5B6OK+U5xZeYdBZ8Hi+1RR28/ehuWdmLBHy9EKnG7b56uL8SghInck/qriK+eitDbnT8PtYvTSTqw8PS9aZ1M2x6MYmId49iMc5el9VuJIISZ9SZ2fGnTNJiimV1oB8zyppQWdYlMh+jAzpevzNShnURaOYLghI31KPhg8UJMgp6PG7qyjr4L8UWNIM6vD4fLZV9vPNIPMN94/PGagJBietqHGL176KpLuqQ5E8crGDpL8NwzrplnhKn6A3PHcAwOSOL3fmCoMS11Q6w6rcR1Jd3y+sjCaW89Jvt4nCAy+Fmf1gem1cckmexENLQT46gxLXXDfLmokiU5T3y+sjeMl5ZEH5RnIt9YTmErUjDOmP/+YkT3aq1D8ZSU9Qpq4n81Epe/Lutc27pdJOXdJZNz3/DtHTL+aMuKHHq3jE2Pr2f8uwGPB4vDeWdvKTYyrh6Snaqms/28sEj8Vzo/RkGFBEodq3JICeuTDaC9BoDr/31VhpLu+XJe6RvgvfuieLcsQa8ntBKpJ8SQYkTxW92ZBHxb2dIoaLhs2XZfr7ZlC0tJZpBkStT+PbjY1gMP7MkLshWZdXz2W8jGOnUyHvHY0vYcOtWzFNm3G4PDfmtbL5zJ21lXbIcuz748bjcsvq5noUKThx+hpovsGNRNI3Hm/G6PejUU3yk+JTzh2vlE5MqHQdWppD8Riq6Id21k/IjTwEVGTWcz6yV0fhaEZQ42WqbdZK18Rgpy1Ow6q3ybn50MeqWEWxmGxVptWy/cwd7X0hmpEuDXzZfQxB48VFxrusr7eIzxRfkby+UrT6xUKK/EuqCBSlubvL2wjbCFWGoagblSdputWMY1pO97ijbFNs4uaUA67SNyc4xOgvaMIwagm6Ji/EcFhttBW3sUHxJ+isHsRlnpYuPtg7Tcbodh0Xk0auPdQnBiwOs01YKPz/BaMswNqOVnvw2ku6PJfGh3bSfbJEaegs7OLTsALG3hJP17mGGqgex6ix4nB6ZNuTqC0tIa/hl288xY2OqV0tFRAm7b9lB7tuZWCYsc02m3nHSnk3ixLpsLDqzPKF4XSG0GYLtW4oBbTOz6AcmKf3iJAm/2sGpDTlM9U9i05qpCv+OA3dGUBqWT0NaDUdePcjB38dSuimPnsJ2tC0jTA/oMA3rMap1THSNoT7bS3VcOZlP7efgg3HUJp7DLiKuz8f04BSn1mWR8sBuVFUD+L0+hutUqCv7cJivXg1JcXqdIfD+/wqx2k2pNaTdHU370UY8djfDpT3kvpxC+h/20Hywhpkxo2zATqunaE6t4bs30jn08G6OLU0i/40MCtdkUPCnDHJeSJbv5CxLpvrrIkaVQ3MNW4+PqdYRSt45zKF7Y+g91SGtaBzUkb8ylYK3MzEHcdqX4hpq2wPvXxHChSaaR/HOulDuKubooihKPsxmtGYI65iJ/twm9J0avKL/4fVi0RgZOT9I51EljYmV1MWVodx3ltaMOgZLu5nun8Q165Shf3bChOp4M/lPJZL7aDzqkh6ZV80aA9WfnyDn4ThGKwfw2K8eRaW4UPadgGi5SQvGFHP83mi60uowXZiWKzlRO0T+7/dQuiyZ3tQa9G3DOM0O/F6vtMjcnvHMfXt8+MU9mxvriJHhU+0oN+WRt3AnVRuPo228MPfPj8ZAY3gh+YuiGchpxGGaDSqwXJM4ASFOU9WH9nw/Zq0JbfUgbqsdt83FeLWK5m35lD2+h4rnD9Aals9Qeg3ac31MNw1j6hjD0DaCrnqQkbxmOqNKqF2dTvlDu6lek4n6ZBsW7YzcdzO9Who25lK0KJrB9FrsQXSaL+GyOKNBtOtCg0jmbpsD1ZEGzt62i4G9Z7GOGOTGtxusTNWrGPy2ivq1mdQuSaLyD/FUPZ5A9eJ9nF+8j8r/SOD8f+6jZsVB2r86zVhxB9bhaRlVPbNOtMWdKJcmUymK8uPNc8K+9+fllSD0XBa3PyYz8PegIFbXOjJNf1w51f8STcvKQ4wXtGG/2BUTLujQWTD3aJmqVqEt7mJURM7iLiYr+6QFbRojLovoc3rw2lyY2jV0fZZH/T27aFmTwbRSjctsD9piAkLPZXELbnoyqH9Ofgx+nxeXyYausp/OtZk0/VMkHStSGDusxNKtxT1jl7lJWEREUfERFhAL43N7pJVsYyb0ZT30rc+l9Z4oWh7dw4W0GmzjRrxutywBg4XQccdfPflncQLr134V+FxIEO7omp5lsriL/vey6PznaHoWRtK3JAlNZAkThxuZLu7BeLYfY1kv+twWxuPP0b8mk55/203Hr76i55lE1AfPYxs2yGgrk30IwgSEjh8Iu4Ts9FOBz4YMQchtdTDTPc54ai2jG/IYef4A/fdEMXhbJKpbIlHdGolqYRTqx/YxvPYIY3HlGOuGcExbZei/Vgj+gZou446/XUxNRVPgOyFDrvXFUsvjcOMy2LCPGLH1TmDrnpDfdvU0rkmLdMtLVVKoVvo+BG/BP1DTD3D/bctob+4NfHdeQwgTvAO1/CgW/uIpLqjmDqbzHcUFlfzmpoAAEgx2bftGNoXmIwQvwS+Qc0i44+Yn2BeTIRPjfIDgIfgIXoFc/1/hfwAcnR+9sRghYQAAAABJRU5ErkJggg==";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -5594,8 +5630,8 @@ function viewDashboard(){
       }
       if (setTab === "tables"){
         setBox.innerHTML = "";
-        setBox.append(H3("Tables"), note("Every seating setting is now in one place: 🛠 Seating Setup (tables, VIP guests, committee, department tables, table per person)."),
-          el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"🛠 Open Seating Setup", onclick:() => openSetup()})));
+        setBox.append(H3("Tables"), note("Every seating setting is now in one place: Seating setup (tables, VIP guests, committee, department tables, table per person)."),
+          el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Open seating setup", onclick:() => openSetup()})));
         return;
       }
       if (setTab === "tables-old"){
@@ -6158,6 +6194,29 @@ function viewDashboard(){
       Object.keys(lists).forEach(k => { t.push([lists[k].title.toUpperCase()], ["No.", "Name", "Email", "Staff ID", "Department", "RSVP", "Registered", "Lucky No.", "Table", "Double RSVP"]);
         lists[k].items.forEach((it, i) => { t.push(line(it, i + 1)); it.copies.forEach(c => t.push(line(c, ""))); }); t.push([]); });
       saveCsv("Gala-RSVP-check-" + stamp() + ".csv", t); }});
+    /* build 195, FOR TESTING ONLY (committee's request): register everyone who said Yes and is not registered yet, through the
+       same server check as the registration desk (staff PIN), so lucky numbers and tables are given exactly as on the night.
+       Undo with Settings → Reset all data. */
+    const testReg = el("button", {class:"btn mini", type:"button", text:"Test: register everyone who said Yes", onclick:async () => {
+      const todo = R.yesMissing.map(x => x.p);
+      if (!todo.length){ toast("Everyone who said Yes is already registered."); return; }
+      if (!confirm("TEST ONLY\n\nRegister all " + todo.length + " staff who said Yes and are not registered yet? They get a lucky number and a table now.\n\nRemove them afterwards with Settings → Reset all data.")) return;
+      const pin = PIN.get() || "";
+      const orgOf = e => /smrhrgroup\.com$/i.test(e) ? "SMR HR Group" : "University of Cyberjaya";
+      let done = 0, ok = 0, bad = 0, firstErr = "";
+      testReg.disabled = true;
+      const one = async q => {
+        const em = String(q.email || "").trim().toLowerCase(), id = REG_ID === "email" ? (em || q.sid) : (q.sid || em);
+        try{ await apiPost("apiRegister", [{name:q.name, staffId:id, email:em, org:orgOf(em), dept:q.dept || "", meal:"", deviceId:"", pin}]); ok++; }
+        catch(e){ bad++; if (!firstErr) firstErr = (q.name || id) + ": " + errText(e); }
+        done++; testReg.textContent = "Registering… " + done + " / " + todo.length;
+      };
+      /* four at a time: the server takes them one by one, so more at once only waits longer */
+      const queue = todo.slice();
+      await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await one(queue.shift()); }));
+      testReg.disabled = false; testReg.textContent = "Test: register everyone who said Yes";
+      toast(ok + " registered for the test" + (bad ? " · " + bad + " not registered (" + firstErr + ")" : "") + ".");
+      lastSig = ""; await load(); paintRsvp(); }});
     const clr = el("button", {class:"btn mini", type:"button", text:"Clear RSVP list", onclick:() => { if (!confirm("Remove the RSVP list from this laptop?")) return; rsvp = null; try{ localStorage.removeItem(RSVP_KEY); }catch(e){} paintRsvp(); }});
     rsvpBody.append(
       el("p", {class:"muted small", text:"📄 " + rsvp.file + " · " + (rsvp.rows.length - rsvpOldCount()) + " responses · " + R.people + " staff" + (R.dups.length ? " (" + R.dups.length + " sent it more than once, counted once)" : "") + " · loaded " + rsvp.at + " · registrations update live" + (rsvp.jf ? " · Jotform refreshes every 5 min" : "")}),
@@ -6171,8 +6230,8 @@ function viewDashboard(){
         tile("dept", "🏢", deptRows.length, "By department", "teal")),
       el("p", {class:"rs-att", text:"Arrived: " + R.yesReg.length + " of " + R.yesTotal + " staff who said Yes" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
       el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), rsvpTab === "dept" ? deptSum() : "", q, wrap,
-      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"⬇ RSVP by department", onclick:dlDept}), clr),
-      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"🛠 Open Seating Setup (tables, VIP, committee, departments)", onclick:() => openSetup()})), jfBox);
+      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"⬇ RSVP by department", onclick:dlDept}), clr, window.__OFFLINE ? null : testReg),
+      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Open seating setup", onclick:() => openSetup()})), jfBox);
     paintList();
   }
   /* ===== table plan from the RSVP list: how many RSVP'd staff per department, and which tables they get =====
@@ -6308,8 +6367,8 @@ function viewDashboard(){
       Object.keys(L.at).forEach(t => { const n = Object.keys(L.at[t]).reduce((x, d) => x + L.at[t][d], 0); if (n > L.seats) warns.push("Table " + t + " has " + n + " people for " + L.seats + " seats."); });
       people.forEach(q => { const t = parseInt(P.seat[q.key], 10); if (t > 0 && (L.vip.indexOf(t) >= 0 || L.sec.indexOf(t) >= 0)) warns.push(q.name + " is given table " + t + " (a VIP / committee table)."); });
       { const atRes = rows.filter(r => { const t = parseInt(r.table, 10); return (L.vip.indexOf(t) >= 0 || L.sec.indexOf(t) >= 0) && !isCm(r.name, r.staffId, r.email, canon(r.dept)); });
-        if (atRes.length) warns.push(atRes.length + " registered staff sit at a VIP / committee table (" + atRes.slice(0, 5).map(r => r.name + " T" + r.table).join(", ") + (atRes.length > 5 ? ", …" : "") + "). Press 💾 Save & re-seat registered staff to move them."); }
-      Object.keys(L.left).forEach(d => warns.push(d + ": " + L.left[d] + " staff have no seat yet" + (numList(P.depts[d]).length ? " (tables full)" : "") + " — add a table number, or press ✨ Auto plan."));
+        if (atRes.length) warns.push(atRes.length + " registered staff sit at a VIP / committee table (" + atRes.slice(0, 5).map(r => r.name + " T" + r.table).join(", ") + (atRes.length > 5 ? ", …" : "") + "). Press Save & re-seat registered staff to move them."); }
+      Object.keys(L.left).forEach(d => warns.push(d + ": " + L.left[d] + " staff have no seat yet" + (numList(P.depts[d]).length ? " (tables full)" : "") + " — add a table number, or press Auto plan."));
       /* one line; the full list opens on a tap (the long list pushed everything else down) */
       warnBox.innerHTML = "";
       if (warns.length){ const d = el("details", {class:"tp-warnd", open: tpWarnOpen ? true : null},
@@ -6327,14 +6386,14 @@ function viewDashboard(){
       all.forEach(t => { const m = L.at[t] || {}, ds = Object.keys(m).filter(d => m[d]), n = ds.reduce((s, d) => s + m[d], 0);
         const kind = L.vip.indexOf(t) >= 0 ? "vip" : L.sec.indexOf(t) >= 0 ? "sec" : L.veg.indexOf(t) >= 0 ? "veg" : t > L.total ? "over" : "";
         if (kind === "veg"){ const vr = rows.filter(r => parseInt(r.table, 10) === t);
-          tGrid.append(el("div", {class:"tp-t veg" + (vr.length >= L.seats ? " full" : "")}, el("b", {text:"T" + t + " · 🥗 Vegetarian"}), el("small", {text:vr.length + " / " + L.seats + " registered"}))); return; }
+          tGrid.append(el("div", {class:"tp-t veg" + (vr.length >= L.seats ? " full" : "")}, el("b", {text:"T" + t + " · Vegetarian"}), el("small", {text:vr.length + " / " + L.seats + " registered"}))); return; }
         tGrid.append(el("div", {class:"tp-t " + kind + (n >= L.seats ? " full" : "") + (ds.length > 1 ? " mix" : "")},
           el("b", {text:"T" + t + (kind === "vip" ? " ★ VIP" : kind === "sec" ? " · Committee" : "")}),
           el("small", {text: kind === "vip" || kind === "sec" ? "reserved" : n + " / " + L.seats + (ds.length > 1 ? " · mixed" : "")}),
           ds.map(d => el("span", {text:d + " " + m[d]})))); });
     }
     /* full tables for big departments, then the leftovers packed together (biggest first), skipping VIP and secretariat tables */
-    const auto = el("button", {class:"btn", type:"button", text:"✨ Auto plan", onclick:() => {
+    const auto = el("button", {class:"btn", type:"button", text:"Auto plan", onclick:() => {
       const L = layout(), skip = new Set(L.vip.concat(L.sec, L.veg)); let n = 1;
       const next = () => { while (skip.has(n)) n++; return n++; };
       const open = [], plan = {};
@@ -6342,7 +6401,7 @@ function viewDashboard(){
       depts.filter(d => counts[d] % L.seats).sort((a, b) => counts[b] % L.seats - counts[a] % L.seats).forEach(d => { const rest = counts[d] % L.seats;
         let t = open.find(x => x.free >= rest); if (!t){ t = {n:next(), free:L.seats}; open.push(t); } t.free -= rest; plan[d].push(t.n); });
       depts.forEach(d => { P.depts[d] = (plan[d] || []).sort((a, b) => a - b).join(", "); tInputs[d].value = P.depts[d]; });
-      touch(); toast("Planned. Change any table number by hand, then press 💾 Save table plan."); }});
+      touch(); toast("Planned. Change any table number by hand, then press Save table plan."); }});
     const clearB = el("button", {class:"btn mini", type:"button", text:"Clear numbers", onclick:() => { depts.forEach(d => { P.depts[d] = ""; tInputs[d].value = ""; }); touch(); }});
     const undo = el("button", {class:"btn mini", type:"button", text:"Undo changes", title:"Go back to the saved plan", onclick:() => { rsPlan = null; planSave(); paintRsvp(); }});
     async function save(reseat){
@@ -6369,8 +6428,8 @@ function viewDashboard(){
         lastSig = ""; await load();
       }catch(e){ toast(errText(e)); } finally { saveB.disabled = reseatB.disabled = false; }
     }
-    const saveB = el("button", {class:"btn primary", type:"button", text:"💾 Save table plan", onclick:() => save(false)});
-    const reseatB = el("button", {class:"btn", type:"button", text:"💾 Save & re-seat registered staff", onclick:() => save(true)});
+    const saveB = el("button", {class:"btn primary", type:"button", text:"Save table plan", onclick:() => save(false)});
+    const reseatB = el("button", {class:"btn", type:"button", text:"Save & re-seat registered staff", onclick:() => save(true)});
     const byDeptName = (a, b) => depts.indexOf(a.dept) - depts.indexOf(b.dept) || a.name.localeCompare(b.name, undefined, {sensitivity:"base"});
     const pInputs = {}, pRows = [];
     const pBody = el("tbody");
@@ -6386,27 +6445,27 @@ function viewDashboard(){
         const tr = el("tr", null, el("td", {class:"n", text:String(++n)}), el("td", null, el("b", {text:q.name || "(no name)"})), el("td", {class:"small", text:[q.email, q.sid].filter(Boolean).join(" · ")}), el("td", null, reg), el("td", null, i));
         pBody.append(tr); pRows.push({tr, q});
       }); }
-    const pq = el("input", {type:"search", placeholder:"🔍 Search name or department", autocomplete:"off", style:"max-width:20rem"});
+    const pq = el("input", {type:"search", placeholder:"Search name or department", autocomplete:"off", style:"max-width:20rem"});
     pq.addEventListener("input", () => { const t = pq.value.trim().toLowerCase(), show = {};
       pRows.forEach(x => { if (x.tr){ const ok = !t || (x.q.name + " " + x.q.dept + " " + x.q.email + " " + x.q.sid).toLowerCase().indexOf(t) >= 0; x.tr.style.display = ok ? "" : "none"; if (ok) show[x.q.dept] = 1; } });
       pRows.forEach(x => { if (x.h) x.h.style.display = show[x.dept] ? "" : "none"; }); });
     /* give every person without a table one from their department's tables, filling each table up to the seats */
-    const fillP = el("button", {class:"btn", type:"button", text:"👤 Give each person a table (from the department tables)", onclick:() => {
+    const fillP = el("button", {class:"btn", type:"button", text:"Give each person a table (from the department tables)", onclick:() => {
       const L = layout(), occ = {};
       people.forEach(q => { const t = parseInt(P.seat[q.key], 10); if (t > 0) occ[t] = (occ[t] || 0) + 1; });
       let n = 0, miss = 0;
       people.slice().sort(byDeptName).forEach(q => { if (parseInt(P.seat[q.key], 10) > 0) return;
         const t = numList(P.depts[q.dept]).find(x => (occ[x] || 0) < L.seats);
         if (t){ P.seat[q.key] = String(t); occ[t] = (occ[t] || 0) + 1; pInputs[q.key].value = String(t); n++; } else miss++; });
-      touch(); toast(n + " staff given a table." + (miss ? " " + miss + " have no free department table: press ✨ Auto plan or add table numbers first." : " Change any number by hand, then press 💾 Save table plan.")); }});
+      touch(); toast(n + " staff given a table." + (miss ? " " + miss + " have no free department table: press Auto plan or add table numbers first." : " Change any number by hand, then press Save table plan.")); }});
     const clearP = el("button", {class:"btn mini", type:"button", text:"Clear person tables", onclick:() => { if (!confirm("Remove the table number of every person in this list?")) return; P.seat = {}; Object.keys(pInputs).forEach(k => pInputs[k].value = ""); touch(); }});
     const personBox = el("div", {class:"tp-cm tp-pp"},
-      el("h3", {class:"tp-step", text:"👤 Table per person (optional)"}),
+      el("h3", {class:"tp-step", text:"Table per person (optional)"}),
       note("Give one person a table by hand, e.g. a free seat at another department’s table (see “Free seats” in the Departments tab). When they scan and register, they get their lucky draw number and this table at once. Leave a box empty to seat that person by the department tables."),
       el("div", {class:"row"}, pq, fillP, clearP),
       el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl tp-ptbl"},
         el("thead", null, el("tr", null, ["No.", "Name", "Email / Staff ID", "Registered", "Table"].map(h => el("th", {text:h})))), pBody)));
-    const dl = el("button", {class:"btn", type:"button", text:"⬇ Download table plan", onclick:() => {
+    const dl = el("button", {class:"btn", type:"button", text:"Download table plan", onclick:() => {
       const L = layout(), t = [["TABLE PLAN FROM RSVP"], ["Made", new Date().toLocaleString()], ["Tables", L.total, "Seats per table", L.seats], ["VIP tables", L.vip.join(", ")], ["Committee tables", L.sec.join(", ")], [],
         ["BY DEPARTMENT"], ["Department", "RSVP yes", "Registered", "Tables needed", "Table numbers", "No seat yet"]];
       depts.forEach(d => t.push([d, counts[d] || 0, regd[d] || 0, Math.ceil((counts[d] || 0) / L.seats), numList(P.depts[d]).join(", "), L.left[d] || ""]));
@@ -6418,7 +6477,7 @@ function viewDashboard(){
       saveCsv("Gala-table-plan-" + stamp() + ".csv", t); }});
     /* five tabs, one section at a time (2026-12-15, committee: the one long page was hard to find things in and to click).
        Each tab ends in its own save bar, which stays at the bottom of the screen while the tab is scrolled. */
-    /* 🥗 who chose a vegetarian meal; the committee can add or remove someone already registered (by staff ID / email) */
+    /* who chose a vegetarian meal; the committee can add or remove someone already registered (by staff ID / email) */
     function vegBox(){
       const list = rows.filter(r => r.meal).sort((a, b) => a.name.localeCompare(b.name, undefined, {sensitivity:"base"}));
       const vt = numList(P.veg), seats = Math.max(1, parseInt(P.seats, 10) || 10);
@@ -6429,9 +6488,9 @@ function viewDashboard(){
       const add = () => { const v = addIn.value.trim(); if (!v){ addIn.focus(); return; } setMeal(v, true); };
       addIn.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); add(); } });
       return el("div", {class:"tp-cm tp-veg"},
-        el("h3", {class:"tp-step", text:"🥗 Vegetarian → " + (vt.length ? "table " + vt.join(" & ") : "no table yet") + " · " + list.length + " registered" + (vt.length ? " / " + vt.length * seats + " seats" : "")}),
+        el("h3", {class:"tp-step", text:"Vegetarian: " + (vt.length ? "table " + vt.join(" & ") : "no table yet") + " · " + list.length + " registered" + (vt.length ? " / " + vt.length * seats + " seats" : "")}),
         note(vt.length ? "Staff who tick “I need a vegetarian meal” when they register go straight to this table while it has seats."
-          : "Staff can already tick “I need a vegetarian meal” when they register. Type the vegetarian table above and press 💾 Save tables: everyone who chose it moves there."),
+          : "Staff can already tick “I need a vegetarian meal” when they register. Type the vegetarian table above and press Save tables: everyone who chose it moves there."),
         el("div", {class:"tp-veg-add"}, addIn, el("button", {class:"btn mini primary", type:"button", text:"+ Mark vegetarian", onclick:add})),
         list.length ? el("ul", {class:"tp-veg-list"}, list.map(r => el("li", null,
             el("b", {text:r.name}), el("small", {text:(r.dept || "") + (r.table ? " · T" + r.table : "")}),
@@ -6444,22 +6503,22 @@ function viewDashboard(){
         el("div", {class:"tp-set"},
           el("label", null, el("span", {text:"Total tables"}), totalIn), el("label", null, el("span", {text:"Seats per table"}), seatsIn),
           el("label", null, el("span", {text:"VIP tables"}), vipIn), el("label", null, el("span", {text:"Committee tables"}), secIn),
-          el("label", null, el("span", {text:"🥗 Vegetarian tables"}), vegIn),
-          el("label", null, el("span", {text:"Table number for staff"}), showT)),
-        el("div", {class:"tp-act"}, el("button", {class:"btn primary", type:"button", text:"💾 Save tables", onclick:() => save(false)})),
+          el("label", null, el("span", {text:"Vegetarian tables"}), vegIn),
+          el("label", null, el("span", {text:"Table number for staff"}), showT),
+          el("button", {class:"btn primary tp-save", type:"button", text:"Save tables", onclick:() => save(false)})),
         vegBox(),
         el("h3", {class:"tp-step", text:"All tables"}), tGrid),
       vip: el("div", {class:"tp-pane"}, vipBox()),
       cm: el("div", {class:"tp-pane"}, committeeBox()),
       dept: el("div", {class:"tp-pane"},
-        note("Staff who said yes, per department (committee members are not counted: they sit at the committee tables). Tap a department’s “Table numbers” box to pick its tables, or press ✨ Auto plan. Two departments can share a table. “Free seats” shows the seats left at a department’s tables: give them to other staff in the Per person tab."),
+        note("Staff who said yes, per department (committee members are not counted: they sit at the committee tables). Tap a department’s “Table numbers” box to pick its tables, or press Auto plan. Two departments can share a table. “Free seats” shows the seats left at a department’s tables: give them to other staff in the Per person tab."),
         el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl tp-tbl"},
           el("thead", null, el("tr", null, ["Department", "RSVP yes", "Registered", "Needs", "Table numbers", "Free seats"].map(h => el("th", {text:h})))), tbody)),
         el("div", {class:"tp-act"}, saveB, reseatB, auto, el("span", {class:"tp-act-gap"}), dl, clearB, rsPlan ? undo : null)),
       person: el("div", {class:"tp-pane"}, personBox,
-        el("div", {class:"tp-act"}, el("button", {class:"btn primary", type:"button", text:"💾 Save table plan", onclick:() => save(false)})))
+        el("div", {class:"tp-act"}, el("button", {class:"btn primary", type:"button", text:"Save table plan", onclick:() => save(false)})))
     };
-    const TABS = [["tables", "Tables", L0 => L0.total], ["vip", "⭐ VIP", () => vips.length], ["cm", "👥 Committee", () => cmN], ["dept", "🏷 Departments", () => depts.length], ["person", "👤 Per person", () => people.length]];
+    const TABS = [["tables", "Tables", L0 => L0.total], ["vip", "VIP", () => vips.length], ["cm", "Committee", () => cmN], ["dept", "Departments", () => depts.length], ["person", "Per person", () => people.length]];
     if (!panes[tpTab]) tpTab = "tables";
     const L0 = layout();
     const tabBar = el("div", {class:"tp-tabs", role:"tablist", "aria-label":"Seating Setup"}, TABS.map(([k, t, n]) =>
@@ -6470,7 +6529,7 @@ function viewDashboard(){
         const top = box.getBoundingClientRect().top; if (top < 0) box.scrollIntoView({block:"start"}); }},
         el("span", {text:t}), el("small", {class:"tp-tab-n", text:String(n(L0) || 0)}))));
     Object.keys(panes).forEach(p => { panes[p].hidden = p !== tpTab; });
-    box.append(el("summary", null, el("span", {text:"🍽 Table plan"}), rsPlan ? el("small", {class:"tp-draft", text:" · unsaved changes"}) : null),
+    box.append(el("summary", null, el("span", {text:"Table plan"}), rsPlan ? el("small", {class:"tp-draft", text:" · unsaved changes"}) : null),
       el("div", {class:"tp-head"}, sumLine, warnBox), tabBar,
       panes.tables, panes.vip, panes.cm, panes.dept, panes.person);
     paintPlan();
@@ -6502,8 +6561,8 @@ function viewDashboard(){
       ta.addEventListener("input", () => { cmDraft = ta.value; paintStat(); });
       const evenB = el("button", {class:"btn", type:"button", text:"⚖ Split evenly", title:"Give everyone a committee table again, the same number at each", onclick:() => {
         const sec = numList(P.sec); if (!sec.length){ toast("Type the committee tables first (e.g. 3, 4)."); secIn.focus(); return; }
-        ta.value = toText(split(parse().map(c => Object.assign({}, c, {table:""})), sec)); cmDraft = ta.value; paintStat(); toast("Split evenly. Press 💾 Save committee to keep it."); }});
-      const saveC = el("button", {class:"btn primary", type:"button", text:"💾 Save committee", onclick:async () => {
+        ta.value = toText(split(parse().map(c => Object.assign({}, c, {table:""})), sec)); cmDraft = ta.value; paintStat(); toast("Split evenly. Press Save committee to keep it."); }});
+      const saveC = el("button", {class:"btn primary", type:"button", text:"Save committee", onclick:async () => {
         const sec = numList(P.sec); if (!sec.length){ toast("Type the committee tables first (e.g. 3, 4)."); secIn.focus(); return; }
         saveC.disabled = true;
         try{
@@ -6528,8 +6587,8 @@ function viewDashboard(){
         : el("span", {class:"muted small", text:"No whole department yet."}));
       const perT = numList(P.sec).map(t => list.filter(c => c.table === t).length + " at " + t).join(" · ");
       return el("div", {class:"tp-cm"},
-        el("h3", {class:"tp-step", text:"👥 Committee → table " + (numList(P.sec).join(" & ") || "?") + " · " + list.length + " names" + (list.some(c => c.table) ? " (" + perT + ")" : "") + (cmDeptList.length ? " + " + cmDeptList.length + " department" + (cmDeptList.length > 1 ? "s" : "") : "") + (cmDepts != null ? " · unsaved" : "")}),
-        note("Put the committee members here. When they scan and register, they get their lucky draw number and their committee table at once, whatever their department. Each person keeps a fixed table: 💾 Save fills in the missing ones evenly (16 people on tables 3 & 4 = 8 + 8); type “Table 3” at the end of a line to choose. Saving also moves the ones who already registered."),
+        el("h3", {class:"tp-step", text:"Committee → table " + (numList(P.sec).join(" & ") || "?") + " · " + list.length + " names" + (list.some(c => c.table) ? " (" + perT + ")" : "") + (cmDeptList.length ? " + " + cmDeptList.length + " department" + (cmDeptList.length > 1 ? "s" : "") : "") + (cmDepts != null ? " · unsaved" : "")}),
+        note("Put the committee members here. When they scan and register, they get their lucky draw number and their committee table at once, whatever their department. Each person keeps a fixed table: Save fills in the missing ones evenly (16 people on tables 3 & 4 = 8 + 8); type “Table 3” at the end of a line to choose. Saving also moves the ones who already registered."),
         el("p", {class:"tp-cmh", text:"Whole departments (everyone in it is committee)"}), dChips, el("div", {class:"row"}, dSel, dAdd),
         el("p", {class:"tp-cmh", text:"Committee members by name"}), ta, el("div", {class:"tp-act"}, saveC, el("span", {class:"tp-act-gap"}), evenB), stat);
     }
@@ -6545,7 +6604,7 @@ function viewDashboard(){
         parse().forEach(v => stat.append(el("li", null, el("b", {text:v.name}), v.title ? el("small", {text:" · " + v.title}) : null, " ",
           el("span", {class: v.table ? "ok" : "wait", text: v.table ? "Table " + v.table : "→ VIP table " + (vt.join(" / ") || "?") + " with a free seat"})))); };
       ta.addEventListener("input", () => { vipDraft = ta.value; paintStat(); });
-      const saveV = el("button", {class:"btn primary", type:"button", text:"💾 Save VIP list", onclick:async () => {
+      const saveV = el("button", {class:"btn primary", type:"button", text:"Save VIP list", onclick:async () => {
         saveV.disabled = true;
         try{
           const r = await call("apiSaveVips", pinNow(), parse());
@@ -6569,17 +6628,17 @@ function viewDashboard(){
     /* one entry per person (double RSVPs merged, latest answer), so the lock list has no repeats */
     const yesRows = () => { if (!rsvp) return [];
       return rsvpPeople().filter(p => p.ans === "yes").map(p => ({sid:p.sid, name:p.name, email:p.email, dept:p.dept})); };
-    const btn = el("button", {class:"btn mini " + (locked ? "" : "primary"), type:"button", text: locked ? "🔓 Unlock" : "🔒 Lock to RSVP list", onclick:async () => {
+    const btn = el("button", {class:"btn mini " + (locked ? "" : "primary"), type:"button", text: locked ? "Unlock" : "Lock to RSVP list", onclick:async () => {
       if (locked){
         if (!confirm("Unlock? Every staff member can register, with or without an RSVP.")) return;
-        btn.disabled = true; try{ const r = await call("apiSaveStaffList", PIN.get(), []); lockInfo = {count:r.count}; toast("🔓 Unlocked: all staff can register."); }catch(e){ toast(errText(e)); } paintRsvp(); return;
+        btn.disabled = true; try{ const r = await call("apiSaveStaffList", PIN.get(), []); lockInfo = {count:r.count}; toast("Unlocked: all staff can register."); }catch(e){ toast(errText(e)); } paintRsvp(); return;
       }
       const yes = yesRows();
       if (!yes.length){ toast(rsvp ? "No ‘yes’ rows in the RSVP list." : "Upload the RSVP list first."); return; }
       if (!confirm("Lock? Only the " + yes.length + " staff on the RSVP list can register on their phone. Walk-ins register at the registration desk.")) return;
-      btn.disabled = true; try{ const r = await call("apiSaveStaffList", PIN.get(), yes); lockInfo = {count:r.count}; toast("🔒 Locked to the RSVP list."); }catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } paintRsvp(); }});
+      btn.disabled = true; try{ const r = await call("apiSaveStaffList", PIN.get(), yes); lockInfo = {count:r.count}; toast("Locked to the RSVP list."); }catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } paintRsvp(); }});
     return el("div", {class:"rs-lockbar" + (locked ? " on" : "")},
-      el("span", {class:"rs-lockst", text: !lockInfo ? "Checking…" : locked ? "🔒 LOCKED · only RSVP staff (" + lockInfo.count + ") can register" : "🔓 UNLOCKED · all staff can register"}), btn);
+      el("span", {class:"rs-lockst", text: !lockInfo ? "Checking…" : locked ? "LOCKED · only RSVP staff (" + lockInfo.count + ") can register" : "UNLOCKED · all staff can register"}), btn);
   }
   /* ===== Best Dress nominees: the committee photographs the best-dressed staff; staff then vote only for them ===== */
   const nomBody = el("div", {class:"nm-body"});
@@ -6605,7 +6664,7 @@ function viewDashboard(){
       catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } }});
     nomBody.append(el("div", {class:"nm-top"},
       el("span", {class:"nm-mode", text:"Staff vote only for these nominees (top 3 King, top 3 Queen)."}),
-      el("a", {class:"btn mini", href:pageUrl("nominate"), target:"_blank", rel:"noopener", text:"📷 Camera page"})));
+      el("a", {class:"btn mini", href:pageUrl("nominate"), target:"_blank", rel:"noopener", text:"Camera page"})));
     /* add a nominee: photo, name, staff ID, department */
     let nPh = "", nTh = "", nHd = "";
     const nCat = el("select", {"aria-label":"Award"}, el("option", {value:"KING", text:"King"}), el("option", {value:"QUEEN", text:"Queen"}));
@@ -6627,7 +6686,7 @@ function viewDashboard(){
       nName.value = r.name || ""; nSid.value = r.email || r.staffId || ""; if (!keepTyped || !nDept.value.trim()) nDept.value = r.dept || "";
       /* no new picture yet: show the registration photo, which the screens use unless another one is uploaded here */
       if (!nPh){ nImg.hidden = true; nBox.querySelector("span").hidden = false; nNote.textContent = "Looking for the registration photo…";
-        try{ const p = await call("apiStaffPhoto", PIN.get(), r.staffId || r.email); if (picked === r && !nPh){ if (p){ nImg.src = p; nImg.hidden = false; nBox.querySelector("span").hidden = true; nNote.textContent = "Registration photo (tap 📷 or 🖼 to use a better one)."; } else nNote.textContent = "No registration photo yet: take or choose one."; } }
+        try{ const p = await call("apiStaffPhoto", PIN.get(), r.staffId || r.email); if (picked === r && !nPh){ if (p){ nImg.src = p; nImg.hidden = false; nBox.querySelector("span").hidden = true; nNote.textContent = "Registration photo (tap or to use a better one)."; } else nNote.textContent = "No registration photo yet: take or choose one."; } }
         catch(e){ if (picked === r && !nPh) nNote.textContent = ""; } }
     }
     const nImg = el("img", {alt:"", hidden:true}), nPick = el("input", {type:"file", accept:"image/*", hidden:true}), nCam = el("input", {type:"file", accept:"image/*", capture:"environment", hidden:true});
@@ -6643,8 +6702,8 @@ function viewDashboard(){
     const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches;
     const takePhoto = async () => { if (coarse){ nCam.click(); return; } const f = await cameraShot(); if (f === undefined){ nCam.click(); return; } if (f) usePhoto(f); };
     const nPhBtns = el("div", {class:"nm-phbtns"},
-      el("button", {type:"button", class:"btn mini", text:"📷 Camera", title:"Take a photo now", onclick:takePhoto}),
-      el("button", {type:"button", class:"btn mini", text:"🖼 Gallery", title:"Choose from the gallery or a file", onclick:() => nPick.click()}));
+      el("button", {type:"button", class:"btn mini", text:"Camera", title:"Take a photo now", onclick:takePhoto}),
+      el("button", {type:"button", class:"btn mini", text:"Gallery", title:"Choose from the gallery or a file", onclick:() => nPick.click()}));
     const reset = () => { picked = null; nPh = nTh = nHd = ""; nImg.hidden = true; nImg.removeAttribute("src"); nBox.querySelector("span").hidden = false; nNote.textContent = ""; nName.value = nSid.value = nDept.value = ""; nPick.value = ""; nCam.value = ""; };
     const nSave = el("button", {type:"button", class:"btn primary mini", text:"➕ Add nominee", onclick:async () => {
       if (!nName.value.trim()){ toast("Type the nominee’s name."); nName.focus(); return; }
@@ -6682,16 +6741,16 @@ function viewDashboard(){
           inp);
         grid.append(card);
       });
-      if (!list.length) grid.append(el("p", {class:"muted small", text:"No nominees yet. Tap 📸 Add nominee."}));
+      if (!list.length) grid.append(el("p", {class:"muted small", text:"No nominees yet. Tap Add nominee."}));
       nomBody.append(el("h3", {class:"nm-h"}, royalIcon(cat, "sm"), el("span", {text:(cat === "KING" ? "King" : "Queen") + " nominees · " + list.length})), grid);
     });
     nomBody.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"Nominees and photos show on the Best Dress screens and on the staff voting page. Photos saved here replace the registration photo."}));
   }
   const nomCard = el("details", {class:"card db-settings", id:"noms"},
-    el("summary", null, el("span", {text:"📸 Best Dress Nominees"}), el("small", {class:"muted", text:"photos of the best-dressed staff · staff vote for them"})), nomBody);
+    el("summary", null, el("span", {text:"Best Dress Nominees"}), el("small", {class:"muted", text:"photos of the best-dressed staff · staff vote for them"})), nomBody);
   nomCard.addEventListener("toggle", () => paintNoms());
   const rsvpCard = el("details", {class:"card db-settings", id:"rsvp"},
-    el("summary", null, el("span", {text:"📋 RSVP Check"}), el("small", {class:"muted", text:"Jotform RSVP list · lock / unlock registration"})), rsvpBody);
+    el("summary", null, el("span", {text:"RSVP Check"}), el("small", {class:"muted", text:"Jotform RSVP list · lock / unlock registration"})), rsvpBody);
   /* a menu click paints the card and opens it; the toggle event that follows must not paint it a second time */
   const onOpen = (card, paint) => card.addEventListener("toggle", () => { if (!card.open){ card._at = 0; return; } if (performance.now() - (card._at || 0) < 600) return; paint(); });
   onOpen(rsvpCard, paintRsvp);
@@ -6699,7 +6758,7 @@ function viewDashboard(){
      ① tables ② VIP guests ③ committee ④ department tables ⑤ table per person ===== */
   const setupBody = el("div");
   const setupCard = el("details", {class:"card db-settings setup-card", id:"setup"},
-    el("summary", null, el("span", {text:"🛠 Seating Setup"}), el("small", {class:"muted", text:"Tables · VIP · Committee · Departments · Per person, all in one place"})), setupBody);
+    el("summary", null, el("span", {text:"Seating setup"}), el("small", {class:"muted", text:"Tables, VIP guests, committee, departments and per person"})), setupBody);
   onOpen(setupCard, paintSetup);
   function paintSetup(){
     if (!setupCard.open) return;
@@ -6711,8 +6770,9 @@ function viewDashboard(){
   }
   function openSetup(tab){ try{ if (seatDlg.open) seatDlg.close(); }catch(e){} if (tab) tpTab = tab; setupCard.open = true; paintSetup(); setupCard.scrollIntoView({block:"start"}); }
   /* ===== seating plan: every table, and who sits there by department ===== */
-  const seatQ = el("input", {type:"text", placeholder:"🔍 Search name, department or table", "aria-label":"Search seating", autocomplete:"off"});
-  const seatNo = el("input", {type:"number", min:"1", max:"500", placeholder:"Table no.", "aria-label":"Table number", style:"width:6.5rem"});
+  const seatQ = el("input", {type:"text", placeholder:"Search name, department or table", "aria-label":"Search seating", autocomplete:"off"});
+  const seatNo = el("input", {type:"text", inputmode:"numeric", maxlength:"3", placeholder:"Table no.", "aria-label":"Table number"});
+  seatNo.addEventListener("input", () => { const v = seatNo.value.replace(/[^0-9]/g, ""); if (v !== seatNo.value) seatNo.value = v; });
   seatNo.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); const n = parseInt(seatNo.value, 10); if (n > 0) openTable(n); } });
   const seatGrid = el("div", {class:"seat-grid"});
   const seatSum = el("p", {class:"muted small", style:"margin:0"});
@@ -6791,7 +6851,7 @@ function viewDashboard(){
     paintMine();
     const add = el("button", {class:"btn mini", type:"button", text:"+ Add", onclick:() => { const d = (other.value.trim() || sel.value || "").trim(); if (!d) return; if (mine.indexOf(d) < 0) mine.push(d); other.value = ""; paintMine(); }});
     other.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); add.click(); } });
-    const saveBtn = el("button", {class:"btn primary", type:"button", text:"💾 Save"});
+    const saveBtn = el("button", {class:"btn primary", type:"button", text:"Save"});
     const reseatBtn = el("button", {class:"btn", type:"button", text:"Save & re-seat everyone"});
     async function save(reseat){
       /* the setting holds every department's tables: take this table away from all of them, then give it to the chosen ones */
@@ -6809,7 +6869,7 @@ function viewDashboard(){
     }
     saveBtn.addEventListener("click", () => save(false));
     reseatBtn.addEventListener("click", () => { if (confirm("Save, then seat everyone again by department? Table numbers already given out may change.")) save(true); });
-    return el("details", {class:"mv-box tf-box", open: g.people.length || g.vip || secTable(g.table) ? null : true}, el("summary", {text:"🏷 Department for this table"}),
+    return el("details", {class:"mv-box tf-box", open: g.people.length || g.vip || secTable(g.table) ? null : true}, el("summary", {text:"Department for this table"}),
       note("Staff from these departments get table " + g.table + " when they register. Two small departments can share one table."),
       list, el("div", {class:"row"}, sel, other, add), el("div", {class:"row"}, saveBtn, reseatBtn),
       note("Save only: applies to new registrations. Save & re-seat: also moves staff who already registered."));
@@ -6828,14 +6888,14 @@ function viewDashboard(){
     const add = el("button", {class:"btn", type:"button", text:"+ Add", onclick:() => { const n = nm.value.trim(); if (!n){ nm.focus(); return; }
       mine.push({name:n, title:tt.value.trim(), table:g.table, notes:""}); nm.value = ""; tt.value = ""; paint(); nm.focus(); }});
     [nm, tt].forEach(x => x.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); add.click(); } }));
-    const save = el("button", {class:"btn primary", type:"button", text:"💾 Save VIPs at table " + g.table, onclick:async () => {
+    const save = el("button", {class:"btn primary", type:"button", text:"Save VIPs at table " + g.table, onclick:async () => {
       save.disabled = true;
       try{ const all = vips.filter(v => parseInt(v.table, 10) !== g.table).concat(mine);
         const r = await call("apiSaveVips", pinNow(), all); vips = (r && r.vips) || all; if (cache) cache.reg = r;
         toast("Table " + g.table + ": " + mine.length + " VIP" + (mine.length === 1 ? "" : "s") + " saved."); lastSig = ""; await load(); paintSeats(); openTable(g.table);
       }catch(e){ toast(errText(e)); save.disabled = false; } }});
     return el("details", {class:"mv-box tf-box", open:true}, el("summary", {text:"⭐ VIP guests at this table"}),
-      note("VIP guests have no lucky draw number and do not vote. The whole VIP list is also in 🛠 Seating Setup → ⭐ VIP."),
+      note("VIP guests have no lucky draw number and do not vote. The whole VIP list is also in Seating Setup → ⭐ VIP."),
       list, el("div", {class:"row"}, nm, tt, add), el("div", {class:"row"}, save));
   }
   /* any table: give a staff member this table by name (2026-12-10, committee's request). It is saved in the per-person list
@@ -6882,7 +6942,7 @@ function viewDashboard(){
       const per = seatsPer || 10, used = g.people.filter(r => !mine.some(m => samePerson(m, {name:r.name, id:[r.email, r.staffId].join(" ")}))).length + mine.length;
       if (used > per) toast("Note: table " + g.table + " now has " + used + " people for " + per + " seats."); }});
     [nm, em].forEach(x => x.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); add.click(); } }));
-    const save = el("button", {class:"btn primary", type:"button", text:"💾 Save staff at table " + g.table, onclick:async () => {
+    const save = el("button", {class:"btn primary", type:"button", text:"Save staff at table " + g.table, onclick:async () => {
       save.disabled = true;
       try{
         /* the list holds every table: keep the other tables' names, and move anyone added here away from their old table */
@@ -6892,8 +6952,8 @@ function viewDashboard(){
         toast("Table " + g.table + ": " + mine.length + " staff saved by name" + (sv && sv.moved ? " (" + sv.moved + " already registered moved here)" : "") + ".");
         lastSig = ""; await load(); paintSeats(); openTable(g.table);
       }catch(e){ toast(errText(e)); save.disabled = false; } }});
-    return el("details", {class:"mv-box tf-box", open: g.people.length || g.vip ? null : true}, el("summary", {text:"👤 Add staff to this table by name"}),
-      note("For spare seats: type a name (suggestions come from registered staff and the RSVP list), then 💾 Save. Already registered → moved here now. Not registered yet → they get this table and their lucky draw number when they scan the QR."),
+    return el("details", {class:"mv-box tf-box", open: g.people.length || g.vip ? null : true}, el("summary", {text:"Add staff to this table by name"}),
+      note("For spare seats: type a name (suggestions come from registered staff and the RSVP list), then Save. Already registered → moved here now. Not registered yet → they get this table and their lucky draw number when they scan the QR."),
       list, dl, el("div", {class:"row"}, nm, em, dp, add), el("div", {class:"row"}, save));
   }
   /* one table on its own: click a table chip or card, or type a table number */
@@ -6912,11 +6972,11 @@ function viewDashboard(){
       el("div", null, g.people.length ? byDept(g.people).map(d => [el("p", {class:"seat-dept" + (d.dept === "⭐ VIP" ? " vip" : ""), text:d.dept + " (" + d.people.length + ")"}), el("ol", null, d.people.map(personLine))]).flat()
         : cmWaiting(g.table).length || handWait(g.table).length ? null : el("p", {class:"muted", text:"Nobody at this table yet."}), ...cmWaitList(g.table), ...handWaitList(g.table)),
       g.vip ? vipTableBox(g) : el("span"),
-      secTable(g.table) ? el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"👥 Change the committee list (Seating Setup)", onclick:() => openSetup("cm")})) : el("span"),
+      secTable(g.table) ? el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"Change the committee list (Seating Setup)", onclick:() => openSetup("cm")})) : el("span"),
       deptBox(g),    /* every table: which department(s) sit here */
       staffBox(g),   /* every table: add a staff member by name */
       moveBox(g),
-      el("div", {class:"row"}, el("button", {class:"btn mini", type:"button", text:"🛠 All seating settings", onclick:() => openSetup()})),
+      el("div", {class:"row"}, el("button", {class:"btn mini", type:"button", text:"All seating settings", onclick:() => openSetup()})),
       el("div", {class:"row"},
         null,
         el("button", {class:"btn", type:"button", text:"Close", onclick:() => seatDlg.close()})));
@@ -6925,7 +6985,7 @@ function viewDashboard(){
   /* the line under the table title: its department(s), and a Reserved badge on VIP and committee tables */
   function forLine(g){ const d = tableDepts(g.table), res = g.vip || secTable(g.table);
     if (!d.length && !g.vip) return el("span");   /* an element, never null: the table window uses the browser's own append, which writes null as the word "null" */
-    return el("p", {class:"seat-for" + (secTable(g.table) ? " sec" : "") + (g.vip ? " vip" : "")}, el("span", {class:"sf-t", title: d.length ? d.map(deptLabel).join(" · ") : "VIP Table", text: d.length ? (d.every(isSecDept) ? "👥 Committee" : "🏷 " + d.map(deptLabel).join(" · ")) : "★ VIP Table"}), res ? el("span", {class:"res-badge", text:"Reserved"}) : null); }
+    return el("p", {class:"seat-for" + (secTable(g.table) ? " sec" : "") + (g.vip ? " vip" : "")}, el("span", {class:"sf-t", title: d.length ? d.map(deptLabel).join(" · ") : "VIP Table", text: d.length ? (d.every(isSecDept) ? "Committee" : "" + d.map(deptLabel).join(" · ")) : "★ VIP Table"}), res ? el("span", {class:"res-badge", text:"Reserved"}) : null); }
   /* committee names who have not registered yet, shown (dimmed) on the committee tables so the plan is visible before the night:
      they fill table 3 first, then 4, around the seats already taken. The real table is given when they register. */
   function cmWaiting(t){
@@ -6948,7 +7008,7 @@ function viewDashboard(){
     const q = seatQ.value.trim().toLowerCase(), seats = seatsPer || (cache && cache.reg && cache.reg.seats);
     const groups = seatGroups(); seatGrid.innerHTML = ""; seatChips.innerHTML = "";
     groups.forEach(g => seatChips.append(el("button", {type:"button", class:"seat-chip" + (g.vip ? " vip" : "") + (g.table ? "" : " none"), text:(g.vip ? "★ " : "") + (g.table ? "Table " + g.table : "No table") + " · " + g.people.length, onclick:() => openTable(g.table)})));
-    seatSum.textContent = groups.filter(g => g.table && g.people.length).length + " tables in use · " + rows.length + " staff" + (vips.length ? " + " + vips.length + " VIP" : "") + (seats ? " · " + seats + " seats per table" : "") + " · click a table to see who sits there";
+    seatSum.textContent = groups.filter(g => g.table && g.people.length).length + " tables in use · " + rows.length + " staff" + (vips.length ? " + " + vips.length + " VIP" : "") + (seats ? " · " + seats + " seats per table" : "") + ". Click a table to see who sits there.";
     let shown = 0;
     groups.forEach(g => {
       const match = !q || ("table " + g.table) === q || String(g.table) === q || (q === "vip" && g.vip) || g.people.some(r => (r.name + " " + r.dept + " " + (r.staffId || "") + " " + (r.title || "")).toLowerCase().indexOf(q) >= 0);
@@ -6965,11 +7025,11 @@ function viewDashboard(){
   }
   seatQ.addEventListener("input", paintSeats);
   const seatCard = el("details", {class:"card db-settings", id:"seating"},
-    el("summary", null, el("span", {text:"🍽 Seating Plan"}), el("small", {class:"muted", text:"Every table and who sits there, by department"})),
+    el("summary", null, el("span", {text:"Seating plan"}), el("small", {class:"muted", text:"Every table and who sits there, by department"})),
     el("div", {class:"seat-tools"}, seatQ,
-      el("button", {class:"btn", type:"button", text:"⬇ Download seating plan", onclick:dlSeating}),
-      el("span", {class:"seat-add"}, seatNo, el("button", {class:"btn", type:"button", text:"🏷 Set department for table", onclick:() => { const n = parseInt(seatNo.value, 10); if (!(n > 0)){ toast("Type the table number first."); seatNo.focus(); return; } openTable(n); }}))),
-    note("Registration desk: open a table (or type its number) to choose the department(s) that sit there, or add staff to it by name. They get that table when they register."),
+      el("button", {class:"btn", type:"button", text:"Download seating plan", onclick:dlSeating}),
+      el("span", {class:"seat-add"}, seatNo, el("button", {class:"btn", type:"button", text:"Open table", onclick:() => { const n = parseInt(seatNo.value, 10); if (!(n > 0)){ toast("Type the table number first."); seatNo.focus(); return; } openTable(n); }}))),
+    note("Open a table, or type its number, to choose the department(s) that sit there or add staff by name. They get that table when they register."),
     seatSum, seatChips, seatGrid, seatDlg);
   onOpen(seatCard, () => { paintSeats(); if (!cache) prefetch().then(paintSeats).catch(() => {}); });
   const dlItem = (icon, title, sub, fn, tone) => el("button", {class:"dl-item t-" + tone, type:"button", onclick:async e => {
@@ -6987,7 +7047,9 @@ function viewDashboard(){
     el("summary", null, el("span", {text:"⬇ Download Reports"}), el("small", {class:"muted", text:"Excel-ready CSV files, best after registration and voting close"})),
     dlGrid());
   /* quick access: every setting one click away */
-  const openSet = k => { setCard.open = true; goSet(k); setTimeout(() => setCard.scrollIntoView({block:"start"}), 60); };
+  const openSet = k => { setCard.open = true; const p = goSet(k);   /* build 195: settings open at the very top, also after their content loads */
+    const top0 = () => [document.documentElement, document.body].forEach(x => { if (x) x.scrollTop = 0; });
+    setTimeout(top0, 60); if (p && p.then) p.then(() => requestAnimationFrame(top0), () => {}); };
   /* clear test data: everything from the rehearsal goes; settings, prizes and the PIN stay */
   /* 🎵 Songs: upload MP3s from the dashboard instead of GitHub. An uploaded song is used exactly like the GitHub file
      with the same name (same settings, same moments on Lucky Draw and King & Queen); every committee laptop gets it. */
@@ -7450,7 +7512,11 @@ function viewDashboard(){
   /* one menu card open at a time (2026-12-15, lag): opening cards from the menu used to leave the earlier ones open, so the page
      grew to 10,000+ elements and every live refresh rebuilt all of them. A closed card costs nothing. */
   { const pops = [nomCard, rsvpCard, setupCard, seatCard, setCard, dlCard];
-    pops.forEach(c => c.addEventListener("toggle", () => { if (c.open) pops.forEach(o => { if (o !== c && o.open) o.open = false; }); })); }
+    pops.forEach(c => c.addEventListener("toggle", () => { if (c.open) pops.forEach(o => { if (o !== c && o.open) o.open = false; });
+      /* build 195: a menu item opens ONLY its section, at the very top (the overview is hidden, nothing above it to shift);
+         closing it or the C logo brings the overview back (user: "klik page tu masuk situ sahaja") */
+      const any = pops.some(o => o.open); document.body.classList.toggle("db-view", any);
+      if (c.open){ [document.documentElement, document.body].forEach(x => { if (x) x.scrollTop = 0; }); } })); }
   function bump(node){ node.classList.remove("db-bump"); void node.offsetWidth; node.classList.add("db-bump"); }
   async function loadVotes(){
     try{

@@ -52,8 +52,8 @@
 
 const SHEET = 'Registrations';
 const SETTINGS = 'Settings';
-const HEADERS = ['Lucky No', 'Name', 'Staff ID', 'Department', 'Registered At', 'Device', 'Phone', 'Organisation', 'Email', 'Table', 'Gender'];
-const C = { NO: 0, NAME: 1, SID: 2, DEPT: 3, AT: 4, DEV: 5, PHONE: 6, ORG: 7, EMAIL: 8, TABLE: 9, GENDER: 10 };
+const HEADERS = ['Lucky No', 'Name', 'Staff ID', 'Department', 'Registered At', 'Device', 'Phone', 'Organisation', 'Email', 'Table', 'Gender', 'Meal'];
+const C = { NO: 0, NAME: 1, SID: 2, DEPT: 3, AT: 4, DEV: 5, PHONE: 6, ORG: 7, EMAIL: 8, TABLE: 9, GENDER: 10, MEAL: 11 };   /* MEAL: "Vegetarian" or empty (2026-12-16) */
 const ORGS = ['Cyberjaya Education Group', 'University of Cyberjaya', 'Cyberjaya College Central', 'SMR HR Group'];
 const DEFAULT_DEPARTMENTS = [
   'Centre for Academic Development a.k.a. Academic Management and Development', 'Admission and Records', 'Academic Administration Department',
@@ -157,7 +157,7 @@ function loadDemoData() {
     return [k, n, 'DEMO' + (1001 + i), DEFAULT_DEPARTMENTS[(i * 7) % DEFAULT_DEPARTMENTS.length], new Date(now - (names.length - i) * 4 * 60000),
       'demo-' + i, '01' + String(20000000 + i * 1371), ORGS[i % ORGS.length], ''];
   });
-  r.getRange(2, 1, rows.length, HEADERS.length).setNumberFormats(rows.map(() => ['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@'])).setValues(rows);
+  r.getRange(2, 1, rows.length, rows[0].length).setNumberFormats(rows.map(() => ['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@'])).setValues(rows);
   const pz = ss.getSheetByName(PRIZES);
   if (pz.getLastRow() > 1) pz.getRange(2, 1, pz.getLastRow() - 1, 2).clearContent();
   const prizes = [['Consolation prize: RM50 voucher', 10], ['Third prize: Smart watch', 3], ['Second prize: Tablet', 2], ['First prize: Smartphone', 1], ['Grand prize: Holiday package', 1]];
@@ -232,6 +232,9 @@ function ssBuild_() {
     }
     if (String(r.getRange(1, 11).getValue()).trim() !== 'Gender') {
       r.getRange(1, 11).setValue('Gender').setFontWeight('bold');
+    }
+    if (String(r.getRange(1, 12).getValue()).trim() !== 'Meal') {
+      r.getRange(1, 12).setValue('Meal').setFontWeight('bold');
     }
   }
   if (!ss.getSheetByName(PRIZES)) {
@@ -425,7 +428,7 @@ function regDept_(s, name, dept) {
 
 function already_(x) {
   return { status: 'already', luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]),
-    table: showTable_(settings_()) ? (x[C.TABLE] || '') : '' };
+    table: showTable_(settings_()) ? (x[C.TABLE] || '') : '', meal: isVeg_(x) ? VEG : '' };
 }
 
 /* ------------------------------------------------------------------ */
@@ -494,6 +497,55 @@ function isCommittee_(t, name, sid, email, dept) {
 function seatDept_(t, name, sid, email, dept) {
   return t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)] && isCommittee_(t, name, sid, email, dept) ? COMMITTEE_DEPT : dept;
 }
+/* VEGETARIAN (user 2026-12-16): staff tick "Vegetarian meal" on the registration form. The vegetarian table(s) are kept as the
+   department "Vegetarian" in "Department tables" (like "Urusetia"), so nobody else is seated there automatically. A vegetarian goes to
+   a vegetarian table with a free seat before anything else (committee, table plan, department); when none is set yet or they are
+   full, they are seated as usual and moved once the table is set (moveVeg_). */
+const VEG = 'Vegetarian';
+function isVeg_(x) { return /^veg/i.test(String(x[C.MEAL] || '').trim()); }
+function vegTables_(t) { return (t.deptMap && t.deptMap[norm_(VEG)]) || []; }
+/** a vegetarian table with a free seat, '' when none is set or every one is full */
+function vegTable_(rows, t) {
+  const vt = vegTables_(t); if (!vt.length) return '';
+  const use = {}; rows.forEach(x => { const n = parseInt(x[C.TABLE], 10); if (n > 0) use[n] = (use[n] || 0) + 1; });
+  for (let i = 0; i < vt.length; i++) if ((use[vt[i]] || 0) < t.seats) return vt[i];
+  return '';
+}
+/** after the vegetarian tables change: vegetarians not at one move there (while seats last); others at one move to their own seat */
+function moveVeg_(t) {
+  const vt = vegTables_(t), r = ss_().getSheetByName(SHEET), all = rows_(r), live = all.filter(x => String(x[C.NAME]).trim() !== '');
+  let moved = 0;
+  const set = (x, i, tb) => { x[C.TABLE] = tb; r.getRange(i + 2, C.TABLE + 1).setNumberFormat('0').setValue(tb); moved++; };
+  if (vt.length) {
+    const pre = seatsList_();
+    all.forEach((x, i) => { if (String(x[C.NAME]).trim() === '' || isVeg_(x) || vt.indexOf(parseInt(x[C.TABLE], 10)) < 0) return;
+      if (assignedTable_(pre, x[C.NAME], x[C.SID], x[C.EMAIL]) === parseInt(x[C.TABLE], 10)) return;   /* given this table by hand */
+      const others = live.filter(y => y !== x);
+      set(x, i, committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) || assignTable_(others, seatDept_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), t)); });
+    all.forEach((x, i) => { if (String(x[C.NAME]).trim() === '' || !isVeg_(x) || vt.indexOf(parseInt(x[C.TABLE], 10)) >= 0) return;
+      const tb = vegTable_(live, t); if (tb) set(x, i, tb); });
+  }
+  if (moved) SpreadsheetApp.flush();
+  return moved;
+}
+/** Staff: mark someone already registered as vegetarian (or not), by staff ID / email. Moves their table to match. */
+function apiSetMeal(pin, staffId, veg) {
+  apiCheckPin(pin);
+  const lock = lockOrFail_();
+  try {
+    const t = tableSettings_(settings_()), r = ss_().getSheetByName(SHEET), all = rows_(r), k = idKey_(staffId);
+    const i = k ? all.findIndex(x => idKey_(x[C.SID]) === k || idKey_(x[C.EMAIL]) === k) : -1;
+    if (i < 0) throw new Error('No registration found for ' + staffId + '. They must register first.');
+    const x = all[i], live = all.filter((y, j) => j !== i && String(y[C.NAME]).trim() !== ''), vt = vegTables_(t), at = parseInt(x[C.TABLE], 10);
+    r.getRange(i + 2, C.MEAL + 1).setNumberFormat('@').setValue(veg ? VEG : '');
+    let tb = at > 0 ? at : '';
+    if (veg && vt.indexOf(at) < 0) tb = vegTable_(live, t) || tb;
+    if (!veg && vt.indexOf(at) >= 0) tb = committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) || assignedTable_(seatsList_(), x[C.NAME], x[C.SID], x[C.EMAIL]) || assignTable_(live, seatDept_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), t);
+    if (tb !== (at > 0 ? at : '')) r.getRange(i + 2, C.TABLE + 1).setNumberFormat('0').setValue(tb);
+    SpreadsheetApp.flush(); cacheDrop_();
+    return { name: String(x[C.NAME]), meal: veg ? VEG : '', table: tb, full: !!veg && !!vt.length && vt.indexOf(tb) < 0 };
+  } finally { lock.releaseLock(); }
+}
 function gender_(v) { const t = String(v || '').trim().toLowerCase(); return /^(m|male|lelaki|l)$/.test(t) ? 'Male' : /^(f|female|perempuan|p)$/.test(t) ? 'Female' : ''; }
 function showTable_(s) { return yes_(s['Show table number'], 'YES'); }
 /** Next table for someone from this department: a table their department already uses with a free seat,
@@ -526,7 +578,7 @@ function apiReassignTables(pin) {
     const time = x => x[C.AT] instanceof Date ? x[C.AT].getTime() : 0;
     idx.sort((a, b) => rank(all[a][C.DEPT]) - rank(all[b][C.DEPT]) || String(all[a][C.DEPT]).localeCompare(String(all[b][C.DEPT])) || time(all[a]) - time(all[b]));
     const done = [], out = all.map(x => [x[C.TABLE]]), pre = seatsList_();
-    idx.forEach(i => { const tb = committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
+    idx.forEach(i => { const tb = (isVeg_(all[i]) && vegTable_(done, t)) || committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
     if (all.length) r.getRange(2, C.TABLE + 1, all.length, 1).setNumberFormat('0').setValues(out.map(x => [x[0] === undefined ? '' : x[0]]));
     SpreadsheetApp.flush();
     return apiRegSettings(pin);
@@ -548,6 +600,7 @@ function apiSaveCommittee(pin, list) {
       all.forEach((x, i) => {
         if (String(x[C.NAME]).trim() === '') return;
         const isC = isCommittee_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), at = parseInt(x[C.TABLE], 10), atSec = sec.indexOf(at) >= 0;
+        if (isVeg_(x) && vegTables_(t).indexOf(at) >= 0) return;   /* vegetarians keep the vegetarian table */
         const fixed = isC ? committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) : "";
         if (fixed ? at === fixed : isC === atSec) return;
         const others = all.filter((y, j) => j !== i && String(y[C.NAME]).trim() !== '');
@@ -570,11 +623,12 @@ function apiSaveSeats(pin, list) {
     const sh = seatsSheet_();
     if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SEAT_HEAD.length).clearContent();
     if (keep.length) { sh.getRange(2, 1, keep.length, 3).setNumberFormat('@'); sh.getRange(2, 1, keep.length, SEAT_HEAD.length).setValues(keep); }
-    const pre = seatsList_(), r = ss_().getSheetByName(SHEET), all = rows_(r);
+    const pre = seatsList_(), r = ss_().getSheetByName(SHEET), all = rows_(r), vt0 = tableSettings_(settings_());
     let moved = 0;
     all.forEach((x, i) => {
       if (String(x[C.NAME]).trim() === '') return;
       const tb = assignedTable_(pre, x[C.NAME], x[C.SID], x[C.EMAIL]);
+      if (isVeg_(x) && vegTables_(vt0).indexOf(parseInt(x[C.TABLE], 10)) >= 0) return;   /* vegetarians keep the vegetarian table */
       if (tb && parseInt(x[C.TABLE], 10) !== tb) { r.getRange(i + 2, C.TABLE + 1).setNumberFormat('0').setValue(tb); moved++; }
     });
     SpreadsheetApp.flush(); cacheDrop_();
@@ -711,7 +765,8 @@ function apiRegisterRow_(form) {
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   if (!name) throw new Error('Please enter your name.');
   if (!sid) throw new Error(emailId || !yes_(s['Staff ID required'], 'YES') ? 'Please enter your work email.' : 'Please enter your staff ID.');
-  const gender = gender_(form.gender);   /* Male / Female: puts them in the King or the Queen list */
+  const gender = gender_(form.gender);
+  const meal = /^veg/i.test(String(form.meal || '').trim()) ? VEG : '';   /* "Vegetarian meal" ticked on the form */   /* Male / Female: puts them in the King or the Queen list */
   /* gender is no longer asked: Best Dress nominees are chosen by the committee */
   if (!phone && guest && !desk) throw new Error('Please enter your phone number. You’ll also use it to vote for King & Queen.');
   const email = guest ? '' : (emailId ? rawId : String(form.email || '').trim().toLowerCase());
@@ -783,13 +838,14 @@ function apiRegisterRow_(form) {
     if (!free) throw new Error('All lucky numbers are taken. Please ask at the registration counter.');
     let n;
     do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
-    const table = fixedTable || assignTable_(data, seatD, ts);   /* only the free-table pick needs the fresh rows */
+    const vegT = meal ? vegTable_(data, ts) : '';   /* vegetarian table first, while it has seats */
+    const table = vegT || fixedTable || assignTable_(data, seatD, ts);   /* only the free-table pick needs the fresh rows */
     const row = r.getLastRow() + 1;
     r.getRange(row, 1, 1, HEADERS.length)
-      .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@']])
-      .setValues([[n, name, sid, dept, new Date(), desk ? 'Registration desk' : device, phone, org, email, table, gender]]);
+      .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@', '@']])
+      .setValues([[n, name, sid, dept, new Date(), desk ? 'Registration desk' : device, phone, org, email, table, gender, meal]]);
     SpreadsheetApp.flush();
-    return { status: 'ok', luckyNo: n, name: name, staffId: sid, org: org, dept: dept, table: showTable_(s) ? table : '' };
+    return { status: 'ok', luckyNo: n, name: name, staffId: sid, org: org, dept: dept, table: showTable_(s) ? table : '', meal: meal };
   } finally {
     lock.releaseLock();
   }
@@ -916,7 +972,7 @@ function apiDashboard(pin) {
     deptFix: deptFix_(settings_()), departments: formDepartments_(settings_()),
     vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw, committee: ts.committee, assigned: seatsList_(),
     rows: rows_(ss_().getSheetByName(SHEET)).filter(x => x[C.NAME] !== '').map(x => ({
-      luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), phone: String(x[C.PHONE] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]), email: String(x[C.EMAIL] || ''), table: x[C.TABLE] || '', gender: gender_(x[C.GENDER]),
+      luckyNo: x[C.NO], name: String(x[C.NAME]), staffId: String(x[C.SID] || ''), phone: String(x[C.PHONE] || ''), org: String(x[C.ORG] || ''), dept: String(x[C.DEPT]), email: String(x[C.EMAIL] || ''), table: x[C.TABLE] || '', gender: gender_(x[C.GENDER]), meal: isVeg_(x) ? VEG : '',
       time: x[C.AT] instanceof Date ? Utilities.formatDate(x[C.AT], tz, 'h:mm a') : ''
     }))
   };
@@ -1484,6 +1540,7 @@ function apiSaveRegSettings(pin, o) {
       const ns = String(o.deptTables[d] || '').split(/[^0-9]+/).map(x => parseInt(x, 10)).filter(x => x > 0 && x <= 500);
       if (ns.length) out[clean_(d)] = ns; });
     setSetting_('Department tables', JSON.stringify(out));
+    const lock = lockOrFail_(); try { moveVeg_(tableSettings_(settings_())); } finally { lock.releaseLock(); }   /* vegetarian table set or changed */
   }
   if (o.emailRequired !== undefined) setSetting_('Staff email required', o.emailRequired ? 'YES' : 'NO');
   if (o.emailDomains !== undefined) setSetting_('Staff email domains', domList_(o.emailDomains).slice(0, 20).join(', '));
@@ -1806,7 +1863,7 @@ function doPost(e) {
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
-    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSetMeal: apiSetMeal, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
     apiJotform: apiJotform, apiSaveJotform: apiSaveJotform,
     apiSongList: apiSongList, apiSongGet: apiSongGet, apiSongPut: apiSongPut, apiSongDelete: apiSongDelete,
     apiRsvpFile: apiRsvpFile, apiSaveRsvpFile: apiSaveRsvpFile

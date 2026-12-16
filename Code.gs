@@ -189,7 +189,7 @@ function cached_(key, seconds, build) {
   try { c.put(key, JSON.stringify(v), seconds); } catch (e) {}
   return v;
 }
-function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig', 'settings', 'votePool']); } catch (e) {} }
+function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig', 'settings', 'votePool', 'staffList', 'seatsList']); } catch (e) {} }
 
 function ssBuild_() {
   const props = PropertiesService.getScriptProperties();
@@ -332,7 +332,17 @@ function prefixes_(s) { const v = String(s['Allowed staff ID prefixes'] || '').t
 /** Organisation from the staff ID: UOC = University of Cyberjaya, MG = Cyberjaya Education Group, SMR = SMR HR Group. */
 function orgFromSid_(sid, want) { const t = String(sid || '').toUpperCase(); return /^UOC/.test(t) ? (want === 'Cyberjaya College Central' ? 'Cyberjaya College Central' : 'University of Cyberjaya') : /^MG/.test(t) ? 'Cyberjaya Education Group' : /^SMR/.test(t) ? 'SMR HR Group' : /^CCC/.test(t) ? 'Cyberjaya College Central' : ''; }
 /** The staff list from HR (optional). Empty list = no checks. */
+/* SPEED (build 198): every phone that registers checks the staff list. It is kept in the script cache for 60 s (dropped at
+   once when the list is saved on the dashboard), so a registration no longer reads the whole Staff List sheet. */
 function staffListBuild_() {
+  let c = null;
+  try { c = CacheService.getScriptCache(); const hit = c.get('staffList'); if (hit) { const j = JSON.parse(hit);
+    return { ids: new Set(j.ids), names: new Set(j.nameList), phones: new Set(j.phones), emails: new Set(j.emails), nameList: j.nameList, size: j.size }; } } catch (e) {}
+  const out = staffListRead_();
+  try { if (c) c.put('staffList', JSON.stringify({ ids: Array.from(out.ids), phones: Array.from(out.phones), emails: Array.from(out.emails), nameList: out.nameList, size: out.size }), 60); } catch (e) {}   /* over 100 KB: simply not cached */
+  return out;
+}
+function staffListRead_() {
   const sh = ss_().getSheetByName(STAFFLIST);
   const out = { ids: new Set(), names: new Set(), phones: new Set(), emails: new Set(), nameList: [], size: 0 };
   if (!sh || sh.getLastRow() < 2) return out;
@@ -459,7 +469,15 @@ function seatsSheet_() {
   if (!sh) { sh = ss.insertSheet(SEATS_SHEET); sh.getRange(1, 1, 1, SEAT_HEAD.length).setValues([SEAT_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
+/* SPEED (build 198): read once per 30 s for registrations (dropped at once when the table plan is saved) */
 function seatsList_() {
+  let c = null;
+  try { c = CacheService.getScriptCache(); const hit = c.get('seatsList'); if (hit) return JSON.parse(hit); } catch (e) {}
+  const v = seatsRead_();
+  try { if (c) c.put('seatsList', JSON.stringify(v), 30); } catch (e) {}
+  return v;
+}
+function seatsRead_() {
   const sh = ss_().getSheetByName(SEATS_SHEET);
   if (!sh || sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, SEAT_HEAD.length).getValues()
@@ -777,7 +795,7 @@ function apiRegisterRow_(form) {
     throw new Error('Staff ID must start with ' + pre.join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Please check it, or go to the registration counter.');
   /* staff register as staff only: checked against the HR staff list when it has been pasted in */
   /* allowed list (RSVP / HR, uploaded on the dashboard): only staff on it can register on their phone; the registration desk can still register walk-ins */
-  const sl = staffList_();
+  const sl = (desk || guest) ? { size: 0 } : staffList_();   /* SPEED: the desk never checks the list, so it is not read */
   /* committee members (dashboard → Committee) can always register on their phone, RSVP or not; they get the committee tables */
   if (sl.size && !desk && !guest && !isCommittee_(tableSettings_(s), name, sid, email, dept)) {
     const okId = sid && sl.ids.has(sid);
@@ -803,7 +821,9 @@ function apiRegisterRow_(form) {
   if (!lock.tryLock(28000)) throw new Error('Lots of people are registering right now. Please try again.');
   try {
     const r = ss_().getSheetByName(SHEET);
-    const data = rows_(r).filter(x => String(x[C.NAME]).trim() !== '');
+    /* SPEED (build 198): one read while holding the lock (was two calls plus another for the last row); the next person waits less */
+    const all = r.getDataRange().getValues().slice(1), last = all.length + 1;
+    const data = all.filter(x => String(x[C.NAME]).trim() !== '');
     const nk = nameKey_(name);
     const byId = sid ? data.find(x => idKey_(x[C.SID]) === idKey_(sid)) : null;
     const byName = data.find(x => nameKey_(x[C.NAME]) === nk);
@@ -813,7 +833,6 @@ function apiRegisterRow_(form) {
     if (!sid && byName && !idKey_(byName[C.SID])) return already_(byName);
     // Registered before Staff ID was added to the form: attach the staff ID to that row.
     if (sid && !byId && byName && !idKey_(byName[C.SID])) {
-      const all = rows_(r);
       const i = all.findIndex(x => x === byName || (Number(x[C.NO]) === Number(byName[C.NO]) && nameKey_(x[C.NAME]) === nk));
       if (i >= 0) r.getRange(i + 2, C.SID + 1).setNumberFormat('@').setValue(sid);
       byName[C.SID] = sid;
@@ -840,7 +859,7 @@ function apiRegisterRow_(form) {
     do { n = lo + Math.floor(Math.random() * (hi - lo + 1)); } while (used.has(n));
     const vegT = meal ? vegTable_(data, ts) : '';   /* vegetarian table first, while it has seats */
     const table = vegT || fixedTable || assignTable_(data, seatD, ts);   /* only the free-table pick needs the fresh rows */
-    const row = r.getLastRow() + 1;
+    const row = last + 1;
     r.getRange(row, 1, 1, HEADERS.length)
       .setNumberFormats([['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@', '@']])
       .setValues([[n, name, sid, dept, new Date(), desk ? 'Registration desk' : device, phone, org, email, table, gender, meal]]);

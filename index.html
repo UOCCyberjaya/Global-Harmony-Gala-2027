@@ -3094,7 +3094,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "197";
+const APP_BUILD = "198";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -4045,6 +4045,12 @@ function viewDashboard(){
         el("button", {class:"btn", type:"button", text:"Cancel", onclick:done})));
     document.body.append(dlg); dlg.showModal();
   }
+  /* a staff work email: the domains allowed in Settings ("Staff email domains"; *.x allows sub-domains) */
+  function workMail(e){
+    e = String(e || "").trim().toLowerCase(); const dom = e.split("@")[1]; if (!dom) return false;
+    const allow = (B.emailDomains && B.emailDomains.length ? B.emailDomains : ["cyberjaya.edu.my", "*.cyberjaya.edu.my", "smrhrgroup.com", "*.smrhrgroup.com"]).map(x => String(x).toLowerCase().replace(/^@/, ""));
+    return allow.some(d => d.indexOf("*.") === 0 ? dom.slice(-(d.length - 1)) === d.slice(1) : dom === d);
+  }
   function rsvpPeople(){
     const m = rsvp.map, byKey = {}, people = [];
     rsvp.rows.forEach((x, i) => {
@@ -4058,6 +4064,8 @@ function viewDashboard(){
         p.times = prev.times + 1; p.rows = (prev.rows || [prev.row]).concat([p.row]); p.first = prev.first || prev.ans;
         p.copies = prev.copies.concat([prev]);
         ["name", "sid", "email", "dept"].forEach(k => { if (!p[k]) p[k] = prev[k]; });
+        /* build 198: a later copy sent with a personal email (gmail…) keeps the work email of an earlier copy, which registration accepts */
+        if (!workMail(p.email)){ const w = p.copies.map(c => c.email).reverse().find(workMail); if (w){ p.otherEmail = p.email; p.email = w; } }
         people[people.indexOf(prev)] = p;
         (prev.keys || []).forEach(k => { byKey[k] = p; });
       } else people.push(p);
@@ -4072,7 +4080,7 @@ function viewDashboard(){
     const used = new Set(), yesReg = [], yesMissing = [], noReg = [], noRest = [], dups = [];
     const people = rsvpPeople();
     people.forEach(p => {
-      const r = (p.sid && bySid[normId(p.sid)]) || (p.email && byEmail[normEmail(p.email)]) || (p.name && byName[normName(p.name)]) || null;
+      const r = (p.sid && bySid[normId(p.sid)]) || (p.email && byEmail[normEmail(p.email)]) || (p.otherEmail && byEmail[normEmail(p.otherEmail)]) || (p.name && byName[normName(p.name)]) || null;
       if (r) used.add(r);
       const item = {p, r}; p.r = r;
       if (p.times > 1) dups.push(item);
@@ -4343,6 +4351,10 @@ function viewDashboard(){
     const testReg = el("button", {class:"btn mini", type:"button", text:"Test: register everyone who said Yes", onclick:async () => {
       const todo = R.yesMissing.map(x => x.p);
       if (!todo.length){ toast("Everyone who said Yes is already registered."); return; }
+      /* tables come from the SAVED plan (Seating setup), exactly as on the night: department tables, committee tables, tables per person */
+      const planned = Object.keys(deptTables || {}).filter(k => !/^(urusetia|vegetarian)$/i.test(k) && String(deptTables[k] || "").trim()).length;
+      if (rsPlan && !confirm("The table plan in Seating setup has unsaved changes. Staff will be seated by the last SAVED plan.\n\nPress Cancel, then Save the table plan first. Or OK to go on.")) return;
+      if (!planned && !confirm("No department has tables yet (Seating setup → Departments), so staff will get any free table.\n\nPress Cancel to set the department tables first, or OK to go on.")) return;
       if (!confirm("TEST ONLY\n\nRegister all " + todo.length + " staff who said Yes and are not registered yet? They get a lucky number and a table now.\n\nRemove them afterwards with Settings → Reset all data.")) return;
       /* how many phones press Register at the same moment: 1 = one at a time, 10–20 = the crowd at the door */
       const at = Math.max(1, Math.min(25, parseInt(prompt("How many registrations at the same time? (1 to 25)\n10 to 20 is like a crowd scanning the QR together.", "10"), 10) || 0));

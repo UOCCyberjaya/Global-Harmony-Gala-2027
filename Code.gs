@@ -585,7 +585,12 @@ function assignTable_(rows, dept, t) {
   for (let n = 1; n <= max; n++) if (ok(n) && !use[n]) return n;
   if (!t.count) { let n = max; while (skip.has(n)) n++; return n; }
   for (let n = 1; n <= max; n++) if (ok(n)) return n;
-  return '';
+  /* build 205: every table left is kept for other departments (a department missing from the plan, or a walk-in): rather than no
+     table at all, take a free seat at the table with the most free seats. VIP, committee and vegetarian tables are never used. */
+  const keep = new Set(t.reserved.concat((t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)]) || [], (t.deptMap && t.deptMap[norm_(VEG)]) || []));
+  let best = '', most = 0;
+  for (let n = 1; n <= max; n++) { const free = t.seats - (use[n] || 0); if (!keep.has(n) && free > most) { most = free; best = n; } }
+  return best;
 }
 /** Staff: seat everyone again from scratch, department by department (after the table details are confirmed). */
 function apiReassignTables(pin) {

@@ -1321,7 +1321,7 @@ function thumbs_() {
   const out = staffThumbs_();
   const sh = ss_().getSheetByName(PHOTOS);
   if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, PH_HEAD.length).getValues().forEach(x => {
-    const t = String(x[4] || '').indexOf('data:image/') === 0 ? String(x[4]) : (String(x[2] || '').length < 16000 && String(x[2] || '').indexOf('data:image/') === 0 ? String(x[2]) : '');
+    const t = String(x[4] || '').indexOf('data:image/') === 0 ? String(x[4]) : (String(x[2] || '').indexOf('data:image/') === 0 ? String(x[2]) : '')   /* no thumb: the photo itself (at most 49 000 characters), never no picture */;
     if (t) out[String(x[0]).trim()] = t; });
   return out;
 }
@@ -1635,8 +1635,9 @@ function apiSaveAwardPhoto(pin, id, name, photo, thumb) {
     const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]).trim()) : [];
     const i = ids.indexOf(id);
     if (!photo) { if (i >= 0) sh.deleteRow(i + 2); }
-    else if (i >= 0) sh.getRange(i + 2, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]);
-    else sh.appendRow([id, clean_(name), photo, new Date(), thumb]);
+    /* the nominee ID is written as plain text, so Sheets never turns an ID such as 01234567 or 12e45678 into a number (2026-12-16) */
+    else if (i >= 0) { sh.getRange(i + 2, 1).setNumberFormat('@'); sh.getRange(i + 2, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
+    else { const r = sh.getLastRow() + 1; sh.getRange(r, 1).setNumberFormat('@'); sh.getRange(r, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
     SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
   return apiAwardPhotos(pin);
@@ -1647,7 +1648,8 @@ function apiNominees(pin) {
   const th = thumbs_(), reg = {};
   rows_(ss_().getSheetByName(SHEET)).forEach(x => { if (idKey_(x[C.SID])) reg[idKey_(x[C.SID])] = x; });
   return nominees_().map(n => { const r = reg[idKey_(n.staffId)];
-    return { id: n.id, cat: n.cat, name: n.name || (r ? String(r[C.NAME]).trim() : ''), staffId: n.staffId, dept: n.dept || (r ? String(r[C.DEPT] || '') : ''), org: r ? String(r[C.ORG] || '') : n.org, photo: th[n.id] || '' }; });
+    /* staffId: the email or staff ID as the person registered it (the sheet keeps only the key, e.g. ARILCYBERJAYAEDUMY) */
+    return { id: n.id, cat: n.cat, name: n.name || (r ? String(r[C.NAME]).trim() : ''), staffId: r ? (String(r[C.EMAIL] || '').trim() || String(r[C.SID] || '').trim()) : n.staffId, dept: n.dept || (r ? String(r[C.DEPT] || '') : ''), org: r ? String(r[C.ORG] || '') : n.org, photo: th[n.id] || '' }; });
 }
 /** Counter staff: add (or update) a nominee from the registrations, with the photo taken at the counter. */
 function apiAddNominee(pin, o) {

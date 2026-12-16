@@ -1628,6 +1628,12 @@ body.bdshow .brand{display:none!important}
 .bd-lmid{flex:1;min-width:0}
 .bd-lmid b{display:block;color:#FFF3C4;font-family:var(--display);font-weight:800;font-size:clamp(1rem,1.9vw,2.1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-lmid small{display:block;color:#E9DEFF;font-size:clamp(.75rem,1.15vw,1.25rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* build 216: the King and Queen columns always share the screen equally (a long name used to widen the Queen column off the
+   right edge); names and departments wrap to a second line instead of being cut */
+.bd-lgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.bd-lcol{min-width:0}
+.bd-lmid b{white-space:normal!important;overflow-wrap:anywhere;line-height:1.12;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bd-lmid small{white-space:normal!important;line-height:1.2;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bd-bar{height:clamp(10px,1.6vh,18px);border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:.8vh}
 .bd-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#86D6FF,#C69BFF,#FF9CCB,#F2CF73);transition:width .8s ease}
 .bd-lv{font-family:var(--display);font-weight:800;color:#F2CF73;font-size:clamp(1.3rem,2.8vw,3rem);min-width:2.5ch;text-align:right}
@@ -2604,6 +2610,33 @@ body.bdshow .bd-qrrow{padding:2vh 3vw;border-radius:30px;background:linear-gradi
 body.bdshow .bd-lcol,body.bdshow .bd-bcard{background:linear-gradient(180deg,rgba(30,14,70,.6),rgba(20,10,48,.45));box-shadow:0 14px 40px rgba(0,0,0,.35)}
 body.bdshow .bd-slide.title .bd-crown{filter:drop-shadow(0 0 22px rgba(242,207,115,.55))}
 .bd-wcrown{display:block;margin:0 auto .8vh;filter:drop-shadow(0 0 16px rgba(242,207,115,.6));animation:crownDrop .9s .3s cubic-bezier(.2,1.5,.4,1) both,crownBob 3s 1.3s ease-in-out infinite alternate}
+/* build 216: the crown sits over the top edge of the winner's photo, so the photo gets the height */
+.bd-slide.rev .bd-wcrown{position:relative;z-index:4;width:clamp(56px,9.5vh,120px);margin-bottom:-4.9vh!important}
+.bd-slide.rev .bd-wcard .bd-pic img.bd-full{image-rendering:auto}
+.bd-slide.rev .bd-wcard .bd-wname{max-width:72vw;font-size:clamp(1.4rem,min(3.2vw,5.4vh),3.6rem)!important;line-height:1.08}
+/* build 216: nominee + winner photos sit in a gilded portrait frame (drawn inside the photo box, so slide sizes do not change):
+   a metallic gold moulding, a dark bevel line, four pink jewels at the corners and a slow light sweep along the gold */
+.bd-pic.nom,.bd-pic.big{--fr:clamp(10px,1.6vh,20px);border:0!important;border-radius:8px!important;isolation:isolate;
+  background:linear-gradient(135deg,#7a4c0e 0%,#f7e08f 14%,#b8862b 28%,#fff3c4 44%,#a8741f 58%,#f2cf73 74%,#fff1b8 86%,#7a4c0e 100%)!important}
+.bd-pic.big{--fr:clamp(13px,2.2vh,26px)}
+.bd-pic.nom img,.bd-pic.big img{inset:var(--fr)!important;width:calc(100% - 2 * var(--fr))!important;height:calc(100% - 2 * var(--fr))!important;border-radius:3px}
+.bd-pic.nom img.bd-blur,.bd-pic.big img.bd-blur{transform:none;clip-path:inset(0 round 3px)}
+.bd-pic.nom>span,.bd-pic.big>span{position:absolute;inset:var(--fr);display:grid;place-items:center;border-radius:3px;background:radial-gradient(circle at 50% 35%,#3a2380,#140a33)}
+.bd-pic.nom::before,.bd-pic.big::before{content:"";position:absolute;z-index:2;pointer-events:none;inset:calc(var(--fr) - 3px);border-radius:5px;border:1.5px solid rgba(255,248,214,.95);
+  box-shadow:0 0 0 2px rgba(74,40,6,.75),inset 0 0 0 1px rgba(74,40,6,.6),inset 0 0 18px rgba(0,0,0,.45)}
+.bd-pic.nom::after,.bd-pic.big::after{content:"";position:absolute;z-index:3;inset:0;pointer-events:none;border-radius:inherit;padding:var(--fr);
+  background:
+    radial-gradient(circle,#fff 0 9%,#ffc2e4 16%,#e3489a 34%,#7a1450 46%,transparent 52%) left top/calc(var(--fr) * 2.3) calc(var(--fr) * 2.3) no-repeat,
+    radial-gradient(circle,#fff 0 9%,#ffc2e4 16%,#e3489a 34%,#7a1450 46%,transparent 52%) right top/calc(var(--fr) * 2.3) calc(var(--fr) * 2.3) no-repeat,
+    radial-gradient(circle,#fff 0 9%,#ffc2e4 16%,#e3489a 34%,#7a1450 46%,transparent 52%) left bottom/calc(var(--fr) * 2.3) calc(var(--fr) * 2.3) no-repeat,
+    radial-gradient(circle,#fff 0 9%,#ffc2e4 16%,#e3489a 34%,#7a1450 46%,transparent 52%) right bottom/calc(var(--fr) * 2.3) calc(var(--fr) * 2.3) no-repeat,
+    linear-gradient(115deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) -150% 0/250% 100% no-repeat;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:bdFrameSweep 4.5s 1.2s ease-in-out infinite}
+@keyframes bdFrameSweep{0%{background-position:left top,right top,left bottom,right bottom,-150% 0}55%,100%{background-position:left top,right top,left bottom,right bottom,250% 0}}
+body.bdshow .bd-pic.nom{box-shadow:0 0 0 1px rgba(74,40,6,.8),0 0 28px rgba(242,207,115,.45),0 18px 50px rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){ .bd-pic.nom::after,.bd-pic.big::after{animation:none} }
+html.lite .bd-pic.nom::after,html.lite .bd-pic.big::after{animation:none}
 .bd-slide.rev.on .bd-wcard{padding:1.2vh 1.6vw 1.5vh;border-radius:28px;background:linear-gradient(180deg,rgba(30,14,70,.55),rgba(20,10,48,.4));border:1px solid rgba(242,207,115,.4);box-shadow:0 18px 60px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){ .bd-ev,.bd-wcrown{animation:none!important} }
 /* ===== dashboard fills the screen (no empty bands left and right) ===== */
@@ -3147,7 +3180,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 215 and Code.gs on 2026-12-16 22:33. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 216 and Code.gs on 2026-12-16 22:45. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -4814,34 +4847,64 @@ function apiSaveAwardSettings(pin, o) {
 /* ------------------------------------------------------------------ */
 function apiAwardPhotos(pin) {
   apiCheckPin(pin);
-  const sh = ss_().getSheetByName(PHOTOS), out = {};
-  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, PH_HEAD.length).getValues().forEach(x => { if (String(x[0]).trim() && String(x[2]).indexOf('data:image/') === 0) out[String(x[0]).trim()] = String(x[2]); });
+  const sh = ss_().getSheetByName(PHOTOS), out = {}, hd = {};
+  /* build 216: the list carries the normal photo; "_hd" names the photos that also have a full-resolution copy (fetched one
+     at a time by the Best Dress screen with apiAwardPhotoHD, for the LED screen), with a version so a new upload is fetched again */
+  if (sh && sh.getLastRow() > 1) {
+    const width = Math.min(sh.getLastColumn(), PH_HEAD.length + 1);
+    sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues().forEach(x => { const id = String(x[0]).trim();
+      if (id && String(x[2]).indexOf('data:image/') === 0) { out[id] = String(x[2]); const h1 = String(x[PH_HEAD.length] || ''); if (h1.indexOf('data:image/') === 0) hd[id] = 'A' + String(x[3]) + ':' + h1.length; } });
+  }
   /* nominees and voted-for staff without an award photo: their registration photo */
   const need = {};
   nominees_().forEach(n => { if (!out[n.id] && idKey_(n.staffId)) need[n.id] = idKey_(n.staffId); });
   const people = {}; candidates_('').forEach(c => { people[c.id] = c.sid; });
   votes_().forEach(x => { const id = String(x[4]); if (!out[id] && people[id]) need[id] = people[id]; });
   const ph = staffPhotos_(Object.values(need));
-  Object.keys(need).forEach(id => { const p = ph[need[id]]; if (p && p.photo) out[id] = p.photo; });
+  Object.keys(need).forEach(id => { const p = ph[need[id]]; if (!p || !p.photo) return;
+    out[id] = p.photo; });   /* registration photos: already the HD copy when there is one (other screens use this list too) */
+  if (Object.keys(hd).length) out._hd = hd;
   return out;
 }
-function apiSaveAwardPhoto(pin, id, name, photo, thumb) {
+/** Staff: the full-resolution photo of one nominee, for the LED screen (build 216). */
+function apiAwardPhotoHD(pin, id) {
+  apiCheckPin(pin);
+  id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40); if (!id) return { photo: '' };
+  const sh = ss_().getSheetByName(PHOTOS);
+  if (sh && sh.getLastRow() > 1) {
+    const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]).trim()), i = ids.indexOf(id);
+    if (i >= 0) {
+      const width = Math.min(sh.getLastColumn(), PH_HEAD.length + HD_COLS);
+      const v = sh.getRange(i + 2, 1, 1, width).getValues()[0], full = v.slice(PH_HEAD.length).map(p => String(p || '')).join('');
+      return { photo: full.indexOf('data:image/') === 0 ? full : String(v[2] || '') };
+    }
+  }
+  /* no award photo: the registration photo (HD copy when there is one) of the nominee or voted-for staff member */
+  let sid = ''; nominees_().forEach(n => { if (n.id === id && idKey_(n.staffId)) sid = idKey_(n.staffId); });
+  if (!sid) candidates_('').forEach(c => { if (c.id === id) sid = c.sid; });
+  const p = sid ? staffPhotos_([sid])[sid] : null;
+  return { photo: p ? p.photo || '' : '' };
+}
+function apiSaveAwardPhoto(pin, id, name, photo, thumb, hd) {
   apiCheckPin(pin);
   id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40); photo = String(photo || '');
   if (!id) throw new Error('Choose a nominee first.');
   if (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(photo)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
   if (photo.length > 49000) throw new Error('That photo is too large. Please choose a smaller picture.');
   thumb = String(thumb || ''); if (thumb && (thumb.length > 20000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(thumb))) thumb = '';
+  /* build 216: the full-resolution copy (up to 1600 px) is kept too, split over HD1-HD10 like registration photos, for the LED screen */
+  hd = photo ? hdOk_(hd) : ''; const parts = []; for (let k = 0; k < HD_COLS; k++) parts.push(hd ? hd.substr(k * HD_PART, HD_PART) : '');
   const lock = lockOrFail_();
   try {
     const sh = ss_().getSheetByName(PHOTOS);
+    if (sh.getLastColumn() < PH_HEAD.length + HD_COLS) { const heads = []; for (let k = 1; k <= HD_COLS; k++) heads.push('HD' + k); sh.getRange(1, PH_HEAD.length + 1, 1, HD_COLS).setValues([heads]).setFontWeight('bold'); }
     if (typeof sh.getLastColumn === 'function' && sh.getLastColumn() < PH_HEAD.length) sh.getRange(1, PH_HEAD.length).setValue('Thumb').setFontWeight('bold');
     const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]).trim()) : [];
     const i = ids.indexOf(id);
     if (!photo) { if (i >= 0) sh.deleteRow(i + 2); }
     /* the nominee ID is written as plain text, so Sheets never turns an ID such as 01234567 or 12e45678 into a number (2026-12-16) */
-    else if (i >= 0) { sh.getRange(i + 2, 1).setNumberFormat('@'); sh.getRange(i + 2, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
-    else { const r = sh.getLastRow() + 1; sh.getRange(r, 1).setNumberFormat('@'); sh.getRange(r, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
+    else { const r = i >= 0 ? i + 2 : sh.getLastRow() + 1, row = [id, clean_(name), photo, new Date(), thumb].concat(parts);
+      sh.getRange(r, 1).setNumberFormat('@'); sh.getRange(r, PH_HEAD.length + 1, 1, HD_COLS).setNumberFormat('@'); sh.getRange(r, 1, 1, row.length).setValues([row]); }
     SpreadsheetApp.flush(); try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}   /* the voting page shows the new photo at once */
   } finally { lock.releaseLock(); }
   return apiAwardPhotos(pin);
@@ -4875,7 +4938,7 @@ function apiAddNominee(pin, o) {
     else ns.getRange(ns.getLastRow() + 1, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
     SpreadsheetApp.flush(); NOM_CACHE = null; cacheDrop_();   /* the vote pick list (votePool) is rebuilt at once */
   } finally { lock.releaseLock(); }
-  if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb);
+  if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb, o.hd);
   return apiNominees(pin);
 }
 function apiRemoveNominee(pin, id, cat) {
@@ -5069,7 +5132,7 @@ function doPost(e) {
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
-    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSetMeal: apiSetMeal, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSetMeal: apiSetMeal, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiAwardPhotoHD: apiAwardPhotoHD, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
     apiJotform: apiJotform, apiSaveJotform: apiSaveJotform,
     apiSongList: apiSongList, apiSongGet: apiSongGet, apiSongPut: apiSongPut, apiSongDelete: apiSongDelete,
     apiRsvpFile: apiRsvpFile, apiSaveRsvpFile: apiSaveRsvpFile
@@ -5115,7 +5178,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "215";
+const APP_BUILD = "216";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -8745,6 +8808,9 @@ function viewBestDress(pin){
      portrait frame, as big as the screen allows; the card is as wide as the photo and the name and department wrap inside
      that width, so a long name never makes a card wider than its photo or pushes a card off the screen */
   const portH = (n, h) => "min(" + h + "vh, calc(100vh - 500px), calc((92vw - " + (n - 1) * 2.4 + "vw) / " + n + " * 1.333 - 3vw))";
+  /* build 216: the winner's photo as big as the screen allows (for the LED screen); a tie keeps the smaller side-by-side size */
+  const winH = "min(62vh, calc(92vh - 380px))";
+  const winFit = n => n === 1 ? "height:" + winH + ";width:calc(" + winH + " * .75)" : fitH(n, 40);
   const cardW = n => "--pw:calc(" + portH(n, n > 3 ? 46 : 57) + " * .75)";
   const fitW = (n, h) => "height:" + portH(n, h) + ";width:calc(" + portH(n, h) + " * .75)";
   const liveRows = {};
@@ -8810,7 +8876,7 @@ function viewBestDress(pin){
         waitP = prepReveal();
       } else {
         c = slide("rev on " + cat.toLowerCase(), [heading(label(cat), null, true),
-          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, royalIcon(cat, "bd-crown sm bd-wcrown"), pic(n, "big", fitH(W.length, 40)), fx("b", "bd-wname", n.name, .9),
+          W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, royalIcon(cat, "bd-crown sm bd-wcrown"), pic(n, "big", winFit(W.length)), fx("b", "bd-wname", n.name, .9),
             el("p", {class:"bd-wmeta bd-up", style:"animation-delay:1.5s"}, el("span", {text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")}))))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
       }
     } else if (k === "both"){

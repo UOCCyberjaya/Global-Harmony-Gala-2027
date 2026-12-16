@@ -1664,34 +1664,64 @@ function apiSaveAwardSettings(pin, o) {
 /* ------------------------------------------------------------------ */
 function apiAwardPhotos(pin) {
   apiCheckPin(pin);
-  const sh = ss_().getSheetByName(PHOTOS), out = {};
-  if (sh && sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, PH_HEAD.length).getValues().forEach(x => { if (String(x[0]).trim() && String(x[2]).indexOf('data:image/') === 0) out[String(x[0]).trim()] = String(x[2]); });
+  const sh = ss_().getSheetByName(PHOTOS), out = {}, hd = {};
+  /* build 216: the list carries the normal photo; "_hd" names the photos that also have a full-resolution copy (fetched one
+     at a time by the Best Dress screen with apiAwardPhotoHD, for the LED screen), with a version so a new upload is fetched again */
+  if (sh && sh.getLastRow() > 1) {
+    const width = Math.min(sh.getLastColumn(), PH_HEAD.length + 1);
+    sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues().forEach(x => { const id = String(x[0]).trim();
+      if (id && String(x[2]).indexOf('data:image/') === 0) { out[id] = String(x[2]); const h1 = String(x[PH_HEAD.length] || ''); if (h1.indexOf('data:image/') === 0) hd[id] = 'A' + String(x[3]) + ':' + h1.length; } });
+  }
   /* nominees and voted-for staff without an award photo: their registration photo */
   const need = {};
   nominees_().forEach(n => { if (!out[n.id] && idKey_(n.staffId)) need[n.id] = idKey_(n.staffId); });
   const people = {}; candidates_('').forEach(c => { people[c.id] = c.sid; });
   votes_().forEach(x => { const id = String(x[4]); if (!out[id] && people[id]) need[id] = people[id]; });
   const ph = staffPhotos_(Object.values(need));
-  Object.keys(need).forEach(id => { const p = ph[need[id]]; if (p && p.photo) out[id] = p.photo; });
+  Object.keys(need).forEach(id => { const p = ph[need[id]]; if (!p || !p.photo) return;
+    out[id] = p.photo; });   /* registration photos: already the HD copy when there is one (other screens use this list too) */
+  if (Object.keys(hd).length) out._hd = hd;
   return out;
 }
-function apiSaveAwardPhoto(pin, id, name, photo, thumb) {
+/** Staff: the full-resolution photo of one nominee, for the LED screen (build 216). */
+function apiAwardPhotoHD(pin, id) {
+  apiCheckPin(pin);
+  id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40); if (!id) return { photo: '' };
+  const sh = ss_().getSheetByName(PHOTOS);
+  if (sh && sh.getLastRow() > 1) {
+    const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]).trim()), i = ids.indexOf(id);
+    if (i >= 0) {
+      const width = Math.min(sh.getLastColumn(), PH_HEAD.length + HD_COLS);
+      const v = sh.getRange(i + 2, 1, 1, width).getValues()[0], full = v.slice(PH_HEAD.length).map(p => String(p || '')).join('');
+      return { photo: full.indexOf('data:image/') === 0 ? full : String(v[2] || '') };
+    }
+  }
+  /* no award photo: the registration photo (HD copy when there is one) of the nominee or voted-for staff member */
+  let sid = ''; nominees_().forEach(n => { if (n.id === id && idKey_(n.staffId)) sid = idKey_(n.staffId); });
+  if (!sid) candidates_('').forEach(c => { if (c.id === id) sid = c.sid; });
+  const p = sid ? staffPhotos_([sid])[sid] : null;
+  return { photo: p ? p.photo || '' : '' };
+}
+function apiSaveAwardPhoto(pin, id, name, photo, thumb, hd) {
   apiCheckPin(pin);
   id = String(id || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40); photo = String(photo || '');
   if (!id) throw new Error('Choose a nominee first.');
   if (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(photo)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
   if (photo.length > 49000) throw new Error('That photo is too large. Please choose a smaller picture.');
   thumb = String(thumb || ''); if (thumb && (thumb.length > 20000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(thumb))) thumb = '';
+  /* build 216: the full-resolution copy (up to 1600 px) is kept too, split over HD1-HD10 like registration photos, for the LED screen */
+  hd = photo ? hdOk_(hd) : ''; const parts = []; for (let k = 0; k < HD_COLS; k++) parts.push(hd ? hd.substr(k * HD_PART, HD_PART) : '');
   const lock = lockOrFail_();
   try {
     const sh = ss_().getSheetByName(PHOTOS);
+    if (sh.getLastColumn() < PH_HEAD.length + HD_COLS) { const heads = []; for (let k = 1; k <= HD_COLS; k++) heads.push('HD' + k); sh.getRange(1, PH_HEAD.length + 1, 1, HD_COLS).setValues([heads]).setFontWeight('bold'); }
     if (typeof sh.getLastColumn === 'function' && sh.getLastColumn() < PH_HEAD.length) sh.getRange(1, PH_HEAD.length).setValue('Thumb').setFontWeight('bold');
     const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]).trim()) : [];
     const i = ids.indexOf(id);
     if (!photo) { if (i >= 0) sh.deleteRow(i + 2); }
     /* the nominee ID is written as plain text, so Sheets never turns an ID such as 01234567 or 12e45678 into a number (2026-12-16) */
-    else if (i >= 0) { sh.getRange(i + 2, 1).setNumberFormat('@'); sh.getRange(i + 2, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
-    else { const r = sh.getLastRow() + 1; sh.getRange(r, 1).setNumberFormat('@'); sh.getRange(r, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
+    else { const r = i >= 0 ? i + 2 : sh.getLastRow() + 1, row = [id, clean_(name), photo, new Date(), thumb].concat(parts);
+      sh.getRange(r, 1).setNumberFormat('@'); sh.getRange(r, PH_HEAD.length + 1, 1, HD_COLS).setNumberFormat('@'); sh.getRange(r, 1, 1, row.length).setValues([row]); }
     SpreadsheetApp.flush(); try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}   /* the voting page shows the new photo at once */
   } finally { lock.releaseLock(); }
   return apiAwardPhotos(pin);
@@ -1725,7 +1755,7 @@ function apiAddNominee(pin, o) {
     else ns.getRange(ns.getLastRow() + 1, 1, 1, N_HEAD.length).setNumberFormat('@').setValues([row]);
     SpreadsheetApp.flush(); NOM_CACHE = null; cacheDrop_();   /* the vote pick list (votePool) is rebuilt at once */
   } finally { lock.releaseLock(); }
-  if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb);
+  if (o.photo) apiSaveAwardPhoto(pin, id, name, o.photo, o.thumb, o.hd);
   return apiNominees(pin);
 }
 function apiRemoveNominee(pin, id, cat) {
@@ -1919,7 +1949,7 @@ function doPost(e) {
     apiDrawState: apiDrawState, apiDraw: apiDraw, apiWinnerAction: apiWinnerAction, apiRemoveNumbers: apiRemoveNumbers,
     apiSaveDrawSettings: apiSaveDrawSettings, apiSavePrizes: apiSavePrizes, apiReset: apiReset,
     apiVoteConfig: apiVoteConfig, apiVoteCheck: apiVoteCheck, apiVoteList: apiVoteList, apiSetVoteFrom: apiSetVoteFrom, apiSaveStaffList: apiSaveStaffList, apiVote: apiVote, apiAwardsState: apiAwardsState,
-    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSetMeal: apiSetMeal, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
+    apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSetMeal: apiSetMeal, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiAwardPhotoHD: apiAwardPhotoHD, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
     apiJotform: apiJotform, apiSaveJotform: apiSaveJotform,
     apiSongList: apiSongList, apiSongGet: apiSongGet, apiSongPut: apiSongPut, apiSongDelete: apiSongDelete,
     apiRsvpFile: apiRsvpFile, apiSaveRsvpFile: apiSaveRsvpFile

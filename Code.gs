@@ -189,7 +189,20 @@ function cached_(key, seconds, build) {
   try { c.put(key, JSON.stringify(v), seconds); } catch (e) {}
   return v;
 }
-function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig', 'settings', 'votePool', 'staffList', 'seatsList']); } catch (e) {} }
+function cacheDrop_() { try { CacheService.getScriptCache().removeAll(['apiConfig', 'apiVoteConfig', 'settings', 'votePool', 'staffList', 'seatsList', 'voteListBase']); } catch (e) {} }
+/* build 206: like cached_, for a value larger than the cache's 100 KB limit (the voting list with nominee photos):
+   kept in 60 000-character pieces; the key itself holds the number of pieces, so dropping the key drops the value */
+function bigCached_(key, seconds, build) {
+  const c = CacheService.getScriptCache();
+  try { const n = parseInt(c.get(key), 10);
+    if (n > 0) { const keys = []; for (let i = 0; i < n; i++) keys.push(key + '_' + i);
+      const got = c.getAll(keys); if (keys.every(k => got[k] != null)) return JSON.parse(keys.map(k => got[k]).join('')); } } catch (e) {}
+  const v = build();
+  try { const str = JSON.stringify(v), parts = {}; let n = 0;
+    for (let i = 0; i < str.length; i += 60000) parts[key + '_' + (n++)] = str.slice(i, i + 60000);
+    if (n > 0 && n <= 40) { c.putAll(parts, seconds); c.put(key, String(n), seconds); } } catch (e) {}
+  return v;
+}
 
 function ssBuild_() {
   const props = PropertiesService.getScriptProperties();
@@ -764,6 +777,7 @@ function apiSetMyPhoto(form) {
   if (!imgOk_(form.photo, 49000)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
   const lock = lockOrFail_();
   try { savePhoto_(sid, String(x[C.NAME]), form.photo, form.thumb, form.hd); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+  try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}   /* build 206: a nominee's new photo shows on the voting page at once */
   return { ok: true };
 }
 /** Staff: a winner's photo for the big screen. */
@@ -1398,9 +1412,24 @@ function genderOf_(name, col) {
   return f && !m ? 'Female' : m && !f ? 'Male' : '';
 }
 /** Public: the voting list (King = men, Queen = women) and, when a lucky number is given, whether that person has voted. */
+/* LOAD (build 206): everyone opens the voting page the moment voting opens. The pick list (names and nominee photos)
+   is the same for every phone, so it is built once and kept in the script cache for 20 s (dropped at once when settings,
+   nominees or photos change); each phone then only looks up whether it has voted. */
 function apiVoteList(form) {
   const s = settings_(), labels = awardLabels_(s);
   if (!yes_(s['Voting open'], 'NO')) return { open: false, labels: labels };
+  const out = bigCached_('voteListBase', 20, voteListBuild_);
+  const no = parseInt(form && form.luckyNo, 10);
+  if (no) { const me = rows_(ss_().getSheetByName(SHEET)).find(x => String(x[C.NAME]).trim() && pkey_(x) && Number(x[C.NO]) === no);
+    if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; }
+  } else if (form && form.deviceId) {   /* scan-and-vote: has this phone voted already? */
+    try { const v = voterByDevice_(form.deviceId), mine = votes_().filter(x => idKey_(x[1]) === v.sid);
+      out.me = { name: v.name, voted: { KING: mine.some(x => x[3] === 'KING'), QUEEN: mine.some(x => x[3] === 'QUEEN') } }; } catch (e) {}
+  }
+  return out;
+}
+function voteListBuild_() {
+  const s = settings_(), labels = awardLabels_(s);
   const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() && pkey_(x));
   const list = regs.map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', staffId: idKey_(x[C.SID]), g: genderOf_(x[C.NAME], x[C.GENDER]) }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -1408,13 +1437,6 @@ function apiVoteList(form) {
   if (nomMode_()) {   /* nominees chosen by the committee, with their photos */
     const th = thumbs_(), one = cat => pool_(cat, '').slice(0, 40).map(n => ({ id: n.id, name: n.name, dept: n.dept || '', staffId: n.sid || '', photo: th[n.id] || '' }));
     out = { open: true, labels: labels, nominees: true, kings: one('KING'), queens: one('QUEEN') };
-  }
-  const no = parseInt(form && form.luckyNo, 10);
-  if (no) { const me = regs.find(x => Number(x[C.NO]) === no);
-    if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; } }
-  else if (form && form.deviceId) {   /* scan-and-vote: has this phone voted already? */
-    try { const v = voterByDevice_(form.deviceId), mine = votes_().filter(x => idKey_(x[1]) === v.sid);
-      out.me = { name: v.name, voted: { KING: mine.some(x => x[3] === 'KING'), QUEEN: mine.some(x => x[3] === 'QUEEN') } }; } catch (e) {}
   }
   return out;
 }
@@ -1665,7 +1687,7 @@ function apiSaveAwardPhoto(pin, id, name, photo, thumb) {
     /* the nominee ID is written as plain text, so Sheets never turns an ID such as 01234567 or 12e45678 into a number (2026-12-16) */
     else if (i >= 0) { sh.getRange(i + 2, 1).setNumberFormat('@'); sh.getRange(i + 2, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
     else { const r = sh.getLastRow() + 1; sh.getRange(r, 1).setNumberFormat('@'); sh.getRange(r, 1, 1, PH_HEAD.length).setValues([[id, clean_(name), photo, new Date(), thumb]]); }
-    SpreadsheetApp.flush();
+    SpreadsheetApp.flush(); try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}   /* the voting page shows the new photo at once */
   } finally { lock.releaseLock(); }
   return apiAwardPhotos(pin);
 }

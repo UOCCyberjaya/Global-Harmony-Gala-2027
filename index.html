@@ -2831,6 +2831,52 @@ html.lite .ld-start-title{animation:fadeUp .9s .7s ease both,titleZoomL 2.4s 1.6
 html.lite .ld-start-go, html.lite .awn-go.show{animation:none!important;box-shadow:0 0 0 6px rgba(242,207,115,.15),0 12px 40px -10px rgba(242,207,115,.9)}
 html.lite .bd-wcard .bd-pic{animation:none!important}
 html.lite .cele-rise{display:none!important}
+/* ===== build 187: dashboard in the Hallmark look (user 2026-12-16) =====
+   Kept: the banner with the logos, the purple and gold theme, the ballroom background, every button and function.
+   Changed: menu line icons and sentence-case group names, tonight's two switches in their own row,
+   the four figures in one flat row, headings and table heads in normal case. Dashboard only (body.dashmode). */
+html body.dashmode .sb .sb-sec, html body.dashmode.sb-rail .sb .sb-sec, html body.dashmode.sb-rail.sb-pin .sb .sb-sec{background:none!important;color:#CDBBF2!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;text-shadow:none!important;text-align:left!important;font-size:.75rem!important;padding:.7rem .75rem .25rem!important;margin:0!important;border:0!important;border-radius:0!important}
+html body.dashmode.sb-rail:not(.sb-pin) .sb:not(.hov):not(:focus-within) .sb-sec{color:transparent!important}
+html body.dashmode.sb-rail .sb:not(.hov):not(:focus-within) .sb-sec::after{background:rgba(242,207,115,.3)!important;height:1px!important;margin-top:0!important}
+html body.dashmode.sb-rail.sb-pin .sb .sb-sec::after{display:none!important}
+html body.dashmode .sb .sb-i.sb-svg, html body.dashmode.sb-rail .sb .sb-i.sb-svg{background:none!important;box-shadow:none!important;color:var(--gold);width:30px!important;height:30px!important;border-radius:8px!important;display:grid!important;place-items:center}
+html body.dashmode .sb .sb-item.t-danger .sb-i.sb-svg{color:#FF8FA3}
+html body.dashmode .sb .sb-item:hover .sb-i.sb-svg{transform:none;background:rgba(242,207,115,.12)!important}
+html body.dashmode .sb .sb-i.sb-svg svg{display:block}
+
+html body.dashmode .db-tonight{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:0 0 1.1rem}
+html body.dashmode .db-sw-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.25rem;border:1px solid rgba(242,207,115,.35);border-radius:18px;background:rgba(26,14,58,.82);min-width:0}
+html body.dashmode .db-sw-t{min-width:0}
+html body.dashmode .db-sw-row h2{margin:0;font-family:"Montserrat",system-ui,sans-serif;font-size:1.05rem!important;font-weight:700;letter-spacing:0!important;text-transform:none!important;color:#FFF6E0}
+html body.dashmode .db-sw-row p{margin:.2rem 0 0;font-size:.85rem;color:#D9CCF5}
+html body.dashmode .db-sw-row .db-live{display:inline-flex;margin:.35rem 0 0;font-size:.8rem}
+html body.dashmode .db-sw-row .db-live:not(.off){color:#FF4D6D}
+html body.dashmode .db-sw-row .reg-pill{flex:none;min-height:44px;padding:.35rem 1.1rem .35rem .5rem!important;gap:.6rem;font-size:.95rem!important;font-weight:700;letter-spacing:0!important}
+html body.dashmode .db-sw-row .reg-pill i{width:30px;height:30px;box-shadow:none}
+html body.dashmode .db-sw-row .reg-pill:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+html body.dashmode .db-tiles.db-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 1.2rem;padding:1rem 1.25rem;border:1px solid rgba(242,207,115,.35);border-radius:18px;background:rgba(26,14,58,.82)}
+html body.dashmode .db-figs .db-tile{background:none!important;border:0!important;border-left:1px solid rgba(242,207,115,.28)!important;border-radius:0!important;box-shadow:none!important;padding:.2rem 1.25rem!important;align-items:flex-start;gap:0;transform:none}
+html body.dashmode .db-figs .db-tile:first-child{border-left:0!important;padding-left:.2rem!important}
+html body.dashmode .db-figs .db-tile-i{display:none!important}
+html body.dashmode .db-figs .db-tile-t{gap:.15rem}
+html body.dashmode .db-figs .db-tile-n{order:2;font-size:clamp(1.9rem,2.4vw,2.5rem)!important}
+html body.dashmode .db-figs .db-tile-l{order:1;font-size:.85rem!important;color:#E9DEFF}
+html body.dashmode .db-figs .rs-tile-sub{order:3}
+html body.dashmode .db-figs .db-tile-rsvp{cursor:pointer}
+html body.dashmode .db-figs .db-tile-rsvp:hover{background:rgba(242,207,115,.07)!important}
+html body.dashmode .db-figs .db-tile-rsvp:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+html body.dashmode .card h2, html body.dashmode .db-main .card h2, html body.dashmode .db-vote h2, html body.dashmode h2.db-sec, html body.dashmode .db-settings summary span:first-child{text-transform:none!important;letter-spacing:0!important}
+html body.dashmode .db-main .card h2, html body.dashmode .db-vote h2{font-size:1.15rem!important}
+html body.dashmode .db-tbl th{text-transform:none!important;letter-spacing:0!important;font-size:.82rem!important}
+
+@media (max-width:1100px){ html body.dashmode .db-tiles.db-figs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1rem} html body.dashmode .db-figs .db-tile:nth-child(3){border-left:0!important;padding-left:.2rem!important} }
+@media (max-width:900px){ html body.dashmode .db-tonight{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:640px){
+  html body.dashmode .db-sw-row{flex-direction:column;align-items:flex-start}
+  html body.dashmode .db-figs .db-tile{flex-direction:column;padding:.2rem .75rem!important}
+}
 </style>
 </head>
 <body>
@@ -2948,7 +2994,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "186";
+const APP_BUILD = "187";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -5169,9 +5215,32 @@ function viewDashboard(){
   /* open a menu card and bring it into view; scroll again once its content has loaded (a re-render can cancel a smooth scroll) */
   const showCard = (card, paint) => { card.open = true; const go = () => card.scrollIntoView({block:"start"});   /* an instant jump: a smooth scroll stalls on a busy laptop */
     requestAnimationFrame(go); const p = paint && paint(); if (p && p.then) p.then(() => { if (Math.abs(card.getBoundingClientRect().top) > 40) go(); }, () => {}); };
+  /* build 187 (Hallmark look): line icons in the menu instead of emoji; an emoji with no icon here still shows as before */
+  const SB_ICO = {"📝":'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    "📲":'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7M14 20h3"/>',
+    "🖥️":'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/>',
+    "🪑":'<circle cx="12" cy="12" r="4"/><circle cx="12" cy="3.5" r="1.5"/><circle cx="12" cy="20.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="20.5" cy="12" r="1.5"/>',
+    "🛠️":'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    "✅":'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+    "🏢":'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1.5 6 4"/>',
+    "🎰":'<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    "👑":'<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+    "📸":'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    "🗳️":'<path d="M4 14h16v7H4zM8 14l-1-9h10l-1 9M9.5 9.5l2 2 3.5-3.5"/>',
+    "⚙️":'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    "🎁":'<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
+    "📊":'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
+    "🎵":'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    "📥":'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+    "🗑️":'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+    "🚪":'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>'};
+  const sbIcon = icon => { const s = el("span", {class:"sb-i", "aria-hidden":"true"});
+    if (SB_ICO[icon]){ s.classList.add("sb-svg"); s.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + SB_ICO[icon] + '</svg>'; }
+    else s.textContent = icon;
+    return s; };
   const sideItem = (icon, text, act, tone) => { const isLink = typeof act === "string";   /* "" = the staff registration page */
     const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { act(); if (innerWidth < 900) setSide(false); }},
-      el("span", {class:"sb-i", "aria-hidden":"true", text:icon}), el("span", {class:"sb-t", text:text}));
+      sbIcon(icon), el("span", {class:"sb-t", text:text}));
     if (tone) it.classList.add("t-" + tone); return it; };
   /* registration open / closed, right in the menu */
   let regOpen = B.open !== false;
@@ -5184,7 +5253,7 @@ function viewDashboard(){
     paintReg(next);
     if (undoing) toast(msg); else undoToast(msg, () => { regSw._undoing = true; regSw.click(); });
     saveSwitch(regSw, () => call("apiSaveRegSettings", PIN.get(), {open:next}), null, () => { paintReg(!next); }); }});
-  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Registration OPEN" : "Registration CLOSED"})); regSw.title = on ? "Click to close registration" : "Click to open registration";
+  function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Open" : "Closed"})); regSw.title = on ? "Click to close registration" : "Click to open registration";
     regSw.setAttribute("role", "switch"); regSw.setAttribute("aria-checked", on ? "true" : "false"); regSw.setAttribute("aria-label", "Registration " + (on ? "open, click to close" : "closed, click to open")); }
   paintReg(regOpen);
   call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
@@ -5197,7 +5266,7 @@ function viewDashboard(){
       if (!outPop.hidden){ outPop.hidden = true; return; }
       const b = outBtn.getBoundingClientRect(); outPop.hidden = false;
       outPop.style.left = Math.round(b.right + 10) + "px"; outPop.style.top = Math.max(10, Math.min(innerHeight - outPop.offsetHeight - 10, Math.round(b.bottom - outPop.offsetHeight))) + "px"; }},
-    el("span", {class:"sb-i", "aria-hidden":"true", text:"🚪"}), el("span", {class:"sb-t", text:"Logout"}));
+    sbIcon("🚪"), el("span", {class:"sb-t", text:"Logout"}));
   document.addEventListener("click", e => { if (!outPop.hidden && !outPop.contains(e.target)) outPop.hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "Escape") outPop.hidden = true; });
   document.body.append(outPop);
@@ -5320,7 +5389,7 @@ function viewDashboard(){
   const vPill = el("button", {class:"reg-pill vote-pill", type:"button", title:"Open or close King & Queen voting", onclick:() => vBtn.click()});
   function paintVote(open){ vOpen = !!open;
     vBig.textContent = open ? "OPEN" : "CLOSED";
-    vPill.classList.toggle("off", !open); vPill.innerHTML = ""; vPill.append(el("i", {"aria-hidden":"true"}), el("span", {text: open ? "Voting OPEN" : "Voting CLOSED"}));
+    vPill.classList.toggle("off", !open); vPill.innerHTML = ""; vPill.append(el("i", {"aria-hidden":"true"}), el("span", {text: open ? "Open" : "Closed"}));
     vPill.title = open ? "Voting is live: click to close voting" : "Click to open voting";
     vPill.setAttribute("role", "switch"); vPill.setAttribute("aria-checked", open ? "true" : "false"); vPill.setAttribute("aria-label", "King & Queen voting " + (open ? "open, click to close" : "closed, click to open")); vState.textContent = "Voting: " + (open ? "OPEN" : "CLOSED"); vState.classList.toggle("on", !!open); vBtn.textContent = open ? "■ Close voting" : "▶ Open voting"; vBtn.classList.toggle("stop", !!open); }
   const voteCtl = el("div", {class:"vc"}, vState, vBtn, el("button", {class:"btn vc-ref", type:"button", text:"↻ Refresh", onclick:() => { load(); loadVotes(); toast("Updated."); }}));
@@ -5349,10 +5418,13 @@ function viewDashboard(){
     rsvpTile.title = "RSVP list: " + rsvp.file + " · " + rsvp.at;
   }
   paintRsvpTile();
-  const tiles = el("section", {class:"db-tiles"},
-    el("div", {class:"db-tile t-teal db-tile-reg"}, el("span", {class:"db-tile-i", "aria-hidden":"true", text:"👥"}),
-      el("div", {class:"db-tile-t"}, totalNum, el("p", {class:"db-tile-l", text:"Staff registered"}), el("div", {class:"db-live-row"}, live, regSw)),
-      el("div", {class:"db-tile-t db-tile-vote2"}, el("div", {class:"vt2-head"}, el("span", {class:"vt2-crown", "aria-hidden":"true", text:"👑"}), el("p", {class:"vt2-title", text:"King & Queen"}), el("span", {class:"vt2-sub", text:"Vote"})), el("div", {class:"db-live-row"}, vPill))),
+  /* build 187 (Hallmark look): tonight's two switches get their own row; the four figures sit in one flat row under them.
+     Same elements (live, regSw, vPill, totalNum, drawNum, voteNum, rsvpTile), so every click and refresh works as before. */
+  const tonight = el("section", {class:"db-tonight", "aria-label":"Tonight's switches"},
+    el("div", {class:"db-sw-row"}, el("div", {class:"db-sw-t"}, el("h2", {text:"Registration"}), el("p", {text:"Staff scan the QR and register."}), live), regSw),
+    el("div", {class:"db-sw-row"}, el("div", {class:"db-sw-t"}, el("h2", {text:"King & Queen voting"}), el("p", {text:"Opens the voting QR on the Best Dress screen."})), vPill));
+  const tiles = el("section", {class:"db-tiles db-figs"},
+    tile("👥", totalNum, "Staff registered", null, "teal"),
     tile("🎁", drawNum, "Prizes drawn", drawInfo, "gold"),
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
     rsvpTile);
@@ -5406,6 +5478,7 @@ function viewDashboard(){
   { const c = peek("apiDrawState", PIN.get()); if (c){ const tot = c.prizes.reduce((a, x) => a + (Number(x.qty) || 0), 0), left = c.prizes.reduce((a, x) => a + (Number(x.remaining) || 0), 0); drawNum.textContent = (tot - left) + "/" + tot; } }
   setTimeout(loadDraw, 900); setInterval(() => { if (!document.hidden && !document.documentElement.classList.contains("pv-open")) loadDraw(); }, 30000);
   app.append(
+    tonight,
     tiles,
     el("div", {class:"db-main"},
       staffCard,

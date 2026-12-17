@@ -2808,6 +2808,26 @@ body.bdshow .bd-lv{color:var(--bd-gold);font-variant-numeric:tabular-nums}
 body.bdshow .bd-pic.lp{border-radius:3px;border-width:2px}
 body.bdshow .bd-votes{border-radius:2px;background:none;border:1px solid var(--bd-rule);color:var(--bd-gold);letter-spacing:.06em;font-variant-numeric:tabular-nums}
 body.bdshow .bd-qcount{color:var(--bd-ivory-2)}
+/* build 226 (user): QR slide: no panel round the QR, only the gold edge; the voting switch under "Scan to Vote" */
+body.bdshow .bd-qrrow{background:none;border:0;box-shadow:none;padding:0}
+body.bdshow .s-qr .bd-qrbox{padding:1.1vh;box-shadow:0 0 0 3px var(--bd-gold),0 0 28px rgba(242,207,115,.35),0 18px 44px rgba(0,0,0,.5)!important}
+.bd-vrow{flex:none;display:flex;align-items:center;justify-content:center;gap:1vw;flex-wrap:wrap;margin-top:1.2vh}
+.bd-vrow .bd-qopen{margin:0;animation:none}
+body.bdshow .bd-vrow .bd-vbtn{position:static;opacity:1;padding:.45em 1.3em;border-radius:999px;font-size:clamp(.8rem,1.2vw,1.15rem);letter-spacing:.02em;
+  background:rgba(9,5,20,.7);border:1px solid var(--bd-rule);color:var(--bd-gold);transition:background-color .2s,border-color .2s}
+body.bdshow .bd-vrow .bd-vbtn.go{color:#4ADE80;border-color:rgba(74,222,128,.6);background:rgba(20,48,32,.8)}
+body.bdshow .bd-vrow .bd-vbtn:hover{border-color:var(--bd-gold-hi)}
+body.bdshow .bd-vrow .bd-vbtn:focus-visible{outline:2px solid var(--bd-gold-hi);outline-offset:2px}
+/* build 226 (user): Live Results names a step smaller, in colour (King blue, Queen rose, as on slide 1) and the serif */
+body.bdshow .bd-lgrid .bd-lcol .bd-lmid b{font-family:var(--bd-serif);font-weight:700;letter-spacing:.005em;line-height:1.12;padding-bottom:.06em;font-size:clamp(1rem,min(1.95vw,3.6vh),2.3rem);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;background-image:var(--bd-foil)}
+body.bdshow .bd-lgrid .bd-lcol.king .bd-lmid b{background-image:linear-gradient(180deg,#EEF3FF 0%,#A9C2FF 50%,#6F8FF0 100%)}
+body.bdshow .bd-lgrid .bd-lcol.queen .bd-lmid b{background-image:linear-gradient(180deg,#FFEEF7 0%,#FF9DCF 50%,#E8378F 100%)}
+/* total votes at the foot of each column */
+/* total votes for the award, in the column heading (no extra row, so the column keeps its height) */
+.bd-ltotal{display:inline-flex;align-items:baseline;gap:.15em;margin-left:.6em;padding:.15em .7em;border:1px solid var(--bd-rule);border-radius:999px;letter-spacing:.02em;text-transform:none}
+.bd-ltotal b{color:var(--bd-gold-hi);font-variant-numeric:tabular-nums}
+.bd-ltotal small{font-size:.7em;font-weight:600;color:var(--bd-ivory-2)}
 /* QR on ivory inside a gold double rule */
 body.bdshow .bd-qrbox{border-radius:3px;background:#FFFDF6;box-shadow:0 0 0 2px var(--bd-gold),0 0 0 9px rgba(9,5,20,.9),0 0 0 10px var(--bd-rule)}
 /* countdown digits in the same gold foil */
@@ -3337,7 +3357,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "225";
+const APP_BUILD = "226";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -6839,7 +6859,7 @@ function showFx(host){
   let tFs = 0, fsT0 = 0;
   function fountain(x, power){ const n = Math.round(4 * power);
     for (let k = 0; k < n && P.length < 900; k++){ const a = -Math.PI / 2 + rnd(-.2, .2) + (x < W / 2 ? .06 : -.06), v = rnd(H * .011, H * .017) * (.75 + .25 * power);
-      P.push({k:"fs", x:x + rnd(-6, 6), y:H + 4, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:0, max:rnd(48, 70), col:Math.random() < .3 ? "#FFFFFF" : pick(["#FFF3C4", "#FFE08A", "#F2CF73"])}); } }
+      P.push({k:"fs", x:x + rnd(-6, 6), y:H + 4, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:0, max:rnd(48, 70), col:Math.random() < .2 ? "#FFFFFF" : pick(["#FFE08A", "#F2CF73", "#FF7AC6", "#FF4D9A", "#7FB2FF", "#5EE0FF", "#7EE0B8", "#C69BFF", "#FFB25E"])}); } }   /* build 226 (user): sparks in many colours */
   function crackle(x, y){ for (let k = 0; k < 26 && P.length < 900; k++) P.push({k:"cr", x:x + rnd(-70, 70), y:y + rnd(-50, 50), vx:rnd(-.3, .3), vy:rnd(.2, .7), life:-rnd(18, 34), max:rnd(26, 40)}); }
   function bokeh(){ P.push({k:"bk", x:rnd(0, W), y:H + 10, vx:rnd(-.2, .2), vy:-rnd(.35, .9), life:0, max:rnd(500, 900), size:rnd(3, 9), sw:rnd(0, 6.3)}); }
   function step(t){
@@ -6927,7 +6947,7 @@ function viewBestDress(pin){
   function paintStop(){ stopB.textContent = hush ? "🔇" : "🔊"; stopB.title = hush ? "Music is OFF – click to play" : "Music is ON – click to stop"; stopB.classList.toggle("off", hush); }
   paintStop();
   /* build 217: photo frame style for the nominee + winner slides: gold portrait frame or a phone; button or key B, kept on this laptop */
-  let frame = "gold"; try{ frame = localStorage.getItem("ghgBdFrame") === "phone" ? "phone" : "gold"; }catch(e){}
+  let frame = "gold";   /* build 226 (user): the gold frame only; the frame button and key B are gone */
   const frameB = el("button", {class:"bd-stop bd-frameb", type:"button", onclick:() => setFrame(frame === "phone" ? "gold" : "phone")});
   function setFrame(f){ frame = f; try{ localStorage.setItem("ghgBdFrame", f); }catch(e){}
     document.body.classList.toggle("bd-phone", f === "phone");
@@ -6945,7 +6965,7 @@ function viewBestDress(pin){
   const kick = () => { if (!hush && !track){ music(); } };
   document.addEventListener("pointerdown", kick, true);
   const fxl = el("div", {class:"bd-fxl", "aria-hidden":"true"});
-  app.append(el("div", {class:"bd-show"}, fxl, sky, stage), el("div", {class:"bd-ctl"}, dots, frameB, stopB, prevB, nextB));
+  app.append(el("div", {class:"bd-show"}, fxl, sky, stage), el("div", {class:"bd-ctl"}, dots, stopB, prevB, nextB));
   const FX = showFx(fxl);
   let cdT = [], waitP = null;   /* countdown timers on the reveal slides */
   const label = c => (A && A.labels && A.labels[c]) || (c === "KING" ? "King of the Night" : "Queen of the Night");
@@ -7029,6 +7049,8 @@ function viewBestDress(pin){
     liveRows[n.id] = {bar, v};
     return el("div", {class:"bd-lrow"}, pic(n, "lp"), el("div", {class:"bd-lmid"}, el("b", {text:n.name}), el("small", {text:details(n)}), el("div", {class:"bd-bar"}, bar)), v);
   }
+  /* build 226 (user): total votes for each award on the Live Results slide */
+  const catTotal = cat => !A ? 0 : A.nominees.filter(n => n.cat === cat).reduce((t, n) => t + (+n.votes || 0), 0);
   const liveList = cat => !A ? [] : A.nominees.filter(n => n.cat === cat).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name)).slice(0, 6);
   function render(){
     const k = SL[i]; stage.innerHTML = ""; sky.innerHTML = ""; stage.className = "bd-stage s-" + k;
@@ -7065,12 +7087,15 @@ function viewBestDress(pin){
         el("div", {class:"bd-qrrow bd-qrone"},
           el("div", {class:"bd-qrbox"}, (() => { try{ return el("img", {src:qrCanvas(pageUrl("vote")), alt:"QR code to vote"}); }catch(e){ return el("p", {class:"bd-empty", style:"color:#333;padding:4vh 3vw", text:"QR is loading… check the internet connection."}); } })())),
         fx("p", "bd-qside scan bd-scan-under", "Scan to Vote", .5),
-        A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is OPEN"})) : null,
-        el("button", {class:"bd-vbtn" + (A && A.open ? "" : " go"), type:"button", text: A && A.open ? "■ Close voting (V)" : "▶ Open voting (V)", onclick:toggleVoting})]);
+        /* build 226 (user): the voting switch sits under "Scan to Vote" (not in the corner); green "Voting is open" while open */
+        el("div", {class:"bd-vrow"},
+          A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is open"})) : null,
+          el("button", {class:"bd-vbtn" + (A && A.open ? "" : " go"), type:"button", title:"Key V", text: A && A.open ? "Close voting" : "Open voting", onclick:toggleVoting}))]);
     } else if (k === "live"){
       c = slide("live", [heading("Live Results"),
         el("div", {class:"bd-lgrid" + (CAT_ORDER.some(c => liveList(c).length > 3) ? " many" : "")}, CAT_ORDER.map(cat => { const L = liveList(cat), max = Math.max(1, ...L.map(n => n.votes));
-          return el("div", {class:"bd-lcol " + cat.toLowerCase()}, el("p", {class:"bd-lhead"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
+          return el("div", {class:"bd-lcol " + cat.toLowerCase()}, el("p", {class:"bd-lhead"}, royalIcon(cat, "sm"), el("span", {text:label(cat)}),
+              el("span", {class:"bd-ltotal"}, el("b", {class:"bd-lsum", "data-cat":cat, text:String(catTotal(cat))}), el("small", {text:" votes"}))),
             L.length ? L.map(n => liveRow(n, max)) : el("p", {class:"bd-empty sm", text:"No nominees yet."})); })),
         el("p", {class:"bd-qcount", text: A ? (A.open ? "● Voting is OPEN · " : "Voting closed · ") + A.voters + " staff voted" : ""})]);
     } else if (k === "revealKing" || k === "revealQueen"){
@@ -7117,6 +7142,7 @@ function viewBestDress(pin){
   function updateLive(){
     let ok = true;
     CAT_ORDER.forEach(cat => { const L = liveList(cat), max = Math.max(1, ...L.map(n => n.votes)); L.forEach(n => { const r = liveRows[n.id]; if (!r){ ok = false; return; } r.bar.style.width = (n.votes / max * 100) + "%"; r.v.textContent = String(n.votes); }); });
+    stage.querySelectorAll(".bd-lsum").forEach(b => { b.textContent = String(catTotal(b.getAttribute("data-cat"))); });
     const cnt = stage.querySelector(".bd-qcount"); if (cnt && A) cnt.textContent = (SL[i] === "live" ? (A.open ? "● Voting is OPEN · " : "Voting closed · ") : "") + A.voters + " staff voted";
     return ok;
   }
@@ -7150,7 +7176,6 @@ function viewBestDress(pin){
     else if (["ArrowLeft", "PageUp", "ArrowUp"].indexOf(e.key) >= 0 || e.key === "p" || e.key === "P"){ e.preventDefault(); back(); }
     else if (e.key === "v" || e.key === "V"){ toggleVoting(); }
     else if (e.key === "f" || e.key === "F"){ goFull(); }
-    else if (e.key === "b" || e.key === "B"){ setFrame(frame === "phone" ? "gold" : "phone"); }
   });
   /* full-quality photos: one at a time in the background, then swapped into the screen without re-drawing */
   let hdOn = false;

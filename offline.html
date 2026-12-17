@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>/* offline: the QR library may not load; a blank stand-in keeps the pages working */ if (!window.qrcode) window.qrcode = function(){ const blank = "data:image/gif;base64,R0lGODlhAQABAAAAACw="; return {addData(){}, make(){}, getModuleCount(){ return 21; }, isDark(){ return false; }, createDataURL(){ return blank; }, createImgTag(){ return '<img alt="" src="' + blank + '">'; }, createSvgTag(){ return '<svg xmlns="http://www.w3.org/2000/svg"/>'; }}; };</script><style>
 .x{}
@@ -2656,6 +2656,121 @@ html.lite body.bd-phone .bd-pic.nom::after,html.lite body.bd-phone .bd-pic.big::
 .bd-frameb{font-size:1rem!important}
 .bd-slide.rev.on .bd-wcard{padding:1.2vh 1.6vw 1.5vh;border-radius:28px;background:linear-gradient(180deg,rgba(30,14,70,.55),rgba(20,10,48,.4));border:1px solid rgba(242,207,115,.4);box-shadow:0 18px 60px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){ .bd-ev,.bd-wcrown{animation:none!important} }
+/* ===== build 220: Best Dress show redesign, "Malam Anugerah" (an award-night broadcast stage) =====
+   one gold foil for all type (no rainbow), Cormorant for the ceremonial titles, thin art-deco gold rules in place of glass cards,
+   two stage spotlights; no sparkle stars. The photo frames and their sizes (builds 215-218) are unchanged. */
+body.bdshow{--bd-gold:#F2CF73;--bd-gold-hi:#FFF3C4;--bd-gold-lo:#A8741F;--bd-ivory:#F6EEDC;--bd-ivory-2:#D8CCB4;--bd-night:rgba(9,5,20,.66);
+  --bd-rule:rgba(242,207,115,.55);--bd-rule-2:rgba(242,207,115,.2);--bd-serif:"Cormorant Garamond",Georgia,serif;
+  --bd-foil:linear-gradient(180deg,#FFF7DC 0%,#F8DE8E 28%,#E2B24E 50%,#B9852B 62%,#EFCB6C 80%,#FFF1C0 100%)}
+/* the stage: darker edges round every slide */
+body.bdshow .bd-show::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 46%,transparent 35%,rgba(6,3,14,.5) 75%,rgba(6,3,14,.82))}
+/* no sparkle stars, twinkles or coloured halo */
+body.bdshow .bd-sparks,body.bdshow .tw-layer,body.bdshow .bd-halo{display:none!important}
+/* spotlights: two soft beams from the top corners and a pool of light where they meet */
+.bd-beams{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bd-beams i{position:absolute;top:-8vh;width:38vw;height:130vh;transform-origin:50% 0;opacity:.8;
+  background:linear-gradient(180deg,rgba(255,240,205,.34),rgba(255,226,160,.12) 50%,transparent 82%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);filter:blur(14px)}
+.bd-beams i.l{left:-4vw;transform:rotate(-24deg)}
+.bd-beams i.r{right:-4vw;transform:rotate(24deg)}
+.bd-beams::after{content:"";position:absolute;left:50%;top:58%;width:70vw;height:46vh;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,228,170,.16),transparent 65%)}
+.bd-slide.title:not(.intro) .bd-beams{-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+.bd-slide.title:not(.intro) .bd-beams i.l{animation:bdSwayL 9s ease-in-out infinite alternate}
+.bd-slide.title:not(.intro) .bd-beams i.r{animation:bdSwayR 9s ease-in-out infinite alternate}
+@keyframes bdSwayL{from{transform:rotate(-24deg)}to{transform:rotate(-17deg)}}
+@keyframes bdSwayR{from{transform:rotate(24deg)}to{transform:rotate(17deg)}}
+body.bdshow .bd-slide>.bd-main,body.bdshow .bd-slide>.bd-top{position:relative;z-index:1}
+/* type: one gold foil, letters rise out of a soft blur (no bounce, no colour flow) */
+body.bdshow .bd-fx{animation:none}
+body.bdshow .bd-fx .ch{background-image:var(--bd-foil);background-size:100% 100%;background-position:0 0;animation:bdChIn .9s cubic-bezier(.16,1,.3,1) both}
+body.bdshow .bd-fx.calm .ch{background-image:linear-gradient(var(--bd-ivory),var(--bd-ivory))}
+@keyframes bdChIn{from{opacity:0;transform:translateY(.3em);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+html.lite body.bdshow .bd-fx .ch{animation-name:bdChInLite}
+@keyframes bdChInLite{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
+body.bdshow .bd-fx::after{animation-duration:7s}
+body.bdshow .bd-h,body.bdshow .bd-big,body.bdshow .bd-ttl,body.bdshow .bd-andt,body.bdshow .bd-wname,body.bdshow .bd-scan-under{filter:drop-shadow(0 .05em .1em rgba(0,0,0,.55))}
+body.bdshow .bd-hsub,body.bdshow .bd-stage .bd-tag .bd-text{background:none;-webkit-text-fill-color:currentColor;color:var(--bd-ivory);font-family:var(--bd-serif);font-style:italic;font-weight:500;letter-spacing:.01em}
+body.bdshow .bd-tag .bd-line{background:linear-gradient(90deg,transparent,var(--bd-gold))}
+body.bdshow .bd-tag .bd-line.r{background:linear-gradient(270deg,transparent,var(--bd-gold))}
+/* King / Queen title slides: the name of the award set large in the ceremonial serif */
+body.bdshow .bd-slide.title:not(.intro) .bd-big{font-family:var(--bd-serif);font-weight:600;text-transform:none;letter-spacing:-.005em;line-height:.98;font-size:clamp(3rem,min(10vw,19vh),12rem)}
+body.bdshow .bd-slide.title:not(.intro) .bd-crown{width:clamp(80px,15vh,190px);animation:crownDrop .9s cubic-bezier(.16,1,.3,1) both}
+body.bdshow .bd-slide.title .bd-tag .bd-text{font-size:clamp(1.2rem,min(2.6vw,4.4vh),3rem)}
+/* ---- slide 1: the opening ---- */
+.bd-slide.intro{position:relative;cursor:default}
+.bd-slide.intro .bd-main{justify-content:center;gap:0;padding-bottom:calc(72px + 8vh)}
+.bd-hero{display:flex;flex-direction:column;align-items:center}
+.bd-crowns{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,1.4vw,26px);width:min(72vw,980px)}
+.bd-crowns .bd-rule{flex:1;height:1px;margin-bottom:1.2vh;background:linear-gradient(90deg,transparent,var(--bd-gold))}
+.bd-crowns .bd-rule.r{background:linear-gradient(270deg,transparent,var(--bd-gold))}
+.bd-crowns .royal.bd-c{width:clamp(54px,10vh,128px);filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.bd-mark{position:relative;margin:.6vh 0 0;font-family:var(--bd-serif);font-weight:600;font-style:normal;letter-spacing:-.012em;line-height:.9;
+  font-size:clamp(3.4rem,min(13.5vw,25vh),16rem);background:var(--bd-foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 .04em .08em rgba(0,0,0,.6));overflow-wrap:break-word;min-width:0}
+.bd-mark::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) -160% 0/55% 100% no-repeat;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.bd-of{margin:1.4vh 0 0;font-family:var(--bd-serif);font-style:italic;font-weight:500;color:var(--bd-ivory);letter-spacing:.01em;font-size:clamp(1.3rem,min(3.1vw,5.4vh),3.6rem);line-height:1.1}
+.bd-cue{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:var(--bd-ivory-2);opacity:.55;font-size:clamp(.8rem,1.2vw,1.1rem);white-space:nowrap}
+/* the programme line along the bottom (clear of the small controls in the corner) */
+.bd-bill{position:absolute;left:4vw;right:4vw;bottom:calc(46px + 1.6vh);z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:2.4vw;
+  padding-top:1.5vh;border-top:1px solid var(--bd-rule);color:var(--bd-ivory);text-align:left}
+.bd-bill::before{content:"";position:absolute;left:0;right:0;top:4px;border-top:1px solid var(--bd-rule-2)}
+.bd-bill div{display:flex;flex-direction:column;gap:.35vh;min-width:0}
+.bd-bill div:last-child{text-align:right;align-items:flex-end}
+.bd-bill b{font-family:var(--display);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bd-gold);font-size:clamp(.78rem,min(1.3vw,2.3vh),1.5rem)}
+.bd-bill span{color:var(--bd-ivory-2);font-size:clamp(.78rem,min(1.15vw,2.1vh),1.35rem)}
+.bd-bill p{margin:0;font-family:var(--bd-serif);font-style:italic;font-weight:500;color:var(--bd-ivory);font-size:clamp(1rem,min(1.9vw,3.3vh),2.3rem);white-space:nowrap}
+/* standby: dark stage, only the logos and the programme line; the cue tells the operator what to press */
+.bd-slide.intro.standby .bd-hero,.bd-slide.intro.standby .bd-beams{opacity:0}
+.bd-slide.intro.standby .bd-bill{opacity:.75}
+.bd-slide.intro.go .bd-cue{display:none}
+/* the opening: spotlights swing in (0-1.6 s), the title lands on the hit (1.7 s), then the crowns and the line under it */
+.bd-slide.intro.go .bd-beams{animation:bdFade .6s ease-out both}
+.bd-slide.intro.go .bd-beams i.l{animation:bdBeamL 1.6s cubic-bezier(.16,1,.3,1) both,bdSwayL 9s 1.6s ease-in-out infinite alternate}
+.bd-slide.intro.go .bd-beams i.r{animation:bdBeamR 1.6s cubic-bezier(.16,1,.3,1) both,bdSwayR 9s 1.6s ease-in-out infinite alternate}
+@keyframes bdBeamL{from{transform:rotate(-72deg);opacity:0}to{transform:rotate(-24deg);opacity:.8}}
+@keyframes bdBeamR{from{transform:rotate(72deg);opacity:0}to{transform:rotate(24deg);opacity:.8}}
+@keyframes bdFade{from{opacity:0}to{opacity:1}}
+.bd-slide.intro.go .bd-mark{animation:bdMarkIn 1.1s 1.7s cubic-bezier(.16,1,.3,1) both}
+@keyframes bdMarkIn{from{opacity:0;transform:scale(1.18);filter:blur(18px) brightness(2.2)}to{opacity:1;transform:none;filter:drop-shadow(0 .04em .08em rgba(0,0,0,.6))}}
+.bd-slide.intro.go .bd-mark::after{animation:bdMarkSweep 7s 2.4s ease-in-out infinite}
+@keyframes bdMarkSweep{0%{background-position:-160% 0}30%,100%{background-position:260% 0}}
+.bd-slide.intro.go .bd-crowns .royal{animation:bdCrownIn .9s 2.1s cubic-bezier(.16,1,.3,1) both}
+.bd-slide.intro.go .bd-crowns .royal+.royal{animation-delay:2.22s}
+@keyframes bdCrownIn{from{opacity:0;transform:translateY(-3vh)}to{opacity:1;transform:none}}
+.bd-slide.intro.go .bd-crowns .bd-rule{animation:lineGrow 1.1s 2s cubic-bezier(.16,1,.3,1) both;transform-origin:right center}
+.bd-slide.intro.go .bd-crowns .bd-rule.r{transform-origin:left center}
+.bd-slide.intro.go .bd-of{animation:subUp .9s 2.5s cubic-bezier(.16,1,.3,1) both}
+.bd-slide.intro.go .bd-bill{animation:bdBillIn .8s .3s ease-out both}
+@keyframes bdBillIn{from{opacity:.75}to{opacity:1}}
+html.lite .bd-slide.intro.go .bd-mark{animation-name:bdMarkInLite}
+@keyframes bdMarkInLite{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:none}}
+html.lite .bd-beams i{filter:none;opacity:.5}
+@media (prefers-reduced-motion:reduce){ .bd-slide.intro.go *,.bd-slide.intro.go .bd-beams i,.bd-slide.title .bd-beams i,.bd-slide.intro .bd-mark::after{animation:none!important} }
+/* ---- panels: night-blue with a double gold rule (no glass, no rounded bubbles) ---- */
+body.bdshow .bd-ncard,body.bdshow .bd-slide.rev.on .bd-wcard{background:none;border-color:transparent;box-shadow:none}
+body.bdshow .bd-lcol,body.bdshow .bd-bcard,body.bdshow .bd-qrrow{border-radius:4px;background:var(--bd-night);border:1px solid var(--bd-rule);
+  box-shadow:0 0 0 5px rgba(9,5,20,.4),0 0 0 6px var(--bd-rule-2),0 26px 60px -24px rgba(0,0,0,.8)}
+body.bdshow .bd-lcol.queen,body.bdshow .bd-bcard.queen{border-color:var(--bd-rule)}
+body.bdshow .bd-lhead,body.bdshow .bd-blabel{color:var(--bd-gold);letter-spacing:.14em}
+body.bdshow .bd-lhead{padding-bottom:1vh;border-bottom:1px solid var(--bd-rule-2)}
+body.bdshow .bd-lmid b{background:none;-webkit-text-fill-color:currentColor;color:var(--bd-ivory)}
+body.bdshow .bd-lmid small,body.bdshow .bd-ncard small,body.bdshow .bd-wcard small,body.bdshow .bd-bcard small,body.bdshow .bd-wmeta{color:var(--bd-ivory-2)}
+body.bdshow .bd-bar{border-radius:1px;background:rgba(246,238,220,.09);height:clamp(8px,1.3vh,14px)}
+body.bdshow .bd-bar i{border-radius:1px;background:linear-gradient(90deg,var(--bd-gold-lo),var(--bd-gold) 70%,var(--bd-gold-hi))}
+body.bdshow .bd-lv{color:var(--bd-gold);font-variant-numeric:tabular-nums}
+body.bdshow .bd-pic.lp{border-radius:3px;border-width:2px}
+body.bdshow .bd-votes{border-radius:2px;background:none;border:1px solid var(--bd-rule);color:var(--bd-gold);letter-spacing:.06em;font-variant-numeric:tabular-nums}
+body.bdshow .bd-qcount{color:var(--bd-ivory-2)}
+/* QR on ivory inside a gold double rule */
+body.bdshow .bd-qrbox{border-radius:3px;background:#FFFDF6;box-shadow:0 0 0 2px var(--bd-gold),0 0 0 9px rgba(9,5,20,.9),0 0 0 10px var(--bd-rule)}
+/* countdown digits in the same gold foil */
+body.bdshow .bd-cd{background:var(--bd-foil);-webkit-background-clip:text;background-clip:text;font-family:var(--bd-serif);font-weight:600;filter:drop-shadow(0 .03em .08em rgba(0,0,0,.6)) drop-shadow(0 0 30px rgba(242,207,115,.35))}
+body.bdshow .bd-cd.one{background:linear-gradient(180deg,#FFFFFF,#FFF1C0 35%,#F2CF73 70%,#C99436);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 44px rgba(255,236,180,.8))}
+body.bdshow .bd-when .sep{color:var(--bd-gold)}
+body.bdshow .bd-kick{color:var(--bd-gold)}
+/* the small operator controls take the show's gold too */
+body.bdshow .bd-dots i.on{background:var(--bd-gold)}
+body.bdshow .bd-nav:focus-visible,body.bdshow .bd-stop:focus-visible{outline:2px solid var(--bd-gold-hi);outline-offset:2px}
 /* ===== dashboard fills the screen (no empty bands left and right) ===== */
 body.dashmode .shell,body.dashmode main,body.dashmode #app,body.dashmode .brand{max-width:none!important;width:100%!important}
 @media (min-width:900px){ body.dashmode{padding-right:1vw!important} body.dashmode .shell{padding-left:.6vw} }
@@ -3197,7 +3312,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 219 and Code.gs on 2026-12-17 12:53. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 220 and Code.gs on 2026-12-17 14:07. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -5195,7 +5310,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "219";
+const APP_BUILD = "220";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAA3CAYAAACo29JGAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAA3uSURBVGhD5ZlpcJTVmse75sNMjePcuvNp7q0anQ96R1DH6+Bcr46O3nEZHBWFKr0ugIpwRUXHhcUNwxKUhCyEBEgwBrIBCUmAJEhWIAnZOvu+dpoknXTS6XR3uju9L7+pcwJc7XKgG7Am1vyrurret9/3nP//PM95nuc8rVBcAxprO9HrjPi8Pn5KiPHFPIHz3zDc9YvnSIrNwmQwB879fwLBQ/ARvAK5hoSNa6NwOd2B488LCF6CXyDnq+Kum58jJ6M4cLx5iWMZxQi+gRp+FA/e9iq1la2BY8xrCL6Cd6CWH0CswM9N2CUI3le04LGMosB3flYQ/AM1SWxYuyvw2RsM//c+P3Z9YyB0/EDYwr9Z8pNERT9+XA4X+gkTIwNa+ttH6G5S09c6zFD3GNqRKWbNthuaL4UOoeeyuMTYo4HPXAMuWsHvxzpjo6f5AqcP13FgeyFbV6Xz8dOJrHs4jjUPxPLWQ7G8/0QCn7z0LXs25JKTeJaGsz3otaaLQq/PokLPZXHGG5Cg/X4fRv0MlYWt7PogmzfvjWbVoki2rUjhUFQRJVlKqr/roOFML/WlXZzJbSR77xki3j3MusfiWLlgF5uWJZO9/ywjAxN4Pd5rFij0XBYX+GNwuDix34/D5qCxooctb6Ty0q/D+eLVZM6daEbVpUE3ZmDW7MDjduPz/Zmsx+3FPuvANDWDZmiSlvMDxH2Swyu37uDtR+I4nlyBacqMz3dtLnud4uasNWOwkBldwtKbwtmwLBFleTfGKTMul0sugM/rRa810t2koq6ok6qTrVQXttNaPYBGrcNuc8495/NJdx5T69kXlssSxZd8+kKydG+P2xM49VUhhYkiOHQIC/gwG62890QcSxVbyd5bjtlgw+cX7gRjah3HEs/wwbPxvPD323hGsVU+98dfb+eFv9jG04ownlds4/X7drJ3cx7ttYO4HSKo+XHaXfQ2XeCNuyJZcXsElYVtOJ1zixUspDhRdYcGn7TY9KQZr9dLR+0gyjPdeLwesf5oVDoSw46z7ObtvHz714S/lU7+oUqGOjXM6GdxWJzYTHbGVTqqClpI3HqCdx6NYYliCx8t2UtrTb90Wb8fJkb0hK9O44+/DKfkaD12qwO/+CEISHGhh2E/Noud1++OJP6TY+g003h9XpxOJ+V5jSz/x528eX8UWXtLmZow4ZVEhdv58Xo80sW8XvHx4vP75t61u6k61crm5Sk8o9hGwic5UpjP75d7du/nJ3j5H8I5c7wJ+6w9KAte034zTptx2p2cTK1i1X1RvHZ3BDWnO+S+KslWcjDiOzSDk9K6QoTYk8O9EzSf66Miv4XirAbO5DZRV9JJb8swU+NGnA4nfp8Pj8sjrbzqdzGsWBBBl3IIr8/DhGaK+E/yWPNADC1VfUHl5JDFidU+vKeUrD1lmPQWtOopItdlsnJBBPs3n0DdM47D7pTBYXLMSOWpNuI25fDK7TtY868xfPxMEhufT2b9kgOsfTiOlXd9zZfLUyg4dJ6BzhHcLo+MvgPto3z24rcsvz2C1qo+fH6PjLzrn00iLapIzn019wxJnLCE0+Hi5KHzrFwYyUdL9lFX1onX6aHoSB3vPx7Pe08mUJnfRk1RBzvWpLNiwU5i1+eSe6AC5ZkuLvRpmdRMMzY0SVeDipLselK+Os1bD8Xw34sT+C69FrNhVrqrVq1n+6o0Vi+KpVOpkgvWVjdAR/3gxQh7ZYQkTrhXRWELdstcTovflMdzf7mFjKgyxlQ6GcLjP8vjvcf2sHzhTiLeOcK5k00Y9RbpRiIpC4KCuPgWXiAsZbM46KwbJDWymKcVm/lm66m5SsXnRd2rZcOSJBI+z8M6MyvHEO9dzWoCIYjzU1PSwbOKMC70auUERt0MpzLqWPtQHB8u3ktFfitOi5PiLCUnkqsYGZiUoq5KxC8CjReT3krFyRaeVXxJ/MY8TAYLLpdb1qNt1YPYrMEFkksIWpx91knC58f5Yvm3GHQzcpKCtEoZmjvqVSSGFfDWv8eQGlnEUO+4JOINMQqLRRD5TVnaw5OKTzm46xRuafG5CCu2RSgISpyo7Hua1ay+L4ayY0o5oUjQSxXbZOIVbtbdqGbV/ZFEvZ8lo99VrXUFiPGr8lvprFddU2VyCcGJ8/spOabktTt3yigm5B6OK+U5xZeYdBZ8Hi+1RR28/ehuWdmLBHy9EKnG7b56uL8SghInck/qriK+eitDbnT8PtYvTSTqw8PS9aZ1M2x6MYmId49iMc5el9VuJIISZ9SZ2fGnTNJiimV1oB8zyppQWdYlMh+jAzpevzNShnURaOYLghI31KPhg8UJMgp6PG7qyjr4L8UWNIM6vD4fLZV9vPNIPMN94/PGagJBietqHGL176KpLuqQ5E8crGDpL8NwzrplnhKn6A3PHcAwOSOL3fmCoMS11Q6w6rcR1Jd3y+sjCaW89Jvt4nCAy+Fmf1gem1cckmexENLQT46gxLXXDfLmokiU5T3y+sjeMl5ZEH5RnIt9YTmErUjDOmP/+YkT3aq1D8ZSU9Qpq4n81Epe/Lutc27pdJOXdJZNz3/DtHTL+aMuKHHq3jE2Pr2f8uwGPB4vDeWdvKTYyrh6Snaqms/28sEj8Vzo/RkGFBEodq3JICeuTDaC9BoDr/31VhpLu+XJe6RvgvfuieLcsQa8ntBKpJ8SQYkTxW92ZBHxb2dIoaLhs2XZfr7ZlC0tJZpBkStT+PbjY1gMP7MkLshWZdXz2W8jGOnUyHvHY0vYcOtWzFNm3G4PDfmtbL5zJ21lXbIcuz748bjcsvq5noUKThx+hpovsGNRNI3Hm/G6PejUU3yk+JTzh2vlE5MqHQdWppD8Riq6Id21k/IjTwEVGTWcz6yV0fhaEZQ42WqbdZK18Rgpy1Ow6q3ybn50MeqWEWxmGxVptWy/cwd7X0hmpEuDXzZfQxB48VFxrusr7eIzxRfkby+UrT6xUKK/EuqCBSlubvL2wjbCFWGoagblSdputWMY1pO97ijbFNs4uaUA67SNyc4xOgvaMIwagm6Ji/EcFhttBW3sUHxJ+isHsRlnpYuPtg7Tcbodh0Xk0auPdQnBiwOs01YKPz/BaMswNqOVnvw2ku6PJfGh3bSfbJEaegs7OLTsALG3hJP17mGGqgex6ix4nB6ZNuTqC0tIa/hl288xY2OqV0tFRAm7b9lB7tuZWCYsc02m3nHSnk3ixLpsLDqzPKF4XSG0GYLtW4oBbTOz6AcmKf3iJAm/2sGpDTlM9U9i05qpCv+OA3dGUBqWT0NaDUdePcjB38dSuimPnsJ2tC0jTA/oMA3rMap1THSNoT7bS3VcOZlP7efgg3HUJp7DLiKuz8f04BSn1mWR8sBuVFUD+L0+hutUqCv7cJivXg1JcXqdIfD+/wqx2k2pNaTdHU370UY8djfDpT3kvpxC+h/20Hywhpkxo2zATqunaE6t4bs30jn08G6OLU0i/40MCtdkUPCnDHJeSJbv5CxLpvrrIkaVQ3MNW4+PqdYRSt45zKF7Y+g91SGtaBzUkb8ylYK3MzEHcdqX4hpq2wPvXxHChSaaR/HOulDuKubooihKPsxmtGYI65iJ/twm9J0avKL/4fVi0RgZOT9I51EljYmV1MWVodx3ltaMOgZLu5nun8Q165Shf3bChOp4M/lPJZL7aDzqkh6ZV80aA9WfnyDn4ThGKwfw2K8eRaW4UPadgGi5SQvGFHP83mi60uowXZiWKzlRO0T+7/dQuiyZ3tQa9G3DOM0O/F6vtMjcnvHMfXt8+MU9mxvriJHhU+0oN+WRt3AnVRuPo228MPfPj8ZAY3gh+YuiGchpxGGaDSqwXJM4ASFOU9WH9nw/Zq0JbfUgbqsdt83FeLWK5m35lD2+h4rnD9Aals9Qeg3ac31MNw1j6hjD0DaCrnqQkbxmOqNKqF2dTvlDu6lek4n6ZBsW7YzcdzO9Who25lK0KJrB9FrsQXSaL+GyOKNBtOtCg0jmbpsD1ZEGzt62i4G9Z7GOGOTGtxusTNWrGPy2ivq1mdQuSaLyD/FUPZ5A9eJ9nF+8j8r/SOD8f+6jZsVB2r86zVhxB9bhaRlVPbNOtMWdKJcmUymK8uPNc8K+9+fllSD0XBa3PyYz8PegIFbXOjJNf1w51f8STcvKQ4wXtGG/2BUTLujQWTD3aJmqVqEt7mJURM7iLiYr+6QFbRojLovoc3rw2lyY2jV0fZZH/T27aFmTwbRSjctsD9piAkLPZXELbnoyqH9Ofgx+nxeXyYausp/OtZk0/VMkHStSGDusxNKtxT1jl7lJWEREUfERFhAL43N7pJVsYyb0ZT30rc+l9Z4oWh7dw4W0GmzjRrxutywBg4XQccdfPflncQLr134V+FxIEO7omp5lsriL/vey6PznaHoWRtK3JAlNZAkThxuZLu7BeLYfY1kv+twWxuPP0b8mk55/203Hr76i55lE1AfPYxs2yGgrk30IwgSEjh8Iu4Ts9FOBz4YMQchtdTDTPc54ai2jG/IYef4A/fdEMXhbJKpbIlHdGolqYRTqx/YxvPYIY3HlGOuGcExbZei/Vgj+gZou446/XUxNRVPgOyFDrvXFUsvjcOMy2LCPGLH1TmDrnpDfdvU0rkmLdMtLVVKoVvo+BG/BP1DTD3D/bctob+4NfHdeQwgTvAO1/CgW/uIpLqjmDqbzHcUFlfzmpoAAEgx2bftGNoXmIwQvwS+Qc0i44+Yn2BeTIRPjfIDgIfgIXoFc/1/hfwAcnR+9sRghYQAAAABJRU5ErkJggg==";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -8277,6 +8392,18 @@ const Sound = (function(){
       [7.4, 8.4, 9.4].forEach((s2, i) => { taiko(t0 + s2, .9, F); brass([N(60 + i * 2), N(64 + i * 2), N(67 + i * 2)], t0 + s2, .5, .05, F); });
       for (let k = 0; k < 8; k++){ const tt = t0 + 10.4 + k * b / 2; kick(tt, 1, F); if (k % 2) clap(tt, .35, F); saws([N(72), N(76), N(79)], tt, b * .4, .016, F, 4000); }
     },
+    /* build 220: Best Dress opening: a 1.7-s swell (rising noise, a climbing string tremolo, a snare roll), then on the hit a timpani
+       and low boom, a bright brass chord (D major), a choir pad, a cymbal wash and a glittering chime run. Returns seconds to the hit. */
+    opener(){ if (!fxOn || !init()) return 0; const t = ctx.currentTime + .05, F = fxGain, h = t + 1.7;
+      nz(t, 1.7, .26, F, "bandpass", 220, 1.3, 0, {to:9000, ramp:true});
+      for (let k = 0; k < 16; k++) strings(N(50 + [0, 2, 4, 5, 7, 9, 11, 12][Math.min(7, k >> 1)]), t + k * .105, .12, .012 + k * .0013, F);
+      let x = t + .55, g = .14; while (x < h - .03){ snare(x, .05 + .2 * ((x - t) / 1.7), F); x += g; g = Math.max(.028, g * .86); }
+      taiko(h, 1, F); kick(h, 1, F); osc("sine", 98, h, 1.8, .9, F, {to:30, glide:1.4});
+      brass([N(50), N(57), N(62), N(66), N(69)], h, 1.7, .045, F);
+      choir([N(62), N(66), N(69)], h + .05, 2.6, .02, F);
+      crash(h, .32, F);
+      [86, 90, 93, 98, 102, 105].forEach((m, k) => osc("sine", N(m), h + .25 + k * .07, .9, .06, F, {a:.005}));
+      return 1.75; },
     beep(){ if (!fxOn || !init()) return; const t = ctx.currentTime + .02; osc("square", 880, t, .25, .12, fxGain, {cut:4000}); osc("sine", 440, t, .3, .15, fxGain); kick(t, .9, fxGain); },
     chime(){ if (!fxOn || !init()) return; const t = ctx.currentTime; osc("sine", 783.99, t, .9, .2, fxGain, {a:.01}); osc("sine", 622.25, t + .45, 1.2, .2, fxGain, {a:.01}); },
     soft(){ if (!fxOn || !init()) return; const t = ctx.currentTime; [1318.51, 1567.98, 2093].forEach((f, k) => osc("triangle", f, t + k * .08, .6, .08, fxGain)); },
@@ -8759,7 +8886,10 @@ function viewBestDress(pin){
   let i = Math.max(0, Math.min(SL.length - 1, parseInt(new URLSearchParams(location.search).get("slide"), 10) || 0));
   let A = peek("apiAwardsState", pin) || null, photos = peek("apiAwardPhotos", pin) || {}, phase = 0, track = "", hush = false;
   const HD = {}, HDs = {};   /* full-quality photos, fetched once in the background and kept for the whole show */
-  const mp3 = {}; ["runway.mp3", "kingqueen.mp3", "award3.mp3", "reveal.mp3", "awards.mp3", "award2.mp3"].forEach(n => mp3Default(n).then(v => { mp3[n] = v; music(); }));
+  /* build 220: the opening slide waits in "standby" (dark stage, event line only) until Space / → / a click, then plays the opening:
+     spotlights sweep in, a drum-and-brass hit lands with the Best Dress title, and Intro.mp3 follows softly */
+  let opened = 0, openT = [];   /* 0 standby · 1 opening plays · 2 done (Intro.mp3 may play) */
+  const mp3 = {}; ["intro.mp3", "runway.mp3", "kingqueen.mp3", "award3.mp3", "reveal.mp3", "awards.mp3", "award2.mp3"].forEach(n => mp3Default(n).then(v => { mp3[n] = v; music(); }));
   const stage = el("div", {class:"bd-stage"}), sky = el("div", {class:"bd-sky", "aria-hidden":"true"});
   const dots = el("div", {class:"bd-dots", "aria-hidden":"true"});
   const prevB = el("button", {class:"bd-nav", type:"button", title:"Back (←)", text:"‹", onclick:() => back()});
@@ -8812,21 +8942,23 @@ function viewBestDress(pin){
   const sparks = m => el("span", {class:"bd-sparks", "aria-hidden":"true"}, Array.from({length:m}, (_, j) => el("i", {class:"bd-spark", text:"✦",
     style:"left:" + (4 + (j * 37 % 92)) + "%;top:" + (j % 2 ? 78 + (j * 13 % 18) : -6 + (j * 17 % 20)) + "%;animation-delay:" + (1.2 + j * .45).toFixed(2) + "s;font-size:" + (18 + (j * 7 % 26)) + "px"})));
   const bigTitle = (text, d0) => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text, d0 || 0), sparks(9));
-  const halo = () => el("div", {class:"bd-halo", "aria-hidden":"true"});
+  /* build 220: two stage spotlights and a pool of light (replaces the coloured halo) */
+  const halo = () => el("div", {class:"bd-beams", "aria-hidden":"true"}, el("i", {class:"l"}), el("i", {class:"r"}));
   const heading = (t, sub, compact) => el("div", {class:"bd-heading" + (compact ? " compact" : "")}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
   const slide = (cls, kids) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids));
   const stillTop = cls => el("header", {class:"bd-top " + cls}, el("img", {class:"bd-tlogos", src:LOGOS, alt:"Cyberjaya Education Group Berhad, University of Cyberjaya, Cyberjaya College Central, SMR HR Group"}));
   /* music for each slide (MP3 files in the GitHub folder only; the QR slide is silent) */
   function music(){
     const k = SL[i];
-    const want = hush ? "" : (k === "kingNoms" || k === "queenNoms") ? (A && A.finalMusic) || mp3["runway.mp3"]
+    const want = hush ? "" : k === "intro" ? (opened === 2 ? mp3["intro.mp3"] || mp3["kingqueen.mp3"] || "" : "")
+      : (k === "kingNoms" || k === "queenNoms") ? (A && A.finalMusic) || mp3["runway.mp3"]
       : k === "live" ? (A && A.bgMusic) || mp3["award3.mp3"] || mp3["kingqueen.mp3"]   /* kingqueen.mp3 on GitHub is a copy of Intro.mp3, so Award3.mp3 first */
       : (k === "revealKing" || k === "revealQueen") ? (phase ? (A && A.music) || mp3["awards.mp3"] : mp3["reveal.mp3"])
       : k === "both" ? mp3["award2.mp3"] || (A && A.music) || mp3["awards.mp3"] : "";
     if ((want || "") === track) return; track = want || "";
     try{ MUSIC.stop(track ? 300 : 700); }catch(e){}
     /* balanced volume: softer under the live results and nominees, full for the reveal */
-    const vol = k === "live" ? 48 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
+    const vol = k === "intro" ? 70 : k === "live" ? 48 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
     const isCd = k.indexOf("reveal") === 0 && !phase;
     if (track){ const t = track, loop = !isCd; setTimeout(() => { if (track === t) MUSIC.play(t, isCd ? "Countdown" : "Best Dress", vol, loop); }, isCd ? 60 : 320); }
   }
@@ -8858,6 +8990,7 @@ function viewBestDress(pin){
   function render(){
     const k = SL[i]; stage.innerHTML = ""; sky.innerHTML = ""; stage.className = "bd-stage s-" + k;
     cdT.forEach(x => { clearTimeout(x); cancelAnimationFrame(x); }); cdT = [];
+    openT.forEach(clearTimeout); openT = [];
     { const cf = document.getElementById("confetti"); if (cf) cf.remove(); }
     dots.innerHTML = ""; SL.forEach((_, n) => dots.append(el("i", {class: n === i ? "on" : ""})));
     prevB.disabled = i === 0 && !phase; nextB.disabled = i === SL.length - 1;
@@ -8865,7 +8998,18 @@ function viewBestDress(pin){
     if (k === "intro"){
       /* opening slide: the full event block in a gold frame, then the crowns and the Best Dress title */
       /* opening and backdrop slides: the logos stay still with no ticker, the event block below already says it all */
-      c = el("div", {class:"bd-slide title intro"}, stillTop(""), el("div", {class:"bd-main"}, [halo(), twinkles("QUEEN", 22), eventBlock(.2), royalPair("bd-pair"), bigTitle("Best Dress", 1.4), bdTag("King & Queen of the Night")]));
+      /* build 220 (Malam Anugerah): the title is the hero; the event details sit on a programme line along the bottom */
+      c = el("div", {class:"bd-slide title intro " + (opened ? "go" : "standby"), onclick:() => { if (!opened) startOpening(); }}, halo(), stillTop(""),
+        el("div", {class:"bd-main"},
+          el("div", {class:"bd-hero"},
+            el("div", {class:"bd-crowns"}, el("span", {class:"bd-rule", "aria-hidden":"true"}), royalIcon("KING", "bd-c"), royalIcon("QUEEN", "bd-c"), el("span", {class:"bd-rule r", "aria-hidden":"true"})),
+            el("h1", {class:"bd-mark", "data-t":"Best Dress", text:"Best Dress"}),
+            el("p", {class:"bd-of", text:"King & Queen of the Night"})),
+          el("p", {class:"bd-cue", text:"Press Space or click to start the opening"})),
+        el("footer", {class:"bd-bill"},
+          el("div", null, el("b", {text:"Global Harmony Gala"}), el("span", {text:"Annual Dinner 2027"})),
+          el("p", {text:"United by Diversity, Connected by Excellence"}),
+          el("div", null, el("b", {text:"Friday, 29 January 2027"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}))));
     } else if (k === "kingTitle" || k === "queenTitle"){
       const cat = k === "kingTitle" ? "KING" : "QUEEN";
       c = slide("title " + cat.toLowerCase(), [halo(), twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
@@ -8912,7 +9056,7 @@ function viewBestDress(pin){
       } else {
         c = slide("rev on " + cat.toLowerCase(), [heading(label(cat), null, true),
           W.length ? el("div", {class:"bd-win"}, W.map(n => el("div", {class:"bd-wcard"}, royalIcon(cat, "bd-crown sm bd-wcrown"), pic(n, "big", winFit(W.length)), fx("b", "bd-wname", n.name, .9),
-            el("p", {class:"bd-wmeta bd-up", style:"animation-delay:1.5s"}, el("span", {text:details(n)}), el("span", {class:"bd-votes", text:"🗳 " + n.votes + " vote" + (n.votes === 1 ? "" : "s")}))))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
+            el("p", {class:"bd-wmeta bd-up", style:"animation-delay:1.5s"}, el("span", {text:details(n)}), el("span", {class:"bd-votes", text:n.votes + " vote" + (n.votes === 1 ? "" : "s")}))))) : el("p", {class:"bd-empty", text:"No votes yet."})]);
       }
     } else if (k === "both"){
       c = slide("both", [heading("King & Queen of the Night", null, true),
@@ -8947,12 +9091,20 @@ function viewBestDress(pin){
     try{ await Promise.race([waitP || prepReveal(), new Promise(r => setTimeout(r, 2500))]); }finally{ moving = false; }
     phase = 1; render();
   }
+  /* build 220: the opening on slide 1: the hit (drums + brass) lands with the title at 1.7 s, Intro.mp3 fades in after it */
+  function startOpening(){
+    if (opened || SL[i] !== "intro") return; opened = 1;
+    const s = stage.querySelector(".bd-slide.intro"); if (s){ s.classList.remove("standby"); void s.offsetWidth; s.classList.add("go"); }
+    if (!hush){ try{ MUSIC.stop(0); }catch(e){} try{ Sound.opener(); }catch(e){} }
+    openT.push(setTimeout(() => { if (SL[i] !== "intro") return; opened = 2; music(); }, 2600));
+  }
   async function go(d){
     if (moving) return;
     const k = SL[i];
+    if (d > 0 && k === "intro" && !opened){ startOpening(); return; }   /* first Next on slide 1 = play the opening */
     if (d > 0 && (k === "revealKing" || k === "revealQueen") && !phase){ revealNow(); return; }   /* Next during the countdown: show the winner now */
     const n = i + d; if (n < 0 || n >= SL.length) return;
-    i = n; phase = 0; hush = false; render();
+    i = n; phase = 0; hush = false; opened = 0; render();
     try{ history.replaceState(null, "", location.href.replace(/([?&])slide=\d+/, "$1slide=" + i)); }catch(e){}
   }
   function back(){ if (phase){ phase = 0; render(); } else go(-1); }

@@ -637,11 +637,34 @@ function apiReassignTables(pin) {
       if (fixed) { place(i, fixed, dOf(i)); return; }
       const d = dOf(i), k = norm_(d); if (!groups[k]) { groups[k] = { d: d, list: [] }; gOrder.push(k); } groups[k].list.push(i); });
     const G = gOrder.map(k => groups[k]).sort((a, b) => b.list.length - a.list.length);   /* stable: same size keeps the department order */
+    /* build 241 (user): each department stays together. A department first fills whole tables of its own (10 at a table),
+       then what is left of it (fewer than a table) sits together at ONE table: its own when enough empty tables are left for
+       every group still waiting, else beside another small group with room for all of them (the tightest fit). Only when no
+       table can take a group whole is it split over the free seats left. */
+    const S = t.seats, keepT = new Set(t.reserved.concat(Array.from(t.mapped || [])));
+    const use = {}; done.forEach(x => { const n = parseInt(x[C.TABLE], 10); if (n > 0) use[n] = (use[n] || 0) + 1; });
+    const top = t.count || (Math.max.apply(null, [0].concat(Object.keys(use).map(Number), t.reserved, Array.from(t.mapped || []))) + 300);
+    const free = n => S - (use[n] || 0);
+    const bins = []; for (let n = 1; n <= top; n++) if (!keepT.has(n) && free(n) > 0) bins.push(n);
+    const put = (i, n, d) => { place(i, n, d); if (n) use[n] = (use[n] || 0) + 1; };
+    const left = [];
+    G.forEach(g => {
+      let list = g.list.slice();
+      /* a department given its own tables in "Department tables" sits there first */
+      if (t.deptMap && t.deptMap[norm_(g.d)]) list = list.filter(i => { const tb = assignTable_(done, g.d, t, 'same'); if (tb) { put(i, tb, g.d); return false; } return true; });
+      while (list.length >= S) { const n = bins.find(b => !use[b]); if (!n) break; list.splice(0, S).forEach(i => put(i, n, g.d)); }
+      if (list.length) left.push({ d: g.d, list: list });
+    });
+    left.sort((a, b) => b.list.length - a.list.length);
     const rest = [];
-    G.forEach(g => { g.list.forEach((i, j) => { const tb = assignTable_(done, g.d, t, j === 0 ? 'new' : 'same'); if (tb) place(i, tb, g.d); else rest.push([i, g.d]); }); });
-    const rest2 = [];
-    rest.forEach(([i, d]) => { const tb = assignTable_(done, d, t, 'new'); if (tb) place(i, tb, d); else rest2.push([i, d]); });
-    rest2.forEach(([i, d]) => place(i, assignTable_(done, d, t), d));
+    left.forEach((g, k) => {
+      const need = g.list.length, empties = bins.filter(b => !use[b]);
+      let n = '', best = 0;
+      if (empties.length < left.length - k) bins.forEach(b => { const f = free(b); if (use[b] && f >= need && (!n || f < best)) { n = b; best = f; } });
+      if (!n && empties.length) n = empties[0];
+      if (n && free(n) >= need) g.list.forEach(i => put(i, n, g.d)); else g.list.forEach(i => rest.push([i, g.d]));
+    });
+    rest.forEach(([i, d]) => put(i, assignTable_(done, d, t), d));
     if (all.length) r.getRange(2, C.TABLE + 1, all.length, 1).setNumberFormat('0').setValues(out.map(x => [x[0] === undefined ? '' : x[0]]));
     SpreadsheetApp.flush();
     return apiRegSettings(pin);

@@ -629,7 +629,11 @@ function apiReassignTables(pin) {
     const place = (i, tb, d) => { out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; row[C.DEPT] = d; done.push(row); };
     const dOf = i => seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]);
     const groups = {}, gOrder = [];
-    idx.forEach(i => { const fixed = (isVeg_(all[i]) && vegTable_(done, t)) || committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]);
+    /* build 240 (user): nobody already at a VIP, committee or vegetarian table is moved; those tables are left exactly as they are */
+    const guard = new Set(t.reserved.concat((t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)]) || [], vegTables_(t)));
+    const stay = i => { const n = parseInt(all[i][C.TABLE], 10); return n > 0 && guard.has(n); };
+    idx.forEach(i => { if (stay(i)) place(i, parseInt(all[i][C.TABLE], 10), dOf(i)); });
+    idx.forEach(i => { if (stay(i)) return; const fixed = (isVeg_(all[i]) && vegTable_(done, t)) || committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]);
       if (fixed) { place(i, fixed, dOf(i)); return; }
       const d = dOf(i), k = norm_(d); if (!groups[k]) { groups[k] = { d: d, list: [] }; gOrder.push(k); } groups[k].list.push(i); });
     const G = gOrder.map(k => groups[k]).sort((a, b) => b.list.length - a.list.length);   /* stable: same size keeps the department order */

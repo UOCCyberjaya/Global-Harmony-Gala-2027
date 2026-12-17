@@ -303,8 +303,7 @@ The one-click open/close control for registration and voting.
 ### Don't:
 - **Don't** put a staff ID or email on the LED screen; show name and department only.
 - **Don't** use Cormorant Garamond for buttons, form labels or tables.
-- **Don't** show names, bars or ranks of the King and Queen votes before the countdown reveals the winner.
-- **Don't** show vote counts under a winner on the LED screen.
+- **Don't** show names, bars or ranks of the King and Queen votes before the countdown reveals the winner; the winner's own vote count appears with the reveal.
 - **Don't** add a confirm pop-up to the open/close switches; use the Undo bar.
 - **Don't** restyle the dashboard banner or top tiles without the committee asking. The side menu may be tidied, such as new-tab icons or clearer names, while keeping its layout.
 - **Don't** use harsh neon glows; glows stay soft and warm.

@@ -584,7 +584,7 @@ function gender_(v) { const t = String(v || '').trim().toLowerCase(); return /^(
 function showTable_(s) { return yes_(s['Show table number'], 'YES'); }
 /** Next table for someone from this department: a table their department already uses with a free seat,
  *  else the next empty table, else (all tables in use) any table with a free seat. '' when every seat is taken. */
-function assignTable_(rows, dept, t) {
+function assignTable_(rows, dept, t, mode) {
   const use = {}, deptAt = {};
   rows.forEach(x => { const n = parseInt(x[C.TABLE], 10); if (n > 0) { use[n] = (use[n] || 0) + 1; (deptAt[n] = deptAt[n] || {})[norm_(x[C.DEPT])] = true; } });
   const skip = new Set(t.reserved), dk = norm_(dept), own = (t.deptMap && t.deptMap[dk]) || [];
@@ -594,15 +594,20 @@ function assignTable_(rows, dept, t) {
   (t.mapped || new Set()).forEach(n => { if (own.indexOf(n) < 0) skip.add(n); });
   const max = t.count || (Math.max.apply(null, [0].concat(Object.keys(use).map(Number), t.reserved, Array.from(t.mapped || []))) + 1);
   const ok = n => !skip.has(n) && (use[n] || 0) < t.seats;
-  /* tables opened past "Number of tables" count too, so a department keeps filling its own table there */
-  const top = Math.max.apply(null, [max].concat(Object.keys(use).map(Number)));
-  for (let n = 1; n <= top; n++) if (ok(n) && use[n] && deptAt[n][dk]) return n;
+  for (let n = 1; n <= max; n++) if (ok(n) && use[n] && deptAt[n][dk]) return n;
+  /* build 240 (user): mode 'same' = only a table this department already has; mode 'new' = that or an empty table; both never
+     seat anyone at another department's table (the re-seat uses them so every department gets its own table first) */
+  if (mode === 'same') return '';
   for (let n = 1; n <= max; n++) if (ok(n) && !use[n]) return n;
-  /* build 238 (user): one department per table, always. When every table is taken, the next table number is opened, even past
-     "Number of tables" (the dashboard's seating plan warns the committee to add tables); a department is never seated at
-     another department's table. VIP, committee, vegetarian and other departments' kept tables are still never used. */
-  for (let n = max + 1; n <= 500; n++) if (!skip.has(n) && !use[n]) return n;
-  return '';
+  if (!t.count) { let n = max; while (skip.has(n)) n++; return n; }
+  if (mode === 'new') return '';
+  for (let n = 1; n <= max; n++) if (ok(n)) return n;
+  /* build 205: every table left is kept for other departments (a department missing from the plan, or a walk-in): rather than no
+     table at all, take a free seat at the table with the most free seats. VIP, committee and vegetarian tables are never used. */
+  const keep = new Set(t.reserved.concat((t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)]) || [], (t.deptMap && t.deptMap[norm_(VEG)]) || []));
+  let best = '', most = 0;
+  for (let n = 1; n <= max; n++) { const free = t.seats - (use[n] || 0); if (!keep.has(n) && free > most) { most = free; best = n; } }
+  return best;
 }
 /** Staff: seat everyone again from scratch, department by department (after the table details are confirmed). */
 function apiReassignTables(pin) {
@@ -616,7 +621,23 @@ function apiReassignTables(pin) {
     const time = x => x[C.AT] instanceof Date ? x[C.AT].getTime() : 0;
     idx.sort((a, b) => rank(all[a][C.DEPT]) - rank(all[b][C.DEPT]) || String(all[a][C.DEPT]).localeCompare(String(all[b][C.DEPT])) || time(all[a]) - time(all[b]));
     const done = [], out = all.map(x => [x[C.TABLE]]), pre = seatsList_();
-    idx.forEach(i => { const tb = (isVeg_(all[i]) && vegTable_(done, t)) || committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignTable_(done, seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]), t); out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; done.push(row); });
+    /* build 240 (user): departments never mix while tables last.
+       0) vegetarian, committee and hand-set tables first;
+       1) every department gets its own table (even a department of 1 or 2), biggest department first;
+       2) the rest of the bigger departments take the empty tables still left;
+       3) only then is anyone without a seat put on a free seat at another table. */
+    const place = (i, tb, d) => { out[i] = [tb]; const row = all[i].slice(); row[C.TABLE] = tb; row[C.DEPT] = d; done.push(row); };
+    const dOf = i => seatDept_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL], all[i][C.DEPT]);
+    const groups = {}, gOrder = [];
+    idx.forEach(i => { const fixed = (isVeg_(all[i]) && vegTable_(done, t)) || committeeTable_(t, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]) || assignedTable_(pre, all[i][C.NAME], all[i][C.SID], all[i][C.EMAIL]);
+      if (fixed) { place(i, fixed, dOf(i)); return; }
+      const d = dOf(i), k = norm_(d); if (!groups[k]) { groups[k] = { d: d, list: [] }; gOrder.push(k); } groups[k].list.push(i); });
+    const G = gOrder.map(k => groups[k]).sort((a, b) => b.list.length - a.list.length);   /* stable: same size keeps the department order */
+    const rest = [];
+    G.forEach(g => { g.list.forEach((i, j) => { const tb = assignTable_(done, g.d, t, j === 0 ? 'new' : 'same'); if (tb) place(i, tb, g.d); else rest.push([i, g.d]); }); });
+    const rest2 = [];
+    rest.forEach(([i, d]) => { const tb = assignTable_(done, d, t, 'new'); if (tb) place(i, tb, d); else rest2.push([i, d]); });
+    rest2.forEach(([i, d]) => place(i, assignTable_(done, d, t), d));
     if (all.length) r.getRange(2, C.TABLE + 1, all.length, 1).setNumberFormat('0').setValues(out.map(x => [x[0] === undefined ? '' : x[0]]));
     SpreadsheetApp.flush();
     return apiRegSettings(pin);

@@ -594,16 +594,15 @@ function assignTable_(rows, dept, t) {
   (t.mapped || new Set()).forEach(n => { if (own.indexOf(n) < 0) skip.add(n); });
   const max = t.count || (Math.max.apply(null, [0].concat(Object.keys(use).map(Number), t.reserved, Array.from(t.mapped || []))) + 1);
   const ok = n => !skip.has(n) && (use[n] || 0) < t.seats;
-  for (let n = 1; n <= max; n++) if (ok(n) && use[n] && deptAt[n][dk]) return n;
+  /* tables opened past "Number of tables" count too, so a department keeps filling its own table there */
+  const top = Math.max.apply(null, [max].concat(Object.keys(use).map(Number)));
+  for (let n = 1; n <= top; n++) if (ok(n) && use[n] && deptAt[n][dk]) return n;
   for (let n = 1; n <= max; n++) if (ok(n) && !use[n]) return n;
-  if (!t.count) { let n = max; while (skip.has(n)) n++; return n; }
-  for (let n = 1; n <= max; n++) if (ok(n)) return n;
-  /* build 205: every table left is kept for other departments (a department missing from the plan, or a walk-in): rather than no
-     table at all, take a free seat at the table with the most free seats. VIP, committee and vegetarian tables are never used. */
-  const keep = new Set(t.reserved.concat((t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)]) || [], (t.deptMap && t.deptMap[norm_(VEG)]) || []));
-  let best = '', most = 0;
-  for (let n = 1; n <= max; n++) { const free = t.seats - (use[n] || 0); if (!keep.has(n) && free > most) { most = free; best = n; } }
-  return best;
+  /* build 238 (user): one department per table, always. When every table is taken, the next table number is opened, even past
+     "Number of tables" (the dashboard's seating plan warns the committee to add tables); a department is never seated at
+     another department's table. VIP, committee, vegetarian and other departments' kept tables are still never used. */
+  for (let n = max + 1; n <= 500; n++) if (!skip.has(n) && !use[n]) return n;
+  return '';
 }
 /** Staff: seat everyone again from scratch, department by department (after the table details are confirmed). */
 function apiReassignTables(pin) {

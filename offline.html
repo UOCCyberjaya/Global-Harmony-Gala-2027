@@ -2732,6 +2732,9 @@ body.bdshow{--bd-gold:#F2CF73;--bd-gold-hi:#FFF3C4;--bd-gold-lo:#A8741F;--bd-ivo
   --bd-foil:linear-gradient(180deg,#FFF7DC 0%,#F8DE8E 28%,#E2B24E 50%,#B9852B 62%,#EFCB6C 80%,#FFF1C0 100%)}
 /* the stage: darker edges round every slide */
 body.bdshow .bd-show::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 46%,transparent 35%,rgba(4,3,15,.5) 75%,rgba(4,3,15,.82))}
+/* build 254 (user: the pink ribbons at the sides went dark in full screen): no dark edges; a soft shade behind the middle only,
+   so the key visual's magenta, pink, blue and orange ribbons show in full colour */
+body.bdshow .bd-show::before{background:radial-gradient(ellipse 46% 52% at 50% 44%,rgba(4,3,15,.32),rgba(4,3,15,.12) 60%,transparent 80%),linear-gradient(180deg,rgba(4,3,15,.28),transparent 18%)}
 /* no sparkle stars, twinkles or coloured halo */
 body.bdshow .bd-sparks,body.bdshow .tw-layer,body.bdshow .bd-halo{display:none!important}
 /* spotlights: two soft beams from the top corners and a pool of light where they meet */
@@ -3426,6 +3429,36 @@ html body.dashmode #noms .nm-fields .btn.primary{min-height:40px;font-size:.88re
 }
 html body.dashmode .db-sw-row .reg-pill{min-height:34px;padding:.22rem .85rem .22rem .32rem!important;gap:.45rem;font-size:.84rem!important}
 html body.dashmode .db-sw-row .reg-pill i{width:20px;height:20px}
+/* build 254 (user): full screen: the top strip (logos and ticker) hides with the cursor */
+body.bdshow .bd-slide>.bd-top{transition:opacity .45s ease-out}
+body.bdshow.bd-fs.bd-idle .bd-slide>.bd-top{opacity:0!important}
+/* build 254 (user): lighting rig: nine small coloured spotlights from the top, swaying, each with a turning gobo pattern at its end */
+.bd-beams.rig,.bd-slide.title:not(.intro) .bd-beams.rig{position:absolute;inset:0;z-index:0;-webkit-mask-image:none;mask-image:none}
+.bd-beams.rig::after{background:radial-gradient(ellipse at center,rgba(190,140,255,.1),transparent 65%)}
+.bd-beams.rig .sp{position:absolute;top:-1vh;left:var(--x);width:0;height:var(--len);transform-origin:50% 0;transform:rotate(var(--a0));
+  animation:bdRig var(--d) var(--dl) ease-in-out infinite alternate;will-change:transform}
+.bd-beams.rig .sp::before{content:"";position:absolute;top:0;left:-7px;width:14px;height:10px;border-radius:0 0 50% 50%;background:rgb(var(--c));box-shadow:0 0 14px 5px rgba(var(--c),.75);z-index:1}
+.bd-beams.rig .sp b{position:absolute;top:0;left:-5vw;width:10vw;height:100%;
+  background:linear-gradient(180deg,rgba(var(--c),.42),rgba(var(--c),.13) 50%,rgba(var(--c),.05) 92%,transparent);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent);mask-image:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent)}
+.bd-beams.rig .sp s{position:absolute;bottom:-3vw;left:-8vw;width:16vw;height:6vw;border-radius:50%;overflow:hidden;
+  background:radial-gradient(closest-side,rgba(var(--c),.32),rgba(var(--c),.08) 70%,transparent);
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.bd-beams.rig .sp s::before{content:"";position:absolute;left:50%;top:50%;width:16vw;height:16vw;margin:-8vw 0 0 -8vw;animation:bdGobo var(--gs) linear infinite}
+.bd-beams.rig .sp.g0 s::before{background:repeating-conic-gradient(rgba(var(--c),.75) 0 8deg,transparent 8deg 30deg)}
+.bd-beams.rig .sp.g1 s::before{background:radial-gradient(circle,rgba(var(--c),.8) 0 20%,transparent 23%) 0 0/2.6vw 2.6vw}
+.bd-beams.rig .sp.g2 s::before{background:repeating-radial-gradient(circle,rgba(var(--c),.75) 0 .45vw,transparent .45vw 1.2vw),repeating-conic-gradient(transparent 0 20deg,rgba(var(--c),.4) 20deg 26deg)}
+@keyframes bdRig{from{transform:rotate(var(--a0))}to{transform:rotate(var(--a1))}}
+@keyframes bdGobo{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .bd-beams.rig .sp,.bd-beams.rig .sp s::before{animation:none!important} }
+/* build 254 (user: the pink ribbons at the sides are cut off in full screen): the key visual is 2.6:1, so on a 16:9 screen "cover"
+   cut about a quarter off each side. On the Best Dress show the whole width is laid over it, anchored at the bottom, and its top
+   edge fades into the cover copy, so the magenta, pink, blue and orange ribbons show at both sides */
+body.bdshow .bgart::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(180deg,rgba(20,17,58,.3),rgba(20,17,58,.22) 45%,rgba(20,17,58,.3)),var(--art);
+  background-size:100% 100%,100% auto;background-position:center,center bottom;background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(0deg,#000 calc(100vw / 2.6 - 12vw),transparent calc(100vw / 2.6));mask-image:linear-gradient(0deg,#000 calc(100vw / 2.6 - 12vw),transparent calc(100vw / 2.6))}
+@media (orientation:portrait){ body.bdshow .bgart::after{display:none} }
 </style>
 <style id="offlineStyle">
 .off-home{text-decoration:none;position:fixed;top:calc(.8rem + env(safe-area-inset-top,0px));left:1.2vw;z-index:60;opacity:.55}
@@ -3494,7 +3527,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 254 and Code.gs on 2026-12-18 20:00. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 255 and Code.gs on 2026-12-18 20:13. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -5625,7 +5658,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "254";
+const APP_BUILD = "255";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -9339,7 +9372,10 @@ function viewBestDress(pin){
   /* build 235 (user, critique): the operator buttons (dots, music, arrows, Back / Home / Full screen, Open / Close voting) fade out
      after 2 s without mouse movement, with the cursor, so the hall sees only the slide; moving the mouse brings them back */
   /* checked twice a second (other code rewrites the body's classes, so a one-off timer could lose the class) */
-  let lastMove = Date.now(); const idleNow = () => document.body.classList.toggle("bd-idle", Date.now() - lastMove > 2000);
+  /* build 254 (user): in full screen the logo and ticker strip at the top also hides with the cursor; a mouse move brings it back */
+  const fsNow = () => { try{ if ((IN_VIEWER ? window.top.document : document).fullscreenElement) return true; }catch(e){}
+    return window.innerHeight >= screen.height - 4 && window.innerWidth >= screen.width - 4; };
+  let lastMove = Date.now(); const idleNow = () => { document.body.classList.toggle("bd-idle", Date.now() - lastMove > 2000); document.body.classList.toggle("bd-fs", fsNow()); };
   /* only a real move counts: the browser also fires mousemove when the animated slide changes under a still cursor */
   let mx = -1, my = -1; const moved = e => { if (e.type === "mousemove" && Math.abs(e.clientX - mx) + Math.abs(e.clientY - my) < 3) return; mx = e.clientX; my = e.clientY; lastMove = Date.now(); idleNow(); };
   ["mousemove", "pointerdown"].forEach(t => document.addEventListener(t, moved, {passive:true}));
@@ -9382,7 +9418,14 @@ function viewBestDress(pin){
     style:"left:" + (4 + (j * 37 % 92)) + "%;top:" + (j % 2 ? 78 + (j * 13 % 18) : -6 + (j * 17 % 20)) + "%;animation-delay:" + (1.2 + j * .45).toFixed(2) + "s;font-size:" + (18 + (j * 7 % 26)) + "px"})));
   const bigTitle = (text, d0) => el("div", {class:"bd-tw"}, fx("h1", "bd-big", text, d0 || 0), sparks(9));
   /* build 220: two stage spotlights and a pool of light (replaces the coloured halo) */
-  const halo = () => el("div", {class:"bd-beams", "aria-hidden":"true"}, el("i", {class:"l"}), el("i", {class:"r"}));
+  /* build 254 (user): a lighting rig: nine small coloured spotlights from the top, each swaying on its own, with a turning
+     pattern (gobo) of light where each beam ends */
+  /* the key visual's ribbon colours: magenta, gold, blue, hot pink, orange, purple */
+  const RIG_C = ["226,40,150", "255,206,90", "64,156,232", "245,60,130", "247,162,27", "160,80,210", "64,156,232", "255,206,90", "226,40,150"];
+  const halo = () => el("div", {class:"bd-beams rig", "aria-hidden":"true"}, RIG_C.map((c, j) => {
+    const x = 4 + j * 11.5, w = 10 + Math.random() * 16, mid = x < 50 ? 1 : -1;
+    const a0 = (mid * (4 + Math.random() * 14)).toFixed(1), a1 = (-mid * (2 + Math.random() * 16)).toFixed(1);
+    return el("span", {class:"sp g" + (j % 3), style:"--x:" + x.toFixed(1) + "%;--c:" + c + ";--a0:" + a0 + "deg;--a1:" + a1 + "deg;--d:" + (3.6 + Math.random() * 3.4).toFixed(1) + "s;--dl:-" + (Math.random() * 6).toFixed(1) + "s;--len:" + (70 + w).toFixed(0) + "vh;--gs:" + (8 + Math.random() * 8).toFixed(0) + "s"}, el("b"), el("s")); }));
   /* build 224 (user): gold and ivory stars twinkling across the slide (slide 1 and the King / Queen titles) */
   const bdStars = n => el("div", {class:"tw-layer bd-stars", "aria-hidden":"true"}, Array.from({length:n}, (_, j) => { const sz = 6 + Math.random() * 20;
     /* build 225 (user): each star also floats (its own slow drift path), and three shooting stars cross the sky in turn */
@@ -9390,7 +9433,9 @@ function viewBestDress(pin){
       el("span", {class:"tw" + (sz > 18 ? " big" : ""), style:"left:0;top:0;width:" + sz.toFixed(0) + "px;height:" + sz.toFixed(0) + "px;color:" + ["#FFF3C4", "#F2CF73", "#FFFFFF", "#FFE08A", "#FFD6EC"][j % 5] +
       ";animation-delay:" + (Math.random() * 4).toFixed(2) + "s;animation-duration:" + (2 + Math.random() * 2.6).toFixed(2) + "s"})); }).concat([0, 1, 2].map(k => el("i", {class:"bd-shoot s" + k}))));
   const heading = (t, sub, compact) => el("div", {class:"bd-heading" + (compact ? " compact" : "")}, fx("h2", "bd-h", t), sub ? el("p", {class:"bd-hsub", text:sub}) : bdTag());
-  const slide = (cls, kids) => el("div", {class:"bd-slide " + cls}, top(), el("div", {class:"bd-main"}, kids));
+  const slide = (cls, kids) => { const m = el("div", {class:"bd-main"}, kids), rg = m.querySelector(":scope > .bd-beams.rig"), sl = el("div", {class:"bd-slide " + cls}, top(), m);
+    if (rg) sl.prepend(rg);   /* build 254: the lighting rig spans the whole slide, not only the middle */
+    return sl; };
   const stillTop = cls => el("header", {class:"bd-top " + cls}, spinLogos("lg3-back"));
   /* music for each slide (MP3 files in the GitHub folder only; the QR slide is silent) */
   /* the song for a slide (ph: winner shown); build 234: also used to load the next slide's song ahead of time */

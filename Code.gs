@@ -470,9 +470,15 @@ function tableSettings_(s) {
   /* department → its own tables (e.g. Finance: 5, 6) */
   let map = {}; try { map = JSON.parse(String(s['Department tables'] || '{}')) || {}; } catch (e) { map = {}; }
   const deptMap = {}, mapped = new Set();
-  Object.keys(map).forEach(d => { const ns = (Array.isArray(map[d]) ? map[d] : String(map[d]).split(/[^0-9]+/)).map(x => parseInt(x, 10)).filter(x => x > 0);
+  /* build 241: a department table past "Number of tables", or one that is also a VIP table, is ignored */
+  const inPlan = x => x > 0 && x <= 500 && (!count || x <= count) && reserved.indexOf(x) < 0;
+  Object.keys(map).forEach(d => { const ns = (Array.isArray(map[d]) ? map[d] : String(map[d]).split(/[^0-9]+/)).map(x => parseInt(x, 10)).filter(inPlan);
     if (ns.length) { deptMap[norm_(d)] = ns; ns.forEach(n => mapped.add(n)); } });
-  return { seats: seats, count: count, reserved: reserved, deptMap: deptMap, mapped: mapped, raw: map, committee: committee_(s) };
+  /* build 241: a committee member's own table counts as a committee table, so nobody else is seated there automatically */
+  const committee = committee_(s).map(c => (c.table && !inPlan(c.table) ? Object.assign({}, c, { table: '' }) : c));
+  const ck = norm_(COMMITTEE_DEPT);
+  committee.forEach(c => { if (c.table && !c.dept) { const l = deptMap[ck] || (deptMap[ck] = []); if (l.indexOf(c.table) < 0) l.push(c.table); mapped.add(c.table); } });
+  return { seats: seats, count: count, reserved: reserved, deptMap: deptMap, mapped: mapped, raw: map, committee: committee };
 }
 /* Committee (urusetia): Settings row "Committee" = JSON list of {name, sid}. They sit at the tables of the department
    "Urusetia" in "Department tables" (e.g. Urusetia: 3, 4), whatever their own department is. */
@@ -555,8 +561,14 @@ function moveVeg_(t) {
     all.forEach((x, i) => { if (String(x[C.NAME]).trim() === '' || isVeg_(x) || vt.indexOf(parseInt(x[C.TABLE], 10)) < 0) return;
       if (assignedTable_(pre, x[C.NAME], x[C.SID], x[C.EMAIL]) === parseInt(x[C.TABLE], 10)) return;   /* given this table by hand */
       const others = live.filter(y => y !== x);
-      set(x, i, committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) || assignTable_(others, seatDept_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), t)); });
+      /* build 241: when every other seat is taken they stay where they are instead of losing their table */
+      const nt = committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) || assignTable_(others, seatDept_(t, x[C.NAME], x[C.SID], x[C.EMAIL], x[C.DEPT]), t);
+      if (nt) set(x, i, nt); });
+    /* build 241: a vegetarian at a VIP or committee table, or given a table by hand, is not moved */
+    const held = new Set(t.reserved.concat((t.deptMap && t.deptMap[norm_(COMMITTEE_DEPT)]) || []));
     all.forEach((x, i) => { if (String(x[C.NAME]).trim() === '' || !isVeg_(x) || vt.indexOf(parseInt(x[C.TABLE], 10)) >= 0) return;
+      const at = parseInt(x[C.TABLE], 10);
+      if (held.has(at) || committeeTable_(t, x[C.NAME], x[C.SID], x[C.EMAIL]) || (at > 0 && assignedTable_(pre, x[C.NAME], x[C.SID], x[C.EMAIL]) === at)) return;
       const tb = vegTable_(live, t); if (tb) set(x, i, tb); });
   }
   if (moved) SpreadsheetApp.flush();
@@ -641,7 +653,9 @@ function apiReassignTables(pin) {
        then what is left of it (fewer than a table) sits together at ONE table: its own when enough empty tables are left for
        every group still waiting, else beside another small group with room for all of them (the tightest fit). Only when no
        table can take a group whole is it split over the free seats left. */
-    const S = t.seats, keepT = new Set(t.reserved.concat(Array.from(t.mapped || [])));
+    /* build 241: tables given to people by hand (Assigned Seats) are also left out of the packing; their free seats are only
+       used in the last step, for people no table can take whole */
+    const S = t.seats, keepT = new Set(t.reserved.concat(Array.from(t.mapped || []), pre.map(x => x.table)));
     const use = {}; done.forEach(x => { const n = parseInt(x[C.TABLE], 10); if (n > 0) use[n] = (use[n] || 0) + 1; });
     const top = t.count || (Math.max.apply(null, [0].concat(Object.keys(use).map(Number), t.reserved, Array.from(t.mapped || []))) + 300);
     const free = n => S - (use[n] || 0);

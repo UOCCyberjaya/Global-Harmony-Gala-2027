@@ -1091,7 +1091,6 @@ body.dashmode .brand{max-width:1180px!important;margin:0 auto .6rem!important}
   animation:ttlFlow2 10s linear infinite,ttlGlow2 5s ease-in-out infinite!important}
 @keyframes ttlFlow2{0%{background-position:160% 0,0% 0}35%{background-position:-70% 0,105% 0}49.99%{background-position:-70% 0,150% 0}50%{background-position:160% 0,150% 0}85%{background-position:-70% 0,255% 0}100%{background-position:-70% 0,300% 0}}
 @keyframes ttlGlow2{0%,100%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 4px rgba(242,207,115,.18))}50%{filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(255,200,230,.35))}}
-@media (prefers-reduced-motion:reduce){ .brand .ttl,body.dashmode .brand .ttl,html.lite .brand .ttl{animation:ttlFlow2 16s linear infinite!important} }
 /* dashboard (a working screen, often on a slow laptop): colour flow only, still glow; the big screens keep both */
 html body.dashmode .brand .ttl{animation:ttlFlow2 10s linear infinite!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(242,207,115,.22))}
 /* lucky draw: prize name in the Ready box, smaller and always inside */
@@ -3343,6 +3342,69 @@ html body.dashmode .db-deptcard .db-depts{max-height:none!important}
   html body.dashmode .db-sw-row{flex-direction:column;align-items:flex-start}
   html body.dashmode .db-figs .db-tile{flex-direction:column;padding:.2rem .75rem!important}
 }
+
+/* ===== build 252: calm dashboard layer (critique 2026-12-18: "nampak macam website kartun"; audit: motion, targets).
+   One place, last in the sheet, so it wins without new !important wars. Committee screens stay "at a murmur" (DESIGN.md);
+   the LED screens and the guest pages are not touched here. ===== */
+/* menu: where you are, as a full tint (no side bar) */
+html body.dashmode .sb .sb-item.on{background:rgba(242,207,115,.14);color:#FBF3DC;box-shadow:none}
+html body.dashmode .sb .sb-item.on .sb-i{color:var(--gold)}
+html body.dashmode .sb-list{scrollbar-width:thin;scrollbar-color:rgba(242,207,115,.35) transparent}
+/* Settings: the menu is the navigation; the page title says where you are */
+html body.dashmode .db-settings .ds-nav{display:none}
+html body.dashmode .db-settings .ds-layout{grid-template-columns:minmax(0,1fr)}
+html body.dashmode .db-settings .ds-main{max-width:52rem}
+/* headings ivory: gold is kept for the one main action (Gold Means Go) */
+html body.dashmode .ds-pane h3,html body.dashmode .db-settings h3{color:#FBF3DC;letter-spacing:.01em}
+html body.dashmode .db-settings h3:not(:first-child){margin-top:1.4rem;padding-top:1rem;border-top:1px solid rgba(242,207,115,.14)}
+/* fields: the DESIGN input token everywhere (no grey browser boxes) */
+html body.dashmode .db-settings :is(input[type=text],input[type=number],input[type=search],input:not([type]),select,textarea),html body.dashmode .ds-q,html body.dashmode .db-search{
+  background:rgba(255,255,255,.06);color:#FBF3DC;border:1px solid rgba(242,207,115,.28);border-radius:12px;min-height:44px;padding:.5rem .75rem;font:inherit;font-size:.95rem}
+html body.dashmode .db-settings select option{background:#1D1650;color:#FBF3DC}
+html body.dashmode .db-settings :is(input,select,textarea)::placeholder{color:rgba(199,196,236,.75)}
+/* buttons: one danger style, two sizes, no bounce or lift */
+html body.dashmode .btn.danger{background:var(--rose,#E0228A)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+html body.dashmode .btn.danger:disabled,html body.dashmode .btn:disabled{opacity:.45;filter:saturate(.4);cursor:not-allowed}
+html body.dashmode .db-settings .btn,html body.dashmode .db-tool .btn{min-height:44px;font-size:.9rem}
+html body.dashmode .db-settings .btn.mini,html body.dashmode .db-tool .btn.mini,html body.dashmode #rsvp .btn.mini{min-height:40px;font-size:.84rem!important;padding:.4rem .8rem}
+html body.dashmode .btn:hover,html body.dashmode .btn:active,html body.dashmode .dl-item:hover,html body.dashmode .db-link:hover,html body.dashmode .db-tile:hover{transform:none}
+html body.dashmode .db-pop[open]{animation:none}
+/* nominees: the phone task on the night gets real buttons */
+html body.dashmode #noms .btn,html body.dashmode #noms .btn.mini,html body.dashmode .nm-phbtns .btn{min-height:44px;font-size:.92rem!important;padding:.5rem .9rem}
+/* downloads: one quiet tile style, a gold line icon */
+html body.dashmode .dl-item{background:rgba(255,255,255,.04)!important;border:1px solid rgba(242,207,115,.22)!important;box-shadow:none!important;color:#FBF3DC!important;min-height:64px}
+html body.dashmode .dl-item:hover{background:rgba(242,207,115,.08)!important;border-color:rgba(242,207,115,.45)!important}
+html body.dashmode .dl-item .db-link-i{background:none!important;color:var(--gold);box-shadow:none!important;width:2rem;height:2rem;display:grid;place-items:center}
+html body.dashmode .dl-item .db-link-t b{color:#FBF3DC!important}
+html body.dashmode .dl-item .db-link-t small{color:#C7C4EC!important;font-size:.8rem!important}
+/* the big number: solid gold, no gradient text or glow */
+html body.dashmode .db-total-num{background:none;-webkit-text-fill-color:currentColor;color:var(--gold);filter:none;text-shadow:none}
+/* Seating: two tabs, Check and Arrange */
+.seat-switch{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem;padding:.3rem;border:1px solid rgba(242,207,115,.22);border-radius:14px;background:rgba(255,255,255,.03)}
+.seat-sw{flex:1 1 14rem;min-height:44px;padding:.5rem .9rem;border:0;border-radius:10px;background:none;color:#C7C4EC;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;text-align:center}
+.seat-sw:hover{background:rgba(255,255,255,.05);color:#FBF3DC}
+.seat-sw.on{background:rgba(242,207,115,.16);color:#FBF3DC;box-shadow:inset 0 0 0 1px rgba(242,207,115,.5)}
+/* prizes: a card per prize on a phone, full prize names */
+.prz-tbl input[aria-label="Prize name"]{min-width:15rem}
+@media (max-width:760px){
+  .prz-tbl thead{display:none}
+  .prz-tbl,.prz-tbl tbody{display:block}
+  .prz-tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .6rem;padding:.75rem;margin:0 0 .7rem;border:1px solid rgba(242,207,115,.22);border-radius:14px}
+  .prz-tbl td{display:block;padding:0!important;border:0!important}
+  .prz-tbl td:first-child,.prz-tbl td:empty{display:none}
+  .prz-tbl td[data-l]::before{content:attr(data-l);display:block;font-size:.78rem;font-weight:700;color:#C7C4EC;margin:0 0 .2rem}
+  .prz-tbl td[data-l="Prize"],.prz-tbl td[data-l="Music"],.prz-tbl td.prz-act{grid-column:1/-1}
+  .prz-tbl input,.prz-tbl select{width:100%!important;min-width:0!important}
+  .prz-tbl td.prz-act{display:flex;gap:.5rem;justify-content:flex-end}
+  .prz-tbl td.prz-act .btn{min-width:48px;min-height:44px}
+}
+/* phone: the MENU tab no longer covers the page title */
+@media (max-width:899px){ html body.dashmode:not(.sb-rail) .db-settings > summary{padding-top:3.2rem} }
+/* reduced motion: the title colour flow and the live dot stop (audit P1) */
+@media (prefers-reduced-motion:reduce){
+  html body .brand .ttl,html body.dashmode .brand .ttl{animation:none!important}
+  .db-dot,.aw-live i{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -3482,7 +3544,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "251";
+const APP_BUILD = "252";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -4092,6 +4154,10 @@ function viewDashboard(){
   const seg = (name, opts, cur, onPick) => el("div", {class:"ld-seg", role:"radiogroup"}, opts.map(([v, t]) =>
     el("label", null, el("input", {type:"radio", name:name, checked: cur === v, onchange:() => onPick(v)}), el("span", {text:t}))));
   const H3 = t => el("h3", {text:t});
+  /* who can register: the server's RSVP lock count (apiConfig.allowList; 0 = unlocked) */
+  const lockLine = () => { const p = note("Checking…");
+    call("apiConfig").then(c => { const n = c && c.allowList; p.textContent = n ? "Locked: only the " + n + " staff on the RSVP list can register on their phone. Others register at the desk." : "Unlocked: anyone with a work email can register. Lock it to the RSVP list in Setup → RSVP list."; }).catch(() => { p.textContent = "Lock or unlock it in Setup → RSVP list."; });
+    return p; };
   const note = t => el("p", {class:"muted small", text:t});
   async function settingsTab(fromCache){
     const pin = pinNow();
@@ -4112,12 +4178,18 @@ function viewDashboard(){
           note("Closed = the registration pages show “Registration is closed. Please ask at the registration counter.”"),
           H3("Staff register with"),
           seg("ds-regid", [[true, "Staff ID"], [false, "Work email"]], r.staffIdRequired !== undefined ? r.staffIdRequired !== false : B.staffIdRequired !== false,
-            v => { save({staffIdRequired:v}); try{ window.__memoForget && window.__memoForget(); }catch(e){} toast(v ? "Registration asks for the Staff ID." : "Registration asks for the work email instead of the Staff ID. (Needs the work-email Code.gs patch; otherwise set “Staff ID required” = NO in the Settings sheet.)"); }),
-          note("Work email = the form asks for the work email (and organisation) instead of the Staff ID; the email is kept as the person’s ID. Same as “Staff ID required” YES / NO in the Settings sheet." + (REG_ID === "email" ? " The website is currently fixed to Work email (REG_ID in index.html); this switch tells the server to accept emails (needs the work-email Code.gs patch)." : " The phones pick it up within about 20 seconds.")),
+            v => { save({staffIdRequired:v}); try{ window.__memoForget && window.__memoForget(); }catch(e){} settingsTab(true); toast(v ? "Registration asks for the Staff ID." : "Registration asks for the work email instead of the Staff ID. (Needs the work-email Code.gs patch; otherwise set “Staff ID required” = NO in the Settings sheet.)"); }),
+          note("Work email: staff type their work email (name + @cyberjaya.edu.my or @smrhrgroup.com); it becomes their ID."),
+          ...((REG_ID === "email" || r.staffIdRequired === false) ? [] : [   /* build 252 (F10): prefixes matter only for Staff ID */
           H3("Allowed Staff ID Prefixes"),
           (() => { const inp = el("input", {type:"text", value:r.prefixes || "", placeholder:"e.g. UOC, MG, SMR", style:"max-width:18rem", "aria-label":"Allowed staff ID prefixes"});
             return el("div", {class:"row", style:"margin-top:0"}, inp, el("button", {class:"btn primary", type:"button", text:"Save", onclick:() => { cache.reg.prefixes = inp.value; bg(call("apiSaveRegSettings", pin, {prefixes:inp.value}), x => { cache.reg = x; inp.value = x.prefixes; }); }})); })(),
-          note("Only staff IDs starting with these can register, for example UOC, MG, SMR. Add KU, KK later if Kota Kinabalu and Kuching staff join. Leave empty to allow any staff ID."),
+          note("Only staff IDs starting with these can register, for example UOC, MG, SMR. Leave empty to allow any staff ID.")]),
+          H3("Who can register on their phone"),
+          lockLine(),
+          el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"Open RSVP list (lock / unlock)", onclick:() => { setCard.open = false; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }})),
+          H3("Show table number to staff"),
+          seg("ds-showt2", [[true, "Show after registering"], [false, "Hide for now"]], r.showTable !== false, v => { save({showTable:v}); }),
           H3("Departments (registration form)"),
           (() => { const ta = el("textarea", {class:"dep-ta", "aria-label":"Departments, one per line"}); ta.value = (r.departments || B.departments || []).join("\n");
             ta.addEventListener("input", () => dirty = true);
@@ -4161,11 +4233,11 @@ function viewDashboard(){
           se.value = p.session ? String(p.session) : ""; se.disabled = p.won > 0; se.addEventListener("change", () => p.session = Number(se.value) || 0);
           const lv = el("select", {"aria-label":"Level", style:"width:auto"}, [["", "Auto"], ["NORMAL", "Normal"], ["BIG", "Big prize"], ["GRAND", "Grand prize"]].map(([v, t]) => el("option", {value:v, text:t})));
           lv.value = p.level; lv.addEventListener("change", () => p.level = lv.value);
-          const mu = el("input", {type:"text", value:p.music || "", placeholder:autoHint(i, p.label), style:"min-width:10rem", "aria-label":"Music for this prize"}); mu.addEventListener("input", () => p.music = mu.value);
-          tb.append(el("tr", null, el("td", {text:String(i + 1)}), el("td", null, n), el("td", null, q), el("td", null, se), el("td", null, lv), el("td", null, mu), el("td", {class:"muted small", text:p.won ? p.won + " drawn" : ""}),
-            el("td", {class:"nowrap"}, el("button", {class:"btn mini", type:"button", text:"↑", disabled:i === 0, onclick:() => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; paint(); }}),
-              el("button", {class:"btn mini", type:"button", text:"↓", disabled:i === list.length - 1, onclick:() => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; paint(); }}),
-              el("button", {class:"btn mini", type:"button", text:"✕", onclick:() => { list.splice(i, 1); paint(); }})))); }); };
+          const mu = el("input", {type:"text", list:"przSongs", value:p.music || "", placeholder:autoHint(i, p.label), style:"min-width:10rem", "aria-label":"Music for this prize"}); mu.addEventListener("input", () => p.music = mu.value);
+          tb.append(el("tr", null, el("td", {text:String(i + 1)}), el("td", {"data-l":"Prize"}, n), el("td", {"data-l":"Quantity"}, q), el("td", {"data-l":"Session"}, se), el("td", {"data-l":"Level"}, lv), el("td", {"data-l":"Music"}, mu), el("td", {class:"muted small", text:p.won ? p.won + " drawn" : ""}),
+            el("td", {class:"nowrap prz-act"}, el("button", {class:"btn mini", type:"button", text:"↑", "aria-label":"Move up", title:"Move up", disabled:i === 0, onclick:() => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; paint(); }}),
+              el("button", {class:"btn mini", type:"button", text:"↓", "aria-label":"Move down", title:"Move down", disabled:i === list.length - 1, onclick:() => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; paint(); }}),
+              el("button", {class:"btn mini", type:"button", text:"✕", "aria-label":"Remove prize", title:"Remove prize", onclick:() => { list.splice(i, 1); paint(); }})))); }); };
         paint();
         const save = el("button", {class:"btn primary", type:"button", text:"Save Prizes"});
         const doSave = () => { if (save.disabled) return; dirty = false; finalize();
@@ -4175,7 +4247,8 @@ function viewDashboard(){
             .finally(() => setTimeout(() => { save.disabled = false; save.textContent = "Save Prizes"; }, 1400)); };
         save.addEventListener("click", doSave);
         /* sample prizes for testing (consolation first, grand prize last) */
-        const sample = el("button", {class:"btn", type:"button", text:"✨ Sample prizes", title:"Fill in example prizes for testing", onclick:() => {
+        const sample = el("button", {class:"btn mini", type:"button", text:"Sample prizes (testing)", title:"Fill in example prizes for testing", onclick:() => {
+          if (list.length && !confirm("Replace all " + list.length + " prizes with the example list? This saves at once.")) return;   /* build 252 (F9) */
           list.length = 0;
           [["Consolation Prize – Touch ’n Go eWallet RM100", 30, 1], ["Special Prize – Philips Air Fryer XXL", 10, 2], ["Super Prize – JBL Charge 5 Speaker", 5, 2],
            ["Third Prize – Dyson Supersonic Hair Dryer", 3, 3], ["Second Prize – Samsung Galaxy Tab S10", 2, 3], ["First Prize – iPhone 17 Pro Max", 1, 4],
@@ -4185,8 +4258,9 @@ function viewDashboard(){
         setBox.innerHTML = "";
         setBox.append(note("Drawn from top to bottom, grand prize last. Level: Auto makes the last prize Grand and the two before it Big."),
           note("Session: the lucky draw can run in up to 4 sessions during the night. The big screen shows one session at a time and offers “Start Session 2” when Session 1 is done. “–” = drawn in any session. Set the sessions before the draw starts."),
-          el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["#", "Prize", "Quantity", "Session", "Level", "Music (MP3)", "", ""].map(h => el("th", {text:h})))), tb)),
-          note("Music (MP3): the song played when this prize’s winner is called, e.g. first.mp3 (a file next to index.html on GitHub) or a YouTube link. Leave empty to use the automatic file shown in grey."),
+          el("div", {class:"tablewrap"}, el("table", {class:"tbl prz-tbl"}, el("thead", null, el("tr", null, ["#", "Prize", "Quantity", "Session", "Level", "Music (MP3)", "", ""].map(h => el("th", {text:h})))), tb)),
+          el("datalist", {id:"przSongs"}, ["first.mp3", "second.mp3", "third.mp3", "grand.mp3", "winner.mp3", "applause.mp3", "countdown.mp3"].map(x => el("option", {value:x}))),
+          note("Music: pick a song from the list or type a YouTube link. Empty = the automatic song shown in grey. Upload songs in Setup → Music."),
           el("div", {class:"row"}, el("button", {class:"btn", type:"button", text:"+ Add prize", onclick:() => { list.push({name:"", label:"", session:0, qty:1, level:"", won:0}); paint(); }}), sample, save));
       }
       if (setTab === "vote"){
@@ -4255,7 +4329,7 @@ function viewDashboard(){
             i.addEventListener("input", () => dirty = true); inputs[d] = i;
             const need = Math.ceil((counts[d] || 0) / (r.seats || 10));
             return el("tr", null, el("td", {text:deptLabel(d)}), el("td", {text:String(counts[d] || 0)}), el("td", {class:"muted small", text: need ? need + " table" + (need > 1 ? "s" : "") : "–"}), el("td", null, i)); }));
-          const suggest = el("button", {class:"btn", type:"button", text:"✨ Suggest tables from registrations", onclick:() => {
+          const suggest = el("button", {class:"btn", type:"button", text:"Suggest tables from registrations", onclick:() => {
             let n = 1; const nextFree = () => { while (vipSet.indexOf(n) >= 0) n++; return n++; };
             const seats = r.seats || 10, open = [];   /* shared tables with free seats: {n, free} */
             allDepts.slice().sort((a, b) => (counts[b] || 0) - (counts[a] || 0)).forEach(d => { const c = counts[d] || 0; if (!c){ inputs[d].value = ""; return; }
@@ -4268,12 +4342,12 @@ function viewDashboard(){
             const o = {}; allDepts.forEach(d => { if (inputs[d].value.trim()) o[d] = inputs[d].value; });
             bg(call("apiSaveRegSettings", pin, {deptTables:o}), x => { cache.reg = x; settingsTab(true); }); }});
           const clearD = el("button", {class:"btn mini", type:"button", text:"Clear all", onclick:() => { allDepts.forEach(d => inputs[d].value = ""); dirty = true; }});
-          const saveSeat = el("button", {class:"btn", type:"button", text:"💾 Save & re-seat everyone", onclick:() => { dirty = false;
+          const saveSeat = el("button", {class:"btn", type:"button", text:"Save & re-seat everyone", onclick:() => { dirty = false;
             const o = {}; allDepts.forEach(d => { if (inputs[d].value.trim()) o[d] = inputs[d].value; });
             bg(call("apiSaveRegSettings", pin, {deptTables:o}).then(() => call("apiReassignTables", pin)), x => { cache.reg = x; settingsTab(true); load(); toast("Saved. Everyone is seated again by department."); }); }});
           const deptBox = el("div", {class:"dt-box", id:"deptTables"});
           setBox.insertBefore(deptBox, setBox.firstChild);
-          deptBox.append(H3("🏷 Department → Table Numbers"),
+          deptBox.append(H3("Department → Table Numbers"),
             note("Two small departments can share one table: give both the same table number (e.g. Finance: 7 and Library: 7). ✨ Suggest puts small departments together automatically.")
             ,note("Give each department its own tables (e.g. 5, 6). Leave empty to seat that department automatically. After saving, press “Save & re-seat registered staff” in Seating setup → Departments so everyone gets the right table. You can also change one person’s table in the Seating Plan."),
             el("div", {class:"tablewrap"}, el("table", {class:"tbl"}, el("thead", null, el("tr", null, ["Department", "Registered", "Needs", "Tables"].map(h => el("th", {text:h})))), listBody)),
@@ -4310,11 +4384,11 @@ function viewDashboard(){
   /* settings menu in groups, with a search box (2026-12-15, committee: "settings tak teratur, susah nak cari").
      Wide screen: a list on the left; phone: one scrolling row. */
   const SET_GROUPS = [
-    ["Registration", [["reg", "📝 Registration"], ["tables", "🛠 Tables & seating"]]],
-    ["Lucky Draw", [["draw", "🎰 Lucky Draw"], ["prizes", "🎁 Prizes"]]],
-    ["Best Dress", [["vote", "🗳 Voting"]]],
-    ["Music & files", [["songs", "🎵 Songs"], ["dl", "⬇ Downloads"]]],
-    ["Danger zone", [["clear", "♻ Reset All Data"]]]];
+    ["Registration", [["reg", "Registration"], ["tables", "Seating"]]],
+    ["Lucky Draw", [["draw", "Lucky draw setup"], ["prizes", "Prizes"]]],
+    ["Best Dress", [["vote", "Best Dress voting"]]],
+    ["Music & files", [["songs", "Music"], ["dl", "Downloads"]]],
+    ["Danger zone", [["clear", "Clear test data"]]]];
   /* what the search finds: [tab, words shown, heading to jump to] */
   const SET_FIND = [
     ["reg", "Registration open / closed", "Staff Registration"], ["reg", "Staff register with Staff ID or work email", "Staff register with"],
@@ -4329,12 +4403,16 @@ function viewDashboard(){
     items.map(([k, t]) => el("button", {type:"button", class:"ds-nav-b" + (k === "clear" ? " danger" : ""), "aria-selected": String(setTab === k), "aria-current": setTab === k ? "page" : null, text:t, "data-k":k, onclick:() => goSet(k)})))));
   function goSet(k){
     setTab = k;
+    if (k === "tables"){ setCard.open = false; openSetup(); return Promise.resolve(); }   /* seating lives in Seating */
+    saving.className = "ds-saving"; saving.textContent = "";   /* build 252 (F12): no stale "Not saved" from another page */
+    setTitle.textContent = (SET_GROUPS.flatMap(g => g[1]).find(x => x[0] === k) || ["", "Settings"])[1];
     setTabs.querySelectorAll("button").forEach(b => { const on = b.dataset.k === k; b.setAttribute("aria-selected", String(on)); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     const p = settingsTab(!!cache);
     const b = setTabs.querySelector('button[data-k="' + k + '"]'); if (b && b.scrollIntoView && innerWidth < 900) b.scrollIntoView({block:"nearest", inline:"nearest"});
     return p;
   }
-  const setQ = el("input", {type:"search", class:"ds-q", placeholder:"🔍 Find a setting, e.g. prizes, spin, prefix, voting", "aria-label":"Find a setting", autocomplete:"off"});
+  const setTitle = el("span", {text:"Settings"});
+  const setQ = el("input", {type:"search", class:"ds-q", placeholder:"Find a setting, e.g. prizes, spin, voting", "aria-label":"Find a setting", autocomplete:"off"});
   const setHits = el("div", {class:"ds-hits", role:"listbox", hidden:true});
   const paintHits = () => { const t = setQ.value.trim().toLowerCase(); setHits.innerHTML = ""; if (!t){ setHits.hidden = true; return; }
     const words = t.split(/\s+/), lab = k => (SET_GROUPS.flatMap(g => g[1]).find(x => x[0] === k) || ["", ""])[1];
@@ -4352,10 +4430,10 @@ function viewDashboard(){
   document.addEventListener("pointerdown", e => { if (!setHits.hidden && !setHits.contains(e.target) && e.target !== setQ) setHits.hidden = true; }, true);
   setQ.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); const f = setHits.querySelector(".ds-hit"); if (f) f.click(); } if (e.key === "Escape"){ setQ.value = ""; paintHits(); } });
   const setCard = el("details", {class:"card db-settings"},
-    el("summary", null, el("span", {text:"⚙ Event Settings"}), el("small", {class:"muted", text:"Registration, lucky draw, prizes, voting, songs"}), saving),
+    el("summary", null, setTitle, el("small", {class:"muted", text:"Settings"}), saving),
     el("div", {class:"ds-find"}, setQ, setHits),
     el("div", {class:"ds-layout"}, setTabs,
-      el("div", {class:"ds-main"}, setBox, note("Saved to the same Google Sheet as the lucky draw and King & Queen pages. The big screens pick up changes within about 20 seconds."))));
+      el("div", {class:"ds-main"}, setBox, el("p", {class:"muted small ds-foot", text:"Changes are saved for every laptop; the big screens pick them up within about 20 seconds."}))));
   setCard.addEventListener("toggle", () => { if (setCard.open) settingsTab(); });
   /* warm the cache: right after the dashboard opens, and again when the mouse comes near */
   setTimeout(() => prefetch().catch(() => {}), 1500);
@@ -4640,7 +4718,7 @@ function viewDashboard(){
     rsvpBody.innerHTML = "";
     const pick = el("input", {type:"file", accept:".csv,.xlsx,.xls,text/csv", hidden:true});
     pick.addEventListener("change", async () => { const f = pick.files && pick.files[0]; if (!f) return; try{ toast("Reading " + f.name + "…"); await readRsvpFile(f); }catch(e){ toast(errText(e)); } });
-    const upBtn = el("button", {class:"btn primary mini", type:"button", text: rsvp ? "⬆ Upload new RSVP list" : "⬆ Upload RSVP list", onclick:() => pick.click()});
+    const upBtn = el("button", {class:"btn primary mini", type:"button", text: rsvp ? "Upload new RSVP list" : "Upload RSVP list", onclick:() => pick.click()});
     const jfKeyIn = el("input", {type:"password", value: jf.key || "", placeholder:"Jotform API key", autocomplete:"off", "aria-label":"Jotform API key", style:"max-width:16rem"});
     const jfEu = el("label", {class:"jf-eu"}, el("input", {type:"checkbox", checked:!!jf.eu, onchange:e => { jf.eu = e.target.checked; jfSave(); }}), el("span", {text:"EU account"}));
     const jfForm = el("select", {"aria-label":"Jotform form", style:"max-width:24rem"},
@@ -4654,17 +4732,17 @@ function viewDashboard(){
         jf.forms = jfFormsOf(list);
         jfSave(); toast(jf.forms.length + " forms found. Choose the RSVP form."); paintRsvp(); }
       catch(e){ toast(errText(e)); jfLoad.disabled = false; } }});
-    const jfImport = el("button", {class:"btn primary mini", type:"button", text:"⬇ Import RSVP responses", onclick:async () => {
+    const jfImport = el("button", {class:"btn primary mini", type:"button", text:"Import RSVP responses", onclick:async () => {
       jf.key = jfKeyIn.value.trim(); jf.formId = jfForm.value || jf.formId; jfSave();
       jfImport.disabled = true; jfImport.textContent = "Importing…";
-      try{ await jfImportNow(false, true); } finally { jfImport.disabled = false; jfImport.textContent = "⬇ Import RSVP responses"; } }});
+      try{ await jfImportNow(false, true); } finally { jfImport.disabled = false; jfImport.textContent = "Import RSVP responses"; } }});
     const jfRefresh = el("button", {class:"btn mini", type:"button", text:"↻ Refresh from Jotform", title:"Pull the latest RSVP responses now (also happens every 5 minutes while this card is open)", onclick:async () => {
       jfRefresh.disabled = true; jfRefresh.textContent = "Refreshing…";
       try{ await jfImportNow(false); } finally { jfRefresh.disabled = false; jfRefresh.textContent = "↻ Refresh from Jotform"; } }});
     clearInterval(jfAuto);
     /* the latest responses are pulled every 5 minutes by jfSync, for every laptop */
     const jfBox = el("details", {class:"jf-box", open: !rsvp && !!jf.key},
-      el("summary", {text:"🔗 Import from Jotform (RSVP form)"}),
+      el("summary", {text:"Import from Jotform (RSVP form)"}),
       el("p", {class:"muted small", text:"Pulls the RSVP responses straight from the Jotform account. API key: Jotform → Settings → API → Create new key (Read Only is enough). Set it up once: the key and form are kept on the server (staff PIN needed), so every dashboard laptop shows the same RSVP list. Nothing goes to the Google Sheet until you press “Lock to RSVP list”; after that only staff who RSVP’d can register and get a table."}),
       el("div", {class:"row"}, jfKeyIn, jfEu, jfLoad),
       el("div", {class:"row"}, jfForm, jfImport));
@@ -4688,7 +4766,7 @@ function viewDashboard(){
       /* how the responses become staff: copies from double RSVPs are merged, rows with no name/ID/email are not people */
       const copies = R.all.reduce((s, x) => s + Math.max(0, (x.p.times || 1) - 1), 0), blank = Math.max(0, rsvp.rows.length - oldN - R.people - copies);
       return el("details", {class:"rs-range"},
-        el("summary", {text:"🗓 Counting RSVPs sent " + (rsvpTo() ? "from " + fmtDay(rsvpFrom()) + " to " + fmtDay(rsvpTo()) : "since " + fmtDay(rsvpFrom())) + " · " + (rsvp.rows.length - oldN) + " of " + rsvp.rows.length + " responses" + (oldN ? " · " + oldN + " left out" : "")
+        el("summary", {text:"Counting RSVPs sent " + (rsvpTo() ? "from " + fmtDay(rsvpFrom()) + " to " + fmtDay(rsvpTo()) : "since " + fmtDay(rsvpFrom())) + " · " + (rsvp.rows.length - oldN) + " of " + rsvp.rows.length + " responses" + (oldN ? " · " + oldN + " left out" : "")
           + " → " + R.people + " staff" + (copies || blank ? " (" + [copies ? copies + " double copies merged" : "", blank ? blank + " empty" : ""].filter(Boolean).join(", ") + ")" : "")}),
         el("p", {class:"muted small", text:"If last year’s RSVPs are mixed in, check the months below and set the dates of this year’s RSVP. The dates are kept on the server, so every laptop counts the same."}),
         el("div", {class:"row rs-range-row"}, el("span", {text:"From"}), fromIn, el("span", {text:"to"}), toIn, el("small", {class:"muted", text:"(empty = up to today)"}), save),
@@ -4737,7 +4815,7 @@ function viewDashboard(){
       lists.dept.items.forEach(it => { if (it.dept !== last){ if (last !== null) t.push([]); last = it.dept; n = 0; t.push(["", it.dept.toUpperCase() + " (" + DS[it.dept].yes + " yes / " + DS[it.dept].all + " RSVP)"]); }
         t.push([++n, it.dept, it.name, it.email, it.sid, YN(it.ans) || "none", it.reg ? "Yes" : "No", it.reg ? it.reg.luckyNo : "", it.reg && it.reg.table || ""]); });
       saveCsv("Gala-RSVP-by-department-" + stamp() + ".csv", t); };
-    const dlDeptBtn = el("button", {class:"btn primary", type:"button", text:"⬇ Download RSVP by department", onclick:dlDept});
+    const dlDeptBtn = el("button", {class:"btn primary", type:"button", text:"Download RSVP by department", onclick:dlDept});
     /* summary: one row per department; click a row to show only that department below */
     const deptSum = () => { const tot = deptRows.reduce((x, d) => [x[0] + d.all, x[1] + d.yes, x[2] + d.no, x[3] + d.reg, x[4] + d.wait], [0, 0, 0, 0, 0]);
       const fx = Object.keys(deptFix.map || {}), fp = Object.keys(deptFix.people || {});
@@ -4757,7 +4835,7 @@ function viewDashboard(){
             el("td", {class:"n", text:String(d.reg)}), el("td", {class:"n", text:String(d.wait)})))),
           el("tfoot", null, el("tr", null, el("td", null, el("b", {text:"TOTAL"})), tot.map((v, i) => el("td", {class:"n" + (i === 1 ? " rs-yes" : ""), text:String(v)})))))));
     };
-    const q = el("input", {type:"text", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
+    const q = el("input", {type:"text", placeholder:"Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
     const tb = el("tbody");
     const wrap = el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl"},
       el("thead", null, el("tr", null, ["No.", "Name", "Email / Staff ID", "Department", "RSVP", "Registered", "Double RSVP"].map(t => el("th", {text:t})))), tb));
@@ -4827,7 +4905,7 @@ function viewDashboard(){
       saveDeptFix(fixes.length + " emails fixed from BrioHR (every laptop)." + (lockInfo && lockInfo.count ? " Press Unlock, then Lock to RSVP list, so phones accept the new emails." : ""));
     });
     const brioB = el("button", {class:"btn mini", type:"button", text:"Fix emails from BrioHR file", title:"Pick the BrioHR staff export (CSV): wrong or personal RSVP emails get the work email", onclick:() => brioIn.click()});
-    const dl = el("button", {class:"btn", type:"button", text:"⬇ Download RSVP check", onclick:() => {
+    const dl = el("button", {class:"btn", type:"button", text:"Download RSVP check", onclick:() => {
       const t = [["RSVP CHECK · " + rsvp.file], ["Checked", new Date().toLocaleString()], [],
         ["Rows counted (sent " + fmtDay(rsvpFrom()) + (rsvpTo() ? " to " + fmtDay(rsvpTo()) : " onwards") + ")", rsvp.rows.length - rsvpOldCount()], ["Left out (outside those dates)", rsvpOldCount()], ["Staff (double RSVPs merged)", R.people], ["Double RSVP", R.dups.length],
         ["Attending (said Yes)", R.yesTotal], ["Said No", R.people - R.yesTotal], ["Arrived (said Yes and registered)", R.yesReg.length], ["Not arrived yet (said Yes)", R.yesMissing.length], ["Came without a Yes RSVP", R.walkIn.length + R.noReg.length], []];
@@ -4888,7 +4966,7 @@ function viewDashboard(){
         tile("dept", "🏢", deptRows.length, "By department", "teal")),
       el("p", {class:"rs-att", text:"Arrived: " + R.yesReg.length + " of " + R.yesTotal + " staff who said Yes" + (R.yesTotal ? " (" + Math.round(R.yesReg.length * 100 / R.yesTotal) + "%)" : "")}),
       el("h3", {class:"rs-h3"}, el("span", {text:lists[rsvpTab].title}), cnt), rsvpTab === "dept" ? deptSum() : "", q, wrap,
-      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"⬇ RSVP by department", onclick:dlDept}), window.__OFFLINE ? null : brioB, brioIn, clr, window.__OFFLINE ? null : testReg),
+      el("div", {class:"row"}, rsvp.jf ? jfRefresh : null, upBtn, pick, dl, el("button", {class:"btn", type:"button", text:"RSVP by department", onclick:dlDept}), window.__OFFLINE ? null : brioB, brioIn, clr, window.__OFFLINE ? null : testReg),
       el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Open seating setup", onclick:() => openSetup()})), jfBox);
     paintList();
   }
@@ -5217,7 +5295,7 @@ function viewDashboard(){
             !r ? el("span", {class:"wait", text:"⏳ not registered yet → table " + (goal || sec.join(" / ") || "?") + " when they register"})
               : (goal ? at === goal : sec.indexOf(at) >= 0) ? el("span", {class:"ok", text:"✓ Table " + at}) : el("span", {class:"wait", text:"Table " + (at || "–") + " → moves to " + (goal || sec.join(" / ") || "?") + " on save"}))); }); };
       ta.addEventListener("input", () => { cmDraft = ta.value; paintStat(); });
-      const evenB = el("button", {class:"btn", type:"button", text:"⚖ Split evenly", title:"Give everyone a committee table again, the same number at each", onclick:() => {
+      const evenB = el("button", {class:"btn", type:"button", text:"Split evenly", title:"Give everyone a committee table again, the same number at each", onclick:() => {
         const sec = numList(P.sec); if (!sec.length){ toast("Type the committee tables first (e.g. 3, 4)."); secIn.focus(); return; }
         ta.value = toText(split(parse().map(c => Object.assign({}, c, {table:""})), sec)); cmDraft = ta.value; paintStat(); toast("Split evenly. Press Save committee to keep it."); }});
       const saveC = el("button", {class:"btn primary", type:"button", text:"Save committee", onclick:async () => {
@@ -5327,13 +5405,13 @@ function viewDashboard(){
       try{ const r = await call("apiSetVoteFrom", PIN.get(), v === "ALL" ? "ALL STAFF ONLY" : "NOMINEES"); voteFrom = v; toast(v === "ALL" ? "Staff vote for anyone registered." : r.nominees ? "Staff vote only for the nominees." : "Staff will vote for the nominees once you add them."); paintNoms(true); }
       catch(e){ toast(/Unknown/i.test(errText(e)) ? "This needs the new Code.gs." : errText(e)); } }});
     nomBody.append(el("div", {class:"nm-top"},
-      el("span", {class:"nm-mode", text:"Staff vote only for these nominees (top 3 King, top 3 Queen)."}),
+      el("span", {class:"nm-mode", text:"Staff vote for any nominee below. The top 3 King and top 3 Queen are called to the stage."}),
       el("a", {class:"btn mini", href:pageUrl("nominate"), target:"_blank", rel:"noopener", text:"Camera page"})));
     /* build 236 (user): King and Queen each have their own section with its own Add form, side by side (no award drop-down to get wrong) */
     const addForm = cat => {
       /* add a nominee: photo, name, staff ID, department */
       let nPh = "", nTh = "", nHd = "";
-      const nCat = {value:cat}, catName = cat === "KING" ? "King" : "Queen", addTxt = "➕ Add " + catName + " nominee";
+      const nCat = {value:cat}, catName = cat === "KING" ? "King" : "Queen", addTxt = "Add " + catName + " nominee";
       const nName = el("input", {type:"text", placeholder:"Name"}), nSid = el("input", {type:"text", placeholder: (REG_ID === "email" || B.staffIdRequired === false) ? "Work email" : "Staff ID", autocapitalize: (REG_ID === "email" || B.staffIdRequired === false) ? "off" : "characters"}), nDept = el("input", {type:"text", placeholder:"Department", list:"nm-depts-" + cat});
       const nDl = el("datalist", {id:"nm-depts-" + cat}, (B.departments || []).map(d => el("option", {value:d})));
       [nName, nSid, nDept].forEach(x => { x.autocomplete = "off"; });
@@ -5435,17 +5513,22 @@ function viewDashboard(){
      ① tables ② VIP guests ③ committee ④ department tables ⑤ table per person ===== */
   const setupBody = el("div");
   const setupCard = el("details", {class:"card db-settings setup-card", id:"setup"},
-    el("summary", null, el("span", {text:"Seating setup"}), el("small", {class:"muted", text:"Tables, VIP guests, committee, departments and per person"})), setupBody);
+    el("summary", null, el("span", {text:"Seating"}), el("small", {class:"muted", text:"Arrange tables, VIP guests, committee and departments"})), seatSwitch("setup"), setupBody);
   onOpen(setupCard, paintSetup);
   function paintSetup(){
     if (!setupCard.open) return;
     setupCard._at = performance.now();
     setupBody.innerHTML = "";
-    if (!rsvp){ setupBody.append(note("Load the RSVP list first (✅ RSVP Check → Import from Jotform): the plan counts the staff who said yes, per department."),
-      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"✅ Open RSVP Check", onclick:() => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }}))); return; }
+    if (!rsvp){ setupBody.append(note("Load the RSVP list first (Setup → RSVP list → Import from Jotform): the plan counts the staff who said yes, per department."),
+      el("div", {class:"row"}, el("button", {class:"btn primary", type:"button", text:"Open RSVP list", onclick:() => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }}))); return; }
     setupBody.append(rsvpSeatBox(rsvpCompare()));
   }
-  function openSetup(tab){ try{ if (seatDlg.open) seatDlg.close(); }catch(e){} if (tab) tpTab = tab; setupCard.open = true; paintSetup(); setupCard.scrollIntoView({block:"start"}); }
+  function openSetup(tab){ try{ if (seatDlg.open) seatDlg.close(); }catch(e){} if (tab) tpTab = tab; seatCard.open = false; setupCard.open = true; paintSetup(); setupCard.scrollIntoView({block:"start"}); }
+  /* build 252 (user: seating plan and seating setup are one thing): one "Seating" place, two tabs: Check (the plan) and Arrange (setup) */
+  function seatGo(k){ if (k === "setup"){ openSetup(); return; } setupCard.open = false; seatCard.open = true; paintSeats(); seatCard.scrollIntoView({block:"start"}); }
+  function seatSwitch(k){ return el("div", {class:"seat-switch", role:"tablist", "aria-label":"Seating"},
+    [["plan", "Check: who sits where"], ["setup", "Arrange: tables, VIP, committee, departments"]].map(([v, t]) =>
+      el("button", {type:"button", role:"tab", class:"seat-sw" + (v === k ? " on" : ""), "aria-selected": String(v === k), text:t, onclick:() => { if (v !== k) seatGo(v); }}))); }
   /* ===== seating plan: every table, and who sits there by department ===== */
   const seatQ = el("input", {type:"text", placeholder:"Search name, department or table", "aria-label":"Search seating", autocomplete:"off"});
   const seatNo = el("input", {type:"text", inputmode:"numeric", maxlength:"3", placeholder:"Table no.", "aria-label":"Table number"});
@@ -5509,7 +5592,7 @@ function viewDashboard(){
       go.disabled = true;
       try{ await call("apiSetTables", pinNow(), list); toast(list.length + " moved to " + (to.value ? "table " + to.value : "no table") + "."); await load(); openTable(parseInt(to.value, 10) || 0); }
       catch(e){ toast(errText(e)); } finally { go.disabled = false; } }});
-    return el("details", {class:"mv-box"}, el("summary", {text:"✏️ Change table for someone at this table"}),
+    return el("details", {class:"mv-box"}, el("summary", {text:"Change table for someone at this table"}),
       el("div", {class:"mv-list"}, picks.map(x => x.row)),
       el("div", {class:"row"}, el("span", {text:"Move ticked people to table"}), to, go),
       note("Manual changes stay until you press “Save & re-seat registered staff” in Seating setup → Departments."));
@@ -5705,7 +5788,8 @@ function viewDashboard(){
   }
   seatQ.addEventListener("input", paintSeats);
   const seatCard = el("details", {class:"card db-settings", id:"seating"},
-    el("summary", null, el("span", {text:"Seating plan"}), el("small", {class:"muted", text:"Every table and who sits there, by department"})),
+    el("summary", null, el("span", {text:"Seating"}), el("small", {class:"muted", text:"Check every table and who sits there"})),
+    seatSwitch("plan"),
     el("div", {class:"seat-tools"}, seatQ,
       el("button", {class:"btn", type:"button", text:"Download seating plan", onclick:dlSeating}),
       el("span", {class:"seat-add"}, seatNo, el("button", {class:"btn", type:"button", text:"Open table", onclick:() => { const n = parseInt(seatNo.value, 10); if (!(n > 0)){ toast("Type the table number first."); seatNo.focus(); return; } openTable(n); }}))),
@@ -5715,7 +5799,8 @@ function viewDashboard(){
   const dlItem = (icon, title, sub, fn, tone) => el("button", {class:"dl-item t-" + tone, type:"button", onclick:async e => {
       const b = e.currentTarget; if (b.classList.contains("busy")) return; b.classList.add("busy"); toast("Preparing " + title + "…");
       try{ await fn(); }finally{ b.classList.remove("busy"); } }},
-    el("span", {class:"db-link-i", "aria-hidden":"true", text:icon}), el("span", {class:"db-link-t"}, el("b", {text:title}), el("small", {text:sub})));
+    (() => { const ic = el("span", {class:"db-link-i dl-svg", "aria-hidden":"true"}); ic.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>'; return ic; })(),
+    el("span", {class:"db-link-t"}, el("b", {text:title}), el("small", {text:sub})));
   /* the same download buttons in the Downloads card and in Settings → Downloads */
   const dlGrid = () => el("div", {class:"dl-grid"},
       dlItem("📋", "Registrations & Totals", "Totals by organisation and department, full list", dlRegistrations, "teal"),
@@ -5724,7 +5809,7 @@ function viewDashboard(){
       dlItem("🎰", "Lucky Draw Winners", "Prize, number, name and status", dlDraw, "gold"),
       dlItem("🍽", "Seating Plan", "Every table: staff by department", async () => dlSeating(), "teal"));
   const dlCard = el("details", {class:"card db-settings db-dl2"},
-    el("summary", null, el("span", {text:"⬇ Download Reports"}), el("small", {class:"muted", text:"Excel-ready CSV files, best after registration and voting close"})),
+    el("summary", null, el("span", {text:"Downloads"}), el("small", {class:"muted", text:"Excel-ready CSV files, best after registration and voting close"})),
     dlGrid());
   /* ===== build 204: Staff lookup (BrioHR), for the registration desk: is this the right person and email, and are they already
      registered? The BrioHR export (CSV: ID, Name, Job Title, Department, Office, Email) is loaded on THIS laptop only (browser
@@ -5819,7 +5904,7 @@ function viewDashboard(){
           if (!u){ msg.textContent = "Couldn’t load " + s.name + "."; playing = ""; paint(); return; }
           player = new Audio(u); player.volume = .6; player.onended = () => { stopPrev(); paint(); };
           player.play().catch(() => { stopPrev(); }); paint(); }});
-        const del = el("button", {class:"btn mini danger", type:"button", text:"🗑 Remove", onclick: async () => {
+        const del = el("button", {class:"btn mini danger", type:"button", text:"Remove", onclick: async () => {
           if (!confirm("Remove " + s.name + "? The GitHub file with this name (if any) will be used again.")) return;
           if (playing === s.name) stopPrev();
           del.disabled = true; msg.textContent = "Removing " + s.name + "…";
@@ -5852,8 +5937,8 @@ function viewDashboard(){
       msg.textContent = "✓ " + ok + (ok === 1 ? " song" : " songs") + " uploaded. Every committee laptop uses " + (ok === 1 ? "it" : "them") + " the next time a show page opens.";
       paint();
     });
-    const upBtn = el("button", {class:"btn primary", type:"button", text:"⬆ Upload songs (MP3)", onclick:() => pick.click()});
-    box.append(H3("🎵 Songs"),
+    const upBtn = el("button", {class:"btn primary", type:"button", text:"Upload songs (MP3)", onclick:() => pick.click()});
+    box.append(H3("Music"),
       note("Upload an MP3 here instead of putting it on GitHub. Name the file the way the app already looks for it (the list below) or the name typed in a music setting (for example first.mp3 in Prizes). An uploaded song replaces the GitHub file with the same name; nothing else changes: same moments, same settings. Up to 30 MB per song."),
       el("div", {class:"sg-bar"}, upBtn, pick), msg, listBox, el("h3", {text:"Song names the app looks for", style:"margin-top:1.2rem"}), slotBox);
     paint();
@@ -5890,7 +5975,7 @@ function viewDashboard(){
       sum.classList.toggle("on", all.length > 0);
       /* the button says what it will do, and only works once something is ticked and the words are typed */
       const wordOk = word.value.trim().toUpperCase() === "RESET";   /* build 194: one word (user) */
-      go.textContent = !all.length ? "♻ Reset selected data" : all.length === 1 ? "♻ Delete " + (counts[all[0]] != null ? what[all[0]](counts[all[0]]) : "all " + {regs:"registrations", draw:"lucky draw winners", votes:"votes", noms:"nominees"}[all[0]]) : "♻ Delete the " + all.length + " ticked items";
+      go.textContent = !all.length ? "Reset selected data" : all.length === 1 ? "Delete " + (counts[all[0]] != null ? what[all[0]](counts[all[0]]) : "all " + {regs:"registrations", draw:"lucky draw winners", votes:"votes", noms:"nominees"}[all[0]]) : "Delete the " + all.length + " ticked items";
       go.disabled = busy || !all.length || !wordOk;
       go.title = !all.length ? "Tick what to delete first" : !wordOk ? "Type RESET in the box first" : "";
     }
@@ -5908,7 +5993,7 @@ function viewDashboard(){
       paintSum();
     })();
     /* backup first: the same CSV reports as Download Reports */
-    const backup = el("button", {class:"btn", type:"button", text:"⬇ Download backup first (3 CSV files)", onclick:async () => {
+    const backup = el("button", {class:"btn", type:"button", text:"Download backup first (3 CSV files)", onclick:async () => {
       backup.disabled = true; msg.textContent = "Downloading the backup…";
       try{ await dlRegistrations(); await dlDraw(); await dlVotes(); msg.textContent = "✓ Backup downloaded: registrations, lucky draw winners and votes."; }
       catch(e){ msg.textContent = "Backup not complete: " + errText(e); }
@@ -5917,7 +6002,7 @@ function viewDashboard(){
     upperAsYouType(word);
     word.addEventListener("input", () => paintSum());
     const msg = el("p", {class:"msg", role:"status"});
-    const go = el("button", {class:"btn danger", type:"button", text:"♻ Reset selected data", onclick:async () => {
+    const go = el("button", {class:"btn danger", type:"button", text:"Reset selected data", onclick:async () => {
       const o = {}; opts.querySelectorAll("input").forEach(c => { if (c.checked) o[c.dataset.k] = true; });
       if (!Object.keys(o).length){ msg.textContent = "Tick what to clear first."; return; }
       if (word.value.trim().toUpperCase() !== "RESET"){ msg.textContent = "Type RESET in the box to confirm."; word.focus(); return; }
@@ -5972,6 +6057,7 @@ function viewDashboard(){
     "📸":'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     "🗳️":'<path d="M4 14h16v7H4zM8 14l-1-9h10l-1 9M9.5 9.5l2 2 3.5-3.5"/>',
     "⚙️":'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    "🎲":'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
     "🎁":'<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/>',
     "📊":'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',
     "🎵":'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -5982,8 +6068,10 @@ function viewDashboard(){
     if (SB_ICO[icon]){ s.classList.add("sb-svg"); s.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + SB_ICO[icon] + '</svg>'; }
     else s.textContent = icon;
     return s; };
+  /* build 252 (critique F3): the menu shows where you are; the logo (home) clears it */
+  const sbMark = it => { document.querySelectorAll(".sb .sb-item").forEach(x => { x.classList.toggle("on", x === it); if (x === it) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current"); }); };
   const sideItem = (icon, text, act, tone) => { const isLink = typeof act === "string";   /* "" = the staff registration page */
-    const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { act(); if (innerWidth < 900) setSide(false); }},
+    const it = el(isLink ? "a" : "button", isLink ? {class:"sb-item", href:pageUrl(act), target:"_blank", rel:"noopener", title:text} : {class:"sb-item", type:"button", title:text, onclick:() => { sbMark(it); act(); if (innerWidth < 900) setSide(false); }},
       sbIcon(icon), el("span", {class:"sb-t", text:text}));
     if (isLink){ const x = el("span", {class:"sb-ext", "aria-hidden":"true"}); x.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>'; it.append(x, el("span", {class:"sr-only", text:" (opens a new tab)"})); }
     if (tone) it.classList.add("t-" + tone); return it; };
@@ -6004,7 +6092,7 @@ function viewDashboard(){
   call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
   /* Logout at the bottom of the menu: opens a small pop-up (Logout / Cancel) next to it */
   const outPop = el("div", {class:"sb-pop", role:"dialog", "aria-label":"Logout", hidden:true},
-    el("b", {text:"🚪 Logout from this laptop?"}), el("small", {text:"The staff PIN is forgotten on this laptop; it is asked again next time."}),
+    el("b", {text:"Logout from this laptop?"}), el("small", {text:"The staff PIN is forgotten on this laptop; it is asked again next time."}),
     el("button", {class:"btn danger", type:"button", text:"Logout", onclick:() => logoutStaff()}),
     el("button", {class:"btn", type:"button", text:"Cancel", onclick:() => { outPop.hidden = true; }}));
   const outBtn = el("button", {class:"sb-item sb-out", type:"button", title:"Logout", "aria-haspopup":"dialog", onclick:e => { e.stopPropagation();
@@ -6013,9 +6101,10 @@ function viewDashboard(){
       outPop.style.left = Math.round(b.right + 10) + "px"; outPop.style.top = Math.max(10, Math.min(innerHeight - outPop.offsetHeight - 10, Math.round(b.bottom - outPop.offsetHeight))) + "px"; }},
     sbIcon("🚪"), el("span", {class:"sb-t", text:"Logout"}));
   document.addEventListener("click", e => { if (!outPop.hidden && !outPop.contains(e.target)) outPop.hidden = true; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") outPop.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape"){ outPop.hidden = true; if (innerWidth < 900 && document.body.classList.contains("sb-open") && !document.body.classList.contains("sb-rail")) setSide(false); } });
   document.body.append(outPop);
   function goHome(){
+    sbMark(null);
     [nomCard, rsvpCard, setupCard, seatCard, setCard, dlCard, lookCard].forEach(c => { c.open = false; });
     try{ if (seatDlg.open) seatDlg.close(); }catch(e){}
     document.querySelectorAll(".tp-pick").forEach(p => { p.hidden = true; });
@@ -6030,32 +6119,35 @@ function viewDashboard(){
         el("span", {class:"sb-logo-w", "aria-hidden":"true"}, el("img", {class:"sb-logo", src:MENU_LOGO, alt:"", width:"26", height:"26"}))),
       el("button", {class:"sb-tog", type:"button", "aria-expanded":"true", onclick:() => setSide(document.body.classList.contains("sb-rail") ? !document.body.classList.contains("sb-pin") : !document.body.classList.contains("sb-open"))}, el("b", {class:"sb-menu-t", text:"MENU"}), el("span", {class:"sb-brand"}, el("b", {text:"Gala 2027"}), el("small", {text:"Committee"})))),
     el("nav", {class:"sb-list"},
-      el("p", {class:"sb-sec", text:"Register"}),
-      sideItem("📝", "Staff register", ""),
-      sideItem("📲", "Staff QR", "poster"),
-      sideItem("🖥️", "Registration desk", "kiosk"),
-      sideItem("🪑", "Seating plan", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({block:"start"}); }),
-      sideItem("🛠️", "Seating setup", () => openSetup()),
-      sideItem("✅", "RSVP check", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }),
+      /* build 252 (dashboard critique F4, F20, F36; user: "susun bagi senang nak akses dan faham", seating plan + setup = one):
+         grouped by when the committee needs it; RSVP by department is a tab inside RSVP list; guest pages and big screens
+         (new tabs) are apart from the committee's own tools */
+      el("p", {class:"sb-sec", text:"On the night"}),
       sideItem("🔎", "Staff lookup", () => { lookCard.open = true; paintLook(); setTimeout(() => lookQ.focus(), 80); }),
-      sideItem("🏢", "RSVP by department", () => { rsvpTab = "dept"; rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }),
-      el("p", {class:"sb-sec", text:"Screens"}),
-      sideItem("🎰", "Lucky draw", "draw"),
-      sideItem("👑", "Best Dress", "bestdress"),
-      el("p", {class:"sb-sec", text:"Voting"}),
-      sideItem("📸", "Nominees", () => showCard(nomCard, () => paintNoms(true))),
+      sideItem("🪑", "Seating", () => seatGo("plan")),
+      sideItem("📸", "Best Dress nominees", () => showCard(nomCard, () => paintNoms(true))),
+      el("p", {class:"sb-sec", text:"Guest pages"}),
+      sideItem("📝", "Staff register", ""),
+      sideItem("🖥️", "Registration desk", "kiosk"),
       sideItem("🗳️", "Voting page", "vote"),
-      el("p", {class:"sb-sec", text:"Settings"}),
+      sideItem("📲", "QR posters", "poster"),
+      el("p", {class:"sb-sec", text:"Big screens"}),
+      sideItem("🎰", "Lucky draw", "draw"),
+      sideItem("👑", "Best Dress show", "bestdress"),
+      el("p", {class:"sb-sec", text:"Setup"}),
+      sideItem("✅", "RSVP list", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); }),
       sideItem("⚙️", "Registration", () => openSet("reg")),
-      sideItem("🎁", "Prizes and draw", () => openSet("prizes")),
-      sideItem("📊", "Voting", () => openSet("vote")),
-      sideItem("🎵", "Songs", () => openSet("songs")),
+      sideItem("🎲", "Lucky draw setup", () => openSet("draw")),
+      sideItem("🎁", "Prizes", () => openSet("prizes")),
+      sideItem("📊", "Best Dress voting", () => openSet("vote")),
+      sideItem("🎵", "Music", () => openSet("songs")),
+      el("p", {class:"sb-sec", text:"Reports"}),
       sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({block:"start"}); }),
-      sideItem("🗑️", "Reset all data", () => openSet("clear"), "danger")),   /* "Copy Demo Data" removed (build 196): it called apiImportRegs, which the server never had */
+      sideItem("🗑️", "Clear test data", () => openSet("clear"), "danger")),   /* "Copy Demo Data" removed (build 196): it called apiImportRegs, which the server never had */
     el("div", {class:"sb-foot"}, outBtn));
   /* one colour per menu section, so each group is easy to spot */
   { let tone = "reg"; side.querySelectorAll(".sb-list > *").forEach(n => {
-      if (n.classList.contains("sb-sec")){ const t = n.textContent.toLowerCase(); tone = /screen|big/.test(t) ? "big" : /vot/.test(t) ? "vote" : /sett/.test(t) ? "set" : "reg"; }
+      if (n.classList.contains("sb-sec")){ const t = n.textContent.toLowerCase(); tone = /screen|big/.test(t) ? "big" : /guest/.test(t) ? "vote" : /setup|sett|report/.test(t) ? "set" : "reg"; }
       n.classList.add("tone-" + tone); n.querySelectorAll(".sb-item").forEach(x => x.classList.add("tone-" + tone)); }); }
   const sideBack = el("div", {class:"sb-back", onclick:() => setSide(false)});
   /* computer with a mouse: a slim icon rail that opens with the text when the mouse is over it; ☰ pins it open */
@@ -6064,7 +6156,9 @@ function viewDashboard(){
   function setSide(on){
     if (isRail()){ document.body.classList.add("sb-open"); document.body.classList.toggle("sb-pin", on); side.classList.toggle("hov", false);
       side.querySelector(".sb-tog").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-sbpin2", on ? "1" : "0"); }catch(e){} return; }
-    document.body.classList.toggle("sb-open", on); side.querySelector(".sb-tog").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){} }
+    document.body.classList.toggle("sb-open", on); side.querySelector(".sb-tog").setAttribute("aria-expanded", String(on)); try{ localStorage.setItem("ghg-side", on ? "1" : "0"); }catch(e){}
+    /* build 252 (audit): a closed phone drawer is off screen: its links leave the tab order (the MENU button stays usable) */
+    side.querySelector(".sb-list").inert = !on && innerWidth < 900; side.querySelector(".sb-foot").inert = !on && innerWidth < 900; }
   function railMode(){
     document.body.classList.toggle("sb-rail", isRail());
     if (isRail()){ let pin = null; try{ pin = localStorage.getItem("ghg-sbpin2"); }catch(e){} setSide(pin !== "0"); }
@@ -6137,7 +6231,7 @@ function viewDashboard(){
     tile("🗳", voteNum, "Best Dressed voters", null, "magenta"),
     rsvpTile);
   /* staff list with search */
-  const sq = el("input", {type:"search", class:"db-search", placeholder:"🔍 Search name, " + ID_LABEL.toLowerCase() + ", department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
+  const sq = el("input", {type:"search", class:"db-search", placeholder:"Search name, " + ID_LABEL.toLowerCase() + ", department or lucky number", autocomplete:"off", "aria-label":"Search staff"});
   const sBody = el("tbody"), sInfo = el("span", {class:"db-pill"});
   const staffCard = el("div", {class:"card db-staff"}, el("div", {class:"db-head"}, el("h2", {text:"Staff List"}), sInfo), sq,
     el("div", {class:"db-tbl-wrap"}, el("table", {class:"db-tbl"}, el("thead", null, el("tr", null, ["Lucky No.", "Name", ID_LABEL, "Department", "Table", "Time"].map(t => el("th", {text:t})))), sBody)), lastAt);
@@ -6167,8 +6261,8 @@ function viewDashboard(){
   /* the "Lucky Draw & Voting" shortcut card is gone (the settings card below and the side menu already have those);
      its draw summary line now sits in the Prizes drawn tile */
   const tools = el("section", {class:"db-tools db-tools-1"},
-    el("div", {class:"card db-tool"}, el("h3", {text:"🖨 Print & Export"}),
-      el("div", {class:"db-tool-row"}, toolBtn("⬇ Staff QR A4", () => qrPoster("reg", "A4")), toolBtn("⬇ Staff QR A3", () => qrPoster("reg", "A3")), toolBtn("⬇ Voting QR A4", () => qrPoster("vote", "A4")), toolBtn("⬇ Export CSV", dlRegistrations)),
+    el("div", {class:"card db-tool"}, el("h3", {text:"Print & Export"}),
+      el("div", {class:"db-tool-row"}, toolBtn("Staff QR A4", () => qrPoster("reg", "A4")), toolBtn("Staff QR A3", () => qrPoster("reg", "A3")), toolBtn("Voting QR A4", () => qrPoster("vote", "A4")), toolBtn("Export CSV", dlRegistrations)),
       el("p", {class:"muted small db-tool-note", text:"QR posters download as PNG pictures, ready to print. The CSV has the full staff list with lucky numbers and tables."})),
     null);
   /* build 189 (Hallmark sample): one Tools panel, a row per tool, same actions as the side menu */
@@ -6176,9 +6270,8 @@ function viewDashboard(){
   const toolsPanel = el("section", {class:"card db-toolsp", "aria-labelledby":"db-tools-h"},
     el("div", {class:"db-head"}, el("h2", {id:"db-tools-h", text:"Tools"})),
     el("ul", {class:"tl-list"},
-      toolRow("🛠️", "Seating setup", "Committee, vegetarian and department tables.", toolBtn("Open", () => openSetup())),
-      toolRow("🪑", "Seating plan", "Who sits where, table by table.", toolBtn("Open", () => { seatCard.open = true; paintSeats(); seatCard.scrollIntoView({block:"start"}); })),
-      toolRow("✅", "RSVP check", "Compare the RSVP list with who came.", toolBtn("Open", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); })),
+      toolRow("🪑", "Seating", "Check who sits where, or arrange the tables.", toolBtn("Check", () => seatGo("plan")), toolBtn("Arrange", () => seatGo("setup"))),
+      toolRow("✅", "RSVP list", "Compare the RSVP list with who came.", toolBtn("Open", () => { rsvpCard.open = true; paintRsvp(); rsvpCard.scrollIntoView({block:"start"}); })),
       toolRow("⚙️", "Settings", "Registration, prizes, voting, songs.", toolBtn("Open", () => openSet("reg"))),
       toolRow("📥", "Downloads", "Staff list, winners and votes as CSV.", toolBtn("Download", () => { dlCard.open = true; dlCard.scrollIntoView({block:"start"}); })),
       toolRow("📲", "QR posters", "PNG pictures, ready to print.", toolBtn("Staff A4", () => qrPoster("reg", "A4")), toolBtn("Staff A3", () => qrPoster("reg", "A3")), toolBtn("Voting A4", () => qrPoster("vote", "A4"))),
@@ -6228,7 +6321,7 @@ function viewDashboard(){
       const v = await call("apiAwardsState", PIN.get());
       paintVote(v.open);
       voteNum.textContent = String(v.voters); voteBox.innerHTML = "";
-      voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .7rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open (live top 3)" : "● Voting closed: final results"}), " · " + v.voters + " staff voted · " + v.totalVotes + " votes"));
+      voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .7rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open (live top 3)" : "● Voting closed: final results"}), " · " + v.voters + " staff voted · " + (v.totalVotes != null ? v.totalVotes : Object.values(v.perCat || {}).reduce((x, y) => x + (Number(y) || 0), 0)) + " votes"));
       const g = el("div", {class:"db-res"});
       CAT_ORDER.forEach(cat => { const all = v.nominees.filter(n => n.cat === cat && n.votes > 0).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
         const list = all.slice(0, v.open ? 3 : 10), max = all.length ? all[0].votes : 1;
@@ -6237,7 +6330,7 @@ function viewDashboard(){
             el("div", {class:"rm"}, el("b", {text:n.name}), el("small", {text:[n.staffId, n.dept].filter(Boolean).join(" · ")}), el("div", {class:"dtrack"}, el("i", {style:"width:" + (n.votes / max * 100) + "%"}))),
             el("span", {class:"rv", text:String(n.votes)})))) : el("p", {class:"muted small", text:"No votes yet."}))); });
       voteBox.append(g);
-      if (!v.open) voteBox.append(el("div", {class:"db-tool-row", style:"margin-top:.9rem"}, toolBtn("⬇ Votes CSV", dlVotes)));   /* Top 3 / reveal are run from the Best Dress show slides on the LED screen, not from here */
+      if (!v.open) voteBox.append(el("div", {class:"db-tool-row", style:"margin-top:.9rem"}, toolBtn("Votes CSV", dlVotes)));   /* Top 3 / reveal are run from the Best Dress show slides on the LED screen, not from here */
       else voteBox.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"The full results (top 10, with the Top 3 stage button) appear here as soon as voting is closed."}));
     }catch(e){}
   }

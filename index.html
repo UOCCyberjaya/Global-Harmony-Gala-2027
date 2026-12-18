@@ -84,6 +84,8 @@ select option{background:#1D1753;color:#FBF3DC}
 .em-dom select{flex:1 1 auto;width:auto}
 .rg-form .f-err{color:var(--warn);font-weight:600;font-size:.9rem;margin:.35rem 0 0}   /* build 247: the problem is shown under the field it is about, not above the button where the keyboard hides it */
 .rg-form [aria-invalid=true]{border-color:var(--warn)!important}
+.rg-form .f-hint{font-weight:500;color:rgba(251,243,220,.75)}
+#resHead:focus{outline:none}
 .em-at{font-weight:700;color:var(--gold,#F2CF73);opacity:.85}
 input::placeholder{color:rgba(200,189,230,.78)}
 .linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:.5rem;margin-top:.75rem}
@@ -91,6 +93,7 @@ input::placeholder{color:rgba(200,189,230,.78)}
 .msg .rg-srv{display:block;margin-top:.35rem;font-size:.78rem;font-weight:400;opacity:.75;word-break:break-word}
 .status{font-weight:700;margin:0 0 .4rem;color:var(--ok)}
 .status.warn{color:var(--warn)}
+.status.info{color:#FBF3DC}   /* build 251 (polish F17): "already registered" is good news, not a warning */
 .who{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.4rem);font-weight:700;line-height:1.1;margin:.2rem 0}
 .meta{color:var(--muted);margin:.2rem 0 0}
 .numlabel{margin:1.3rem 0 0;font-weight:600;color:var(--muted)}
@@ -302,6 +305,7 @@ input[type=text],input[type=tel],input[type=email],input[type=password],select{f
 .steps li b{width:1.3rem;height:1.3rem;font-size:.72rem}
 .who{font-size:clamp(1.4rem,5vw,2rem)}
 .lucky{font-size:clamp(4rem,20vw,6.5rem)}
+.card .lucky{font-family:var(--numfont,"Bungee","Montserrat",sans-serif);font-weight:400}   /* build 251 (polish F18): DESIGN.md: Bungee for draw numbers */
 @media (min-width:900px) and (orientation:landscape){
   body:not(.wide):not(.drawmode):not(.postermode) main{max-width:27rem}
   body:not(.wide):not(.drawmode):not(.postermode) .brand .ttl{font-size:clamp(2rem,4.4vw,4.4rem)}
@@ -1754,14 +1758,14 @@ html body .awn .awn-card:nth-child(3) .awn-name{animation-delay:1s!important}
 .aw-dock-items{display:contents}
 /* registration result: smaller shimmering name, staff ID → department → organisation */
 .card .res-name{font-size:clamp(1.25rem,5.2vw,1.9rem)!important;line-height:1.15;margin:.2rem 0 .5rem;letter-spacing:.01em;
-  background:linear-gradient(90deg,#FFF3C4,#FFE08A 20%,#FF9AD0 40%,#C9A6FF 60%,#7FE7FF 80%,#FFF3C4);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  animation:shimmer 3.5s linear infinite,resBlink 1.8s ease-in-out infinite}
-@keyframes resBlink{0%,100%{opacity:1}50%{opacity:.78}}
+  color:#FBF3DC;-webkit-text-fill-color:#FBF3DC;background:none;font-weight:800}
+/* build 251 (polish F6, F7): the name is read, not watched: steady ivory, no rainbow blink. The lucky number is the one gold
+   thing on this screen (Gold Means Go), so the email chip, department and organisation step back to ivory */
 .res-meta{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:0 0 1rem}
-.res-chip{display:inline-block;padding:.22rem .8rem;border-radius:999px;font-weight:800;letter-spacing:.06em;font-size:.95rem;color:#191353;background:linear-gradient(90deg,#FFE08A,#F2CF73);box-shadow:0 0 14px rgba(242,207,115,.45)}
+.res-chip{display:inline-block;max-width:100%;overflow-wrap:anywhere;padding:.22rem .8rem;border-radius:999px;font-weight:700;letter-spacing:.02em;font-size:.95rem;color:#FBF3DC;background:rgba(251,243,220,.07);border:1px solid rgba(242,207,115,.28)}
 .res-line{font-weight:700;line-height:1.3}
-.res-dept{color:#7FE7FF;font-size:1.02rem;text-shadow:0 0 12px rgba(127,231,255,.35)}
-.res-org{color:#FFB3DE;font-size:.92rem;text-shadow:0 0 12px rgba(255,122,198,.3)}
+.res-dept{color:#FBF3DC;font-size:1.02rem}
+.res-org{color:rgba(251,243,220,.78);font-size:.92rem;font-weight:600}
 @media (prefers-reduced-motion:reduce){ .card .res-name{animation:none} }
 /* RSVP check */
 .rs-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.5rem;margin:.4rem 0 .9rem}
@@ -3478,7 +3482,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "250";
+const APP_BUILD = "251";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -3848,8 +3852,10 @@ function viewForm(){
   const pickBtn = el("button", {class:"btn rp-btn", type:"button", onclick:() => pickIn.click()}, el("span", {"aria-hidden":"true", text:"🖼️"}), el("b", {text:"Choose photo"}));
   phBox.hidden = true;   /* the preview appears once a photo is chosen */
   const photoNeeded = B.view !== "kiosk";   /* everyone adds a photo; the registration desk may skip it */
-  const photoBits = [el("label", {class:"f", text: photoNeeded ? "Photo" : "Photo (optional at the desk)"}),
-    el("div", {class:"rp"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
+  /* build 251 (polish F13): the photo says it is needed and why, and names its button group (was an orphan label) */
+  const photoBits = [el("label", {class:"f", id:"phLbl"}, photoNeeded ? "Photo" : "Photo (optional at the desk)",
+      photoNeeded ? el("span", {class:"f-hint", text:" · needed, shows on the big screen if you win"}) : null),
+    el("div", {class:"rp", role:"group", "aria-labelledby":"phLbl"}, phBox, el("div", {class:"rp-side"}, el("div", {class:"rp-btns"}, takeBtn, pickBtn), phMsg)), takeIn, pickIn];
   const form = el("form", {novalidate:true, class:"rg-form"},
     el("label", {class:"f", for:"name", text:"Name"}), name,
     el("label", {class:"f", for:"sid", text: emailMode ? "Work email" : "Staff ID"}), sidField,
@@ -3914,6 +3920,7 @@ function viewForm(){
       btn.disabled = false; btn.textContent = "Register"; }
   });
   app.append(el("div", {class:"card rg-card"}, el("h2", {class:"center", text:"Staff Registration"}), form));
+  if (B.view === "kiosk") try{ name.focus({preventScroll:true}); }catch(e){}   /* build 251 (polish F15): the desk types the next name at once */
 }
 
 /* ---------- result ---------- */
@@ -3921,7 +3928,7 @@ let kioskTimer = null;
 function viewResult(r, headline, fresh){
   clear(); clearInterval(kioskTimer);
   const card = el("div", {class:"card center"},
-    el("p", {class:"status" + (r.status === "already" ? " warn" : ""), text:headline}),
+    el("p", {class:"status" + (r.status === "already" ? " info" : ""), id:"resHead", tabindex:"-1", text:headline}),
     r.thumb ? el("div", {class:"res-photo"}, el("img", {src:r.thumb, alt:""})) : null,
     el("p", {class:"who res-name", text:r.name}),
     el("div", {class:"res-meta"},
@@ -3934,11 +3941,20 @@ function viewResult(r, headline, fresh){
     r.table ? el("div", {class:"tablebox"}, el("p", {class:"numlabel", text:"Your table"}), el("p", {class:"tableno", text:"Table " + r.table})) : null,
     el("p", {class:"muted small", text: B.view === "kiosk" ? "Please remember or photograph this number. Winners are called by number during dinner." : "Take a screenshot of this screen. Winners are called by number during dinner."}));
   app.append(card);
+  /* build 251 (polish F8): focus moves to the headline, so a screen reader reads the result instead of staying silent */
+  try{ card.querySelector("#resHead").focus({preventScroll:true}); }catch(e){}
   if (B.view === "kiosk"){
+    /* build 251 (polish F16): at the desk the next person in the queue can see the screen: the email shows only its first
+       letters; a tap on the card holds the screen (for a photo of the number) until "Next person" is pressed */
+    const chip = card.querySelector(".res-sid");
+    if (chip && String(r.staffId).indexOf("@") > 0){ const [u, d] = String(r.staffId).split("@"); chip.textContent = "✉️ " + u.slice(0, 2) + "•••@" + d; }
     let left = 20;
     const next = el("button", {class:"btn primary big", type:"button", text:"Next person (" + left + ")"});
-    next.addEventListener("click", () => { clearInterval(kioskTimer); viewForm(); });
+    next.addEventListener("click", e => { e.stopPropagation(); clearInterval(kioskTimer); viewForm(); });
     card.append(next);
+    const hold = el("p", {class:"muted small center", text:"Tap the screen to keep it open."});
+    card.append(hold);
+    card.addEventListener("click", () => { clearInterval(kioskTimer); next.textContent = "Next person"; hold.textContent = "Held. Press Next person when done."; });
     kioskTimer = setInterval(() => { left--; next.textContent = "Next person (" + left + ")"; if (left <= 0){ clearInterval(kioskTimer); viewForm(); } }, 1000);
   } else {
     card.append(el("p", {class:"muted small center", id:"phstat", text: r.photoOk ? "✓ Photo saved. It shows on the big screen if you win!" : ""}));

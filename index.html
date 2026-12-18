@@ -2371,6 +2371,10 @@ background-size:250% 100%!important;
 .tone-gala .p2-title span:first-child{font-size:.62em;letter-spacing:.2em;background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);filter:none}
 .tone-gala .p2-title span:last-child{background-image:linear-gradient(90deg,#3FE3CF,#FFF3C4 35%,#F2CF73 65%,#3FE3CF);filter:drop-shadow(0 0 18px rgba(63,227,207,.45))}
 .tone-gala .p2-qrwrap{box-shadow:0 0 54px -4px #3FE3CF,0 0 90px -20px #F2CF73}
+/* build 243 (user: the poster is static, printed or shown on a laptop / iPad to scan): no glow round the QR, a plain gold frame,
+   a wider white margin and crisp square modules, so it reads as clearly as possible */
+body.postermode .p2-qrwrap,body.postermode .tone-gala .p2-qrwrap,body.postermode .tone-teal .p2-qrwrap{background:#F2CF73!important;box-shadow:none!important;padding:3px!important;animation:none!important}
+body.postermode .p2-qr{padding:.9rem!important;border-radius:14px!important;image-rendering:pixelated;image-rendering:crisp-edges}
 .gala-ico{display:inline-block;line-height:0;filter:drop-shadow(0 4px 14px rgba(242,207,115,.5))}
 .poster2 .gala-ico{width:4.6rem;height:4.2rem;display:grid;place-items:center}
 .gala-ico svg{width:100%;height:100%;display:block}
@@ -3428,7 +3432,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "242";
+const APP_BUILD = "243";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -8639,11 +8643,11 @@ function viewDraw(pin){
   /* spin.mp3 is looked up and loaded when the page opens, so it starts the instant Draw is pressed (null = not looked up yet) */
   mp3Default("spin.mp3").then(f => { autoMusic.spin = f; if (f) MUSIC.preload(f); });
   /* applause (tepukan) as the winner's name comes up, alongside the winner music: applause.mp3 from GitHub when there is one, else the built-in crowd clap */
-  mp3Default("applause.mp3").then(v => { autoMusic.applause = v; });
+  mp3Default("applause.mp3").then(v => { autoMusic.applause = v; if (v){ cheerReady = null; setTimeout(prepClap, 0); } });
   /* build 242 (user): the cheer the King & Queen reveal has, the sound effects at the end of Countdown.mp3 (9.15 s to the end, about
      2 s), plays the moment the number lands when there is no applause.mp3; the winner MP3 starts as it ends */
   const CHEER_AT = 9.15, CHEER_MS = 2000;
-  mp3Default("countdown.mp3").then(v => { autoMusic.cheer = v; });
+  mp3Default("countdown.mp3").then(v => { autoMusic.cheer = v; setTimeout(prepClap, 0); });
   let clapAudio = null;
   function stopApplause(ms){
     const a = clapAudio; clapAudio = null; if (!a) return;
@@ -8652,22 +8656,33 @@ function viewDraw(pin){
     const from = a.volume, steps = Math.max(1, Math.round(ms / 60)); let k = 0;
     a._ft = setInterval(() => { k++; a.volume = Math.max(0, from * (1 - k / steps)); if (k >= steps){ clearInterval(a._ft); try{ a.pause(); }catch(e){} } }, 60);
   }
+  /* build 243 (user: no cheer heard on the live site): the cheer is an MP3 now, so the old "Draw sounds" switch (made for the
+     built-in sounds) no longer silences it; only Stop music / quiet mode does. It is loaded and parked at 9.15 s when the page opens,
+     so it starts the instant the number lands instead of waiting for GitHub. */
+  let cheerReady = null;
+  function makeClap(f, cheer){
+    const pm = (window.__PREVIEW_MP3 && window.__PREVIEW_MP3[f]) || SONGLIB.url(f);   /* uploaded applause song, if any */
+    const a = new Audio(pm || f); a.preload = "auto";
+    if (cheer){ const park = () => { try{ if (Math.abs(a.currentTime - CHEER_AT) > .2) a.currentTime = CHEER_AT; }catch(e){} };
+      park(); a.addEventListener("loadedmetadata", park, {once:true}); }
+    try{ a.load(); }catch(e){}
+    return a;
+  }
+  function prepClap(){ const f = autoMusic.applause || autoMusic.cheer; if (f && !cheerReady) cheerReady = {f, a: makeClap(f, !autoMusic.applause)}; }
   function playApplause(tr){
-    if (!Sound.fxOn || mcStop) return;
+    if (mcStop) return;
     stopApplause(0);
     const f = autoMusic.applause || autoMusic.cheer, cheer = !autoMusic.applause;
-    if (f){
-      try{
-        const pm = (window.__PREVIEW_MP3 && window.__PREVIEW_MP3[f]) || SONGLIB.url(f);   /* uploaded applause song, if any */
-        const a = new Audio(pm || f); a.volume = Math.min(1, Sound.fxVol * (mcSoft ? .25 : 1)); clapAudio = a;
-        if (cheer){ try{ a.currentTime = CHEER_AT; }catch(e){} a.addEventListener("loadedmetadata", () => { if (a.currentTime < CHEER_AT - .2) a.currentTime = CHEER_AT; }, {once:true}); }
-        a.onended = () => { if (clapAudio === a) clapAudio = null; };
-        let pr; try{ pr = a.play(); }catch(e){ pr = Promise.reject(e); }
-        (pr && pr.catch ? pr : Promise.resolve()).catch(() => { if (clapAudio === a) clapAudio = null; });
-        return;
-      }catch(e){}
-    }
-    Sound.applause(tr);
+    if (!f) return;
+    try{
+      const a = cheerReady && cheerReady.f === f ? cheerReady.a : makeClap(f, cheer); cheerReady = null;
+      if (cheer){ try{ if (Math.abs(a.currentTime - CHEER_AT) > .2) a.currentTime = CHEER_AT; }catch(e){} }
+      a.volume = Math.min(1, Math.max(Sound.fxVol, Sound.musicVol, .6) * (mcSoft ? .25 : 1)); clapAudio = a;
+      a.onended = () => { if (clapAudio === a) clapAudio = null; };
+      let pr; try{ pr = a.play(); }catch(e){ pr = Promise.reject(e); }
+      (pr && pr.catch ? pr : Promise.resolve()).catch(() => { if (clapAudio === a) clapAudio = null; });
+      setTimeout(prepClap, 4000);   /* the next draw's cheer, ready in advance */
+    }catch(e){}
   }
   /* a song for each top prize, if the file is on GitHub: third.mp3, second.mp3 (else third.mp3), first.mp3, grand.mp3 */
   ["third", "second", "first", "grand"].forEach(k => mp3Default(k + ".mp3").then(v => { autoMusic[k] = v; }));

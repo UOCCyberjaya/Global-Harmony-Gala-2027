@@ -1998,6 +1998,78 @@ function apiSaveRsvpFile(pin, o) {
   } finally { lock.releaseLock(); }
 }
 
+/* ------------------------------------------------------------------ */
+/* EDGE QUEUE (2026-12-18): Cloudflare Worker in front of registration */
+/* ------------------------------------------------------------------ */
+/* When the website's EDGE_URL is set, apiRegister / apiMyReg / apiVote go to a Cloudflare Durable Object that runs THIS
+   SAME Code.gs against a copy of the sheets below, one request at a time (so no script lock and no queue on the phone).
+   The Worker sends the new rows here every ~2 s through apiEdgeSync, which writes them and returns a fresh copy.
+   Turned on only when the Script Property EDGE_KEY holds the Worker's shared key (at least 24 characters). */
+const EDGE_SHEETS = [SETTINGS, SHEET, STAFFLIST, SEATS_SHEET, NOMINEES, VOTES, VIPS];
+const REG_FMT = ['0', '@', '@', '@', 'dd/mm/yyyy h:mm am/pm', '@', '@', '@', '@', '0', '@', '@'];   /* same formats as apiRegisterRow_ */
+function edgeKeyOk_(key) {
+  const want = String(PropertiesService.getScriptProperties().getProperty('EDGE_KEY') || '');
+  if (want.length < 24 || String(key || '') !== want) throw new Error('Not allowed.');
+}
+function edgeSnapshot_() {
+  const ss = ss_(), sheets = {};
+  EDGE_SHEETS.forEach(n => { const sh = ss.getSheetByName(n);
+    sheets[n] = sh && sh.getLastRow() > 0 ? sh.getDataRange().getValues().map(r => r.map(v => v instanceof Date ? v.toISOString() : v)) : []; });
+  return { at: Date.now(), sheets: sheets };
+}
+/** Worker only: write the queued registrations, votes and photos, then return a fresh copy of the sheets.
+    p = { regs: [{id, row}], votes: [{id, row}], photos: [{id, sid, name, photo, thumb, hd}] }. Safe to send twice. */
+function apiEdgeSync(key, p) {
+  edgeKeyOk_(key);
+  p = p || {};
+  const regs = Array.isArray(p.regs) ? p.regs.slice(0, 100) : [], votes = Array.isArray(p.votes) ? p.votes.slice(0, 150) : [],
+    photos = Array.isArray(p.photos) ? p.photos.slice(0, 8) : [];
+  const res = { regs: [], votes: 0, photos: [] };
+  const lock = LockService.getScriptLock();
+  /* the copy is also read under the lock, so a copy never misses rows a sync is writing at that moment */
+  if (!lock.tryLock(28000)) throw new Error('Busy, try again.');
+  try {
+    if (regs.length) {
+      const r = ss_().getSheetByName(SHEET);
+      const all = r.getDataRange().getValues().slice(1), last = all.length + 1;
+      const data = all.filter(x => String(x[C.NAME]).trim() !== '');
+      const byNo = {}; data.forEach(x => { byNo[Number(x[C.NO])] = x; });
+      const ids = new Set(data.map(x => idKey_(x[C.SID])).filter(Boolean));
+      const add = [];
+      regs.forEach(q => {
+        const row = Array.isArray(q && q.row) ? q.row : [], n = Number(row[C.NO]), sid = idKey_(row[C.SID]), have = byNo[n];
+        if (!n || !clean_(row[C.NAME])) { res.regs.push({ id: q && q.id, status: 'bad' }); return; }
+        if (have && idKey_(have[C.SID]) === sid && nameKey_(have[C.NAME]) === nameKey_(row[C.NAME])) { res.regs.push({ id: q.id, status: 'had' }); return; }
+        /* written to the sheet some other way meanwhile (should not happen while every phone uses the Worker) */
+        if (have || (sid && ids.has(sid))) { res.regs.push({ id: q.id, status: 'conflict' }); return; }
+        const at = new Date(row[C.AT]);
+        const v = HEADERS.map((_, i) => i === C.AT ? (isNaN(at.getTime()) ? new Date() : at) : (row[i] == null ? '' : row[i]));
+        add.push(v); byNo[n] = v; if (sid) ids.add(sid);
+        res.regs.push({ id: q.id, status: 'ok' });
+      });
+      if (add.length) r.getRange(last + 1, 1, add.length, HEADERS.length).setNumberFormats(add.map(() => REG_FMT)).setValues(add);
+    }
+    if (votes.length) {
+      const vs = ss_().getSheetByName(VOTES), seen = new Set(votes_().map(x => idKey_(x[1]) + '|' + x[3]));
+      votes.forEach(q => {
+        const row = Array.isArray(q && q.row) ? q.row.slice(0, V_HEAD.length) : [];
+        const k = idKey_(row[1]) + '|' + row[3];
+        if (!idKey_(row[1]) || seen.has(k)) return;   /* only the first vote per person per award counts anyway */
+        seen.add(k); const at = new Date(row[0]); row[0] = isNaN(at.getTime()) ? new Date() : at;
+        vs.appendRow(row); res.votes++;
+      });
+    }
+    if (photos.length) {
+      photos.forEach(q => { let ok = false; try { ok = savePhoto_(q.sid, q.name, q.photo, q.thumb, q.hd); } catch (e) {} res.photos.push({ id: q.id, ok: ok }); });
+      try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}
+    }
+    SpreadsheetApp.flush();
+    return { result: res, snapshot: edgeSnapshot_() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /**
  * The website version of the pages sends {action, args} here.
  * Because it is called without Google sign-in, phones signed in to several Google
@@ -2013,7 +2085,8 @@ function doPost(e) {
     apiSaveNominees: apiSaveNominees, apiVoteRows: apiVoteRows, apiRegSettings: apiRegSettings, apiSaveRegSettings: apiSaveRegSettings, apiReassignTables: apiReassignTables, apiSetTables: apiSetTables, apiSetMeal: apiSetMeal, apiSaveCommittee: apiSaveCommittee, apiSaveSeats: apiSaveSeats, apiSaveDeptFix: apiSaveDeptFix, apiSaveVips: apiSaveVips, apiSavePrizeMusic: apiSavePrizeMusic, apiOfflineExport: apiOfflineExport, apiImportWinners: apiImportWinners, apiSetMyPhoto: apiSetMyPhoto, apiStaffPhoto: apiStaffPhoto, apiClearData: apiClearData, apiNominees: apiNominees, apiAddNominee: apiAddNominee, apiRemoveNominee: apiRemoveNominee, apiLsaState: apiLsaState, apiLsaPhotos: apiLsaPhotos, apiSaveLsa: apiSaveLsa, apiSaveLsaPhoto: apiSaveLsaPhoto, apiAwardPhotos: apiAwardPhotos, apiAwardPhotoHD: apiAwardPhotoHD, apiSaveAwardPhoto: apiSaveAwardPhoto, apiAdminState: apiAdminState, apiSetVoting: apiSetVoting, apiSaveAwardSettings: apiSaveAwardSettings, apiResetVotes: apiResetVotes,
     apiJotform: apiJotform, apiSaveJotform: apiSaveJotform,
     apiSongList: apiSongList, apiSongGet: apiSongGet, apiSongPut: apiSongPut, apiSongDelete: apiSongDelete,
-    apiRsvpFile: apiRsvpFile, apiSaveRsvpFile: apiSaveRsvpFile
+    apiRsvpFile: apiRsvpFile, apiSaveRsvpFile: apiSaveRsvpFile,
+    apiEdgeSync: apiEdgeSync
   };
   let out;
   try {

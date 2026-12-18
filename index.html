@@ -3326,6 +3326,11 @@ html body.dashmode .db-deptcard .db-depts{max-height:none!important}
 <script>
 /* ===== The only setting: your Apps Script web app link (ends in /exec) ===== */
 var API_URL = "https://script.google.com/macros/s/AKfycbzvrXO5BpMjYfiPg6gIKGFXaqwoe7Deu_mvvCjcAehtIUI1Y4qT7R51QsTqoKzIzhyrNA/exec";
+/* EDGE (2026-12-18, optional): the Cloudflare Worker link (repo Gala-Edge). When set, registering, "my registration", the registration photo and
+   King & Queen votes go there (answered at once, no queue during the rush) and the Worker writes them into the same
+   Google Sheet within seconds. Everything else still goes to API_URL. Empty = everything to Apps Script, as before. */
+var EDGE_URL = "";
+const EDGE_FNS = /^(apiRegister|apiMyReg|apiVote|apiSetMyPhoto)$/;
 /* What staff type to register: "email" = work email (and organisation), "staff" = Staff ID. The server must accept it too:
    see PATCH-work-email-Code.gs.md and the Settings row "Staff ID required" (NO = work email), also settable from the dashboard. */
 var REG_ID = "email";
@@ -3381,7 +3386,8 @@ async function apiPost0(fn, args, tries){
 async function apiPost1(fn, args){
   let res, text = "";
   try{
-    res = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:fn, args:args || []}), credentials:"omit", redirect:"follow"});
+    const url = (EDGE_URL && EDGE_FNS.test(fn) && !window.__OFFLINE && !window.__PREVIEW) ? EDGE_URL : API_URL;
+    res = await fetch(url, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:fn, args:args || []}), credentials:"omit", redirect:"follow"});
     text = await res.text();
   }catch(e){ const err = new Error("No connection. Check your Wi-Fi or mobile data and try again."); err.detail = "network: " + (e && e.message); throw err; }
   let data = null; try{ data = JSON.parse(text); }catch(e){}

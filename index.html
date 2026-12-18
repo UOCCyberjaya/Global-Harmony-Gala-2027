@@ -80,7 +80,7 @@ select option{background:#1D1753;color:#FBF3DC}
 .em-split{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.35rem}
 .em-split input[type=text],.em-split select{margin-top:0;min-width:0}
 .em-split input[type=text]{flex:1 1 10rem}
-.em-dom{flex:1 1 11rem;display:flex;align-items:center;gap:.4rem;min-width:0}
+.em-dom{flex:1 1 12.5rem;display:flex;align-items:center;gap:.4rem;min-width:0}   /* 12.5rem: "cyberjaya.edu.my" never cut (critique F20); a narrow card puts it on its own row */
 .em-dom select{flex:1 1 auto;width:auto}
 .em-at{font-weight:700;color:var(--gold,#F2CF73);opacity:.85}
 input::placeholder{color:rgba(200,189,230,.78)}
@@ -1186,14 +1186,14 @@ body.sb-rail .reg-pill{white-space:nowrap}
 .rg-card{max-width:420px!important;padding:1rem 1.1rem!important}
 .rg-card h2{margin:0 0 .3rem!important;font-size:1rem!important}
 .rg-form label.f{margin:.55rem 0 .2rem!important;font-size:.8rem}
-.rg-form input,.rg-form select{padding:.55rem .75rem!important;font-size:.92rem!important;min-height:0!important}
+.rg-form input,.rg-form select{padding:.5rem .75rem!important;font-size:16px!important;min-height:44px!important}   /* build 247 (critique F1, F12): 16px stops iPhone zooming into the field; 44px touch height */
 .rg-form .rp{gap:.7rem!important;margin:0!important;align-items:center}
 .rg-form .rp-box{width:64px!important;border-radius:12px!important;border-width:1.5px!important}
 .rg-form .rp-empty{font-size:1.3rem!important}
 .rg-form .rp-btns{gap:.35rem!important;flex-wrap:nowrap}
-.rg-form .rp-btn{padding:.42rem .75rem!important;font-size:.8rem!important;min-height:0!important}
+.rg-form .rp-btn{padding:.42rem .75rem!important;font-size:.8rem!important;min-height:44px!important}
 .rg-form .rp-btn span{font-size:.95rem}
-.rg-form .rp-note{font-size:.72rem!important;margin:.25rem 0 0!important}
+.rg-form .rp-note{font-size:.78rem!important;margin:.25rem 0 0!important}
 .rg-form .btn.big{margin-top:.8rem!important;padding:.7rem!important}
 /* QR posters: a little lower, bigger QR, no steps */
 .p2{justify-content:center}
@@ -2473,6 +2473,18 @@ body:not(.drawmode) .skeys.fixed{display:none}
 .ld-standby .ld-logos3d.lg3-intro{height:clamp(36px,8vh,80px)}
 .ld-logos3d.lg3-back,body.bdshow .bd-top.big .ld-logos3d.lg3-back{height:clamp(44px,9.5vh,110px);margin:0 auto 1.1vh}
 .ld-logos3d.lg3-intro .lg i,.ld-logos3d.lg3-back .lg i{filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+/* build 247 (user: every screen, phones and iPads too): on a tall, narrow screen (iPad upright) the logo row sized by the
+   screen height was wider than the screen; it is also capped by the width now. Landscape screens (the LED) are unchanged */
+.ld-logos3d.lg3-back,body.bdshow .bd-top.big .ld-logos3d.lg3-back{height:min(clamp(44px,9.5vh,110px),8.6vw)}
+/* phones: the big slide titles wrap between words (never inside one) instead of running off both sides */
+@media (max-width:760px){
+  body.bdshow .bd-tw{max-width:94vw}
+  body.bdshow :is(.bd-ttl,.bd-big){white-space:normal!important;text-wrap:balance}
+  body.bdshow :is(.bd-ttl,.bd-big) .wd{display:inline-block;white-space:nowrap}
+  body.bdshow .bd-ev.big .bd-ttl{font-size:clamp(1.7rem,9vw,3rem)!important}
+  body.bdshow .bd-when{flex-direction:column;align-items:center;gap:.35rem}   /* date over venue, no lone "•" at a line end */
+  body.bdshow .bd-when .sep{display:none}
+}
 @media (prefers-reduced-motion:reduce){ .ld-logos3d.lg3-intro{animation:none;opacity:1} }
 .ld-standby .intro-kick{font-size:clamp(.9rem,1.9vw,1.6rem)}
 .ld-standby-hint{position:absolute;left:0;right:0;bottom:2vh;margin:0;text-align:center;font-size:.72rem;color:var(--muted);opacity:.25;z-index:2}
@@ -3275,6 +3287,15 @@ html body.dashmode .sb .sb-brand small{font-size:.75rem;font-weight:500;letter-s
 html body.dashmode .sb .sb-item .sb-t{text-transform:none!important;letter-spacing:0!important;font-weight:500!important}
 html body.dashmode .sb .sb-ext{display:inline-flex;margin-left:auto;padding-left:.4rem;color:#CDBBF2;flex:none}
 html body.dashmode.sb-rail:not(.sb-pin) .sb:not(.hov):not(:focus-within) .sb-ext{display:none}
+/* build 247 (user: on a phone the open menu was a ~100px column and long names were cut, "RSVP by department" showed as
+   "SVP by departme"): below 900px the open menu is a drawer of full-width rows, icon then the whole name on one line */
+@media (max-width:899px){
+  html body.dashmode:not(.sb-rail).sb-open .sb{width:min(290px,84vw)!important}
+  html body.dashmode:not(.sb-rail) .sb .sb-item{flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:.85rem!important;min-height:48px!important;padding:.5rem 1rem!important;font-size:.92rem!important;line-height:1.25!important;text-align:left!important}
+  html body.dashmode:not(.sb-rail) .sb .sb-i{flex:none;width:1.6rem;display:grid;place-items:center;font-size:1.15rem!important}
+  html body.dashmode:not(.sb-rail) .sb .sb-item .sb-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  html body.dashmode:not(.sb-rail) .sb .sb-sec{text-align:left!important;padding:.75rem 1rem .35rem!important;font-size:.75rem!important}
+}
 html body.dashmode .db-toolsp .db-head h2{font-size:1.15rem!important}
 html body.dashmode .tl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem}
 html body.dashmode .tl-list li{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid rgba(242,207,115,.18);min-width:0}
@@ -3455,7 +3476,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "246";
+const APP_BUILD = "247";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -5737,10 +5758,12 @@ function viewDashboard(){
      with the same name (same settings, same moments on Lucky Draw and King & Queen); every committee laptop gets it. */
   function songsPane(pin){
     const SLOTS = [
-      ["Lucky Draw", [["intro.mp3", "Intro / opening"], ["waiting.mp3", "Soft music before Draw"], ["spin.mp3", "Draw spin"], ["countdown.mp3", "Countdown"], ["winner.mp3", "Winner is shown"],
-        ["applause.mp3", "Applause"], ["third.mp3", "3rd prize winner"], ["second.mp3", "2nd prize winner"], ["first.mp3", "1st prize winner"], ["grand.mp3", "Grand prize winner"], ["background.mp3", "Background"]]],
-      ["King & Queen / Best Dress", [["kingqueen.mp3", "Voting / background"], ["runway.mp3", "Finalists walk (Runaway)"], ["finalists.mp3", "Finalists"], ["reveal.mp3", "Reveal countdown"],
-        ["awards.mp3", "King & Queen winner (Award)"], ["award2.mp3", "Both winners"], ["award3.mp3", "Live results"]]]];
+      /* build 247 (user): only songs that are really played. The Lucky Draw intro has no music (sound effects only) and
+         background.mp3 was never played, so both slots went; award3.mp3 is the song before Draw (not Live results, gone in 242) */
+      ["Lucky Draw", [["waiting.mp3", "Soft music before Draw"], ["award3.mp3", "Before Draw (when there is no waiting.mp3)"], ["spin.mp3", "Draw spin"], ["countdown.mp3", "Countdown and cheer (also the King & Queen reveal)"], ["winner.mp3", "Winner is shown"],
+        ["applause.mp3", "Applause"], ["third.mp3", "3rd prize winner"], ["second.mp3", "2nd prize winner"], ["first.mp3", "1st prize winner"], ["grand.mp3", "Grand prize winner"]]],
+      ["King & Queen / Best Dress", [["intro.mp3", "Opening slide"], ["runway.mp3", "Nominees (Runaway)"], ["reveal.mp3", "Reveal countdown"],
+        ["awards.mp3", "King & Queen winner (Award)"], ["award2.mp3", "Both winners"], ["kingqueen.mp3", "Awards page: voting"], ["finalists.mp3", "Awards page: finalists"]]]];
     const box = el("div", {class:"sg"}), msg = el("p", {class:"msg", role:"status"}), listBox = el("div", {class:"sg-list"}), slotBox = el("div", {class:"sg-slots"});
     const pick = el("input", {type:"file", accept:"audio/mpeg,audio/mp3,.mp3,.m4a,.aac,.ogg,.wav", multiple:true, hidden:true});
     let player = null, playing = "";
@@ -7652,8 +7675,8 @@ const _mp3Found = {};
 function mp3Default(name){
   if (_mp3Found[name]) return _mp3Found[name];
   if (window.__PREVIEW_MP3) return (_mp3Found[name] = Promise.resolve(window.__PREVIEW_MP3[name] ? name : ""));
-  /* GitHub file names are case-sensitive: also try "Winner.mp3", and the names already uploaded (menang, Runaway, Award) */
-  const alias = {"winner.mp3":["menang.mp3"], "runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"], "reveal.mp3":["Reveal.mp3", "Countdown.mp3"], "spin.mp3":["Spin.mp3", "SPIN.mp3"]};
+  /* GitHub file names are case-sensitive: also try "Winner.mp3", and the names already uploaded (Runaway, Award) */
+  const alias = {"runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"], "reveal.mp3":["Reveal.mp3", "Countdown.mp3"], "spin.mp3":["Spin.mp3", "SPIN.mp3"]};
   const cap = name.charAt(0).toUpperCase() + name.slice(1);
   const tries = [name, cap].concat(alias[name] || []).filter((x, i, a) => a.indexOf(x) === i);
   const head = n => fetch(n, {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? n : "").catch(() => "");
@@ -8741,7 +8764,7 @@ function viewDraw(pin){
     }
     if (!revealedJustNow){ MUSIC.stop(0); Sound.mode("draw", tr); return; }   /* opened / refreshed later: stay quiet */
     const wn = S && S.winners.find(x => x.id === id);
-    const f = prizeSong(wn && wn.prize) || (S.settings && S.settings.winnerMusic) || autoMusic.winner || (tr >= 2 ? autoMusic.awards : autoMusic.runway);   /* winner MP3 (Winner.mp3 / menang.mp3) */
+    const f = prizeSong(wn && wn.prize) || (S.settings && S.settings.winnerMusic) || autoMusic.winner || (tr >= 2 ? autoMusic.awards : autoMusic.runway);   /* winner MP3 (Winner.mp3) */
     MUSIC.stop(0); Sound.mode("draw", tr);
     walkTimer = setTimeout(() => {
       if (curTrack !== k) return;

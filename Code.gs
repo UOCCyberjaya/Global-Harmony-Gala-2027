@@ -865,8 +865,7 @@ function apiRegisterRow_(form) {
   const dept = guest ? (clean_(form.company) || 'Guest') : regDept_(s, name, form.dept);   /* dashboard department fixes apply */
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   if (!name) throw new Error('Please enter your name.');
-  /* build 209: a name cut off after Bin / Binti shows like that on the lucky draw screen: ask for the full name */
-  if (/(^|\s)(bin|binti|bte|bt|b\.|bt\.|a\/l|a\/p|s\/o|d\/o)\s*$/i.test(name)) throw new Error('Please type your full name, including the name after ' + name.split(/\s+/).pop() + '.');
+  /* build 249 (user): any name is accepted, a nickname too; staff are matched by their work email */
   if (!sid) throw new Error(emailId || !yes_(s['Staff ID required'], 'YES') ? 'Please enter your work email.' : 'Please enter your staff ID.');
   const gender = gender_(form.gender);
   const meal = /^veg/i.test(String(form.meal || '').trim()) ? VEG : '';   /* "Vegetarian meal" ticked on the form */   /* Male / Female: puts them in the King or the Queen list */

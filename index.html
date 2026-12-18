@@ -2900,6 +2900,10 @@ body.bdshow .bd-vrow .bd-vbtn{position:static;opacity:1;padding:.45em 1.3em;bord
 body.bdshow .bd-vrow .bd-vbtn.go{color:#4ADE80;border-color:rgba(74,222,128,.6);background:rgba(20,48,32,.8)}
 body.bdshow .bd-vrow .bd-vbtn:hover{border-color:var(--bd-gold-hi)}
 body.bdshow .bd-vrow .bd-vbtn:focus-visible{outline:2px solid var(--bd-gold-hi);outline-offset:2px}
+/* build 246 (polish): with "Voting is open" showing, the operator button sits beside it out of the flow, so the pill stays
+   centred under "Scan to Vote" whether the button is shown or faded out (it used to push the pill ~100px left) */
+body.bdshow .bd-vrow{position:relative;align-self:center;width:max-content;max-width:100%;margin-inline:auto}
+body.bdshow .bd-vrow .bd-qopen + .bd-vbtn{position:absolute;left:calc(100% + 1vw);top:50%;transform:translateY(-50%);white-space:nowrap}
 /* build 226 (user): Live Results names a step smaller, in colour (King blue, Queen rose, as on slide 1) and the serif */
 body.bdshow .bd-lgrid .bd-lcol .bd-lmid b{font-family:var(--bd-serif);font-weight:700;letter-spacing:.005em;line-height:1.12;padding-bottom:.06em;font-size:clamp(1rem,min(1.95vw,3.6vh),2.3rem);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;background-image:var(--bd-foil)}
@@ -3451,7 +3455,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "245";
+const APP_BUILD = "246";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -7066,7 +7070,7 @@ function viewBestDress(pin){
   const HD = {}, HDs = {};   /* full-quality photos, fetched once in the background and kept for the whole show */
   /* build 221 (user): slide 1 is like the lucky draw: the song (Intro.mp3) starts as soon as the slide shows, no standby and no
      sound effect; the spotlights and the Best Dress title play their entrance at once */
-  const mp3 = {}; ["intro.mp3", "runway.mp3", "kingqueen.mp3", "award3.mp3", "reveal.mp3", "awards.mp3", "award2.mp3"].forEach(n => mp3Default(n).then(v => { mp3[n] = v; music(); }));
+  const mp3 = {}; ["intro.mp3", "runway.mp3", "kingqueen.mp3", "reveal.mp3", "awards.mp3", "award2.mp3"].forEach(n => mp3Default(n).then(v => { mp3[n] = v; music(); }));
   const stage = el("div", {class:"bd-stage"}), sky = el("div", {class:"bd-sky", "aria-hidden":"true"});
   const dots = el("div", {class:"bd-dots", "aria-hidden":"true"});
   const prevB = el("button", {class:"bd-nav", type:"button", title:"Back (←)", text:"‹", onclick:() => back()});
@@ -7158,7 +7162,6 @@ function viewBestDress(pin){
   /* the song for a slide (ph: winner shown); build 234: also used to load the next slide's song ahead of time */
   const trackFor = (k, ph) => k === "intro" ? mp3["intro.mp3"] || mp3["kingqueen.mp3"] || ""
       : (k === "kingNoms" || k === "queenNoms") ? (A && A.finalMusic) || mp3["runway.mp3"]
-      : k === "live" ? (A && A.bgMusic) || mp3["award3.mp3"] || mp3["kingqueen.mp3"]   /* kingqueen.mp3 on GitHub is a copy of Intro.mp3, so Award3.mp3 first */
       : (k === "revealKing" || k === "revealQueen") ? (ph ? (A && A.music) || mp3["awards.mp3"] : mp3["reveal.mp3"])
       : k === "both" ? mp3["award2.mp3"] || (A && A.music) || mp3["awards.mp3"] : "";
   function preloadNext(){ try{ const k = SL[i], n = SL[i + 1];
@@ -7170,7 +7173,7 @@ function viewBestDress(pin){
     if ((want || "") === track) return; track = want || "";
     try{ MUSIC.stop(track ? 300 : 700); }catch(e){}
     /* balanced volume: softer under the live results and nominees, full for the reveal */
-    const vol = k === "intro" ? 85 : k === "live" ? 48 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
+    const vol = k === "intro" ? 85 : (k === "kingNoms" || k === "queenNoms") ? 62 : k === "both" ? 75 : 90;
     const isCd = k.indexOf("reveal") === 0 && !phase;
     if (track){ const t = track, loop = !isCd; setTimeout(() => { if (track === t) Promise.resolve(MUSIC.play(t, isCd ? "Countdown" : "Best Dress", vol, loop, !shownNow())).then(ok => { if (!ok && track === t) track = ""; }); }, isCd ? 60 : 320); }
   }
@@ -7192,8 +7195,6 @@ function viewBestDress(pin){
   /* build 217: the name and department use the whole column (2 lines, not 4), leaving the height to the photo */
   const cardW = n => "--pw:calc((92vw - " + (n - 1) * 2.4 + "vw) / " + n + " - 2.6vw)";
   const fitW = (n, h) => "height:" + portH(n, h) + ";width:calc(" + portH(n, h) + " * .75)";
-  /* build 226 (user): total votes for each award on the Live Results slide */
-  const catTotal = cat => !A ? 0 : A.nominees.filter(n => n.cat === cat).reduce((t, n) => t + (+n.votes || 0), 0);
   function render(){
     const k = SL[i]; stage.innerHTML = ""; sky.innerHTML = ""; stage.className = "bd-stage s-" + k;
     cdT.forEach(x => cancelAnimationFrame(x)); cdT = [];   /* build 235: rAF ids only; clearTimeout on them also stopped unrelated timers with the same number (vote polling, music check) */
@@ -7233,15 +7234,6 @@ function viewBestDress(pin){
         el("div", {class:"bd-vrow"},
           A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is open"})) : null,
           el("button", {class:"bd-vbtn" + (A && A.open ? "" : " go"), type:"button", title:"Key V", text: A && A.open ? "Close voting" : "Open voting", onclick:toggleVoting}))]);
-    } else if (k === "live"){
-      /* build 235 (user, critique): no names, bars or ranks here: the hall only sees how many votes each award has, so the
-         countdown that follows still holds the surprise */
-      c = slide("live", [heading("Live Results"),
-        el("div", {class:"bd-lgrid tally"}, CAT_ORDER.map(cat => el("div", {class:"bd-lcol bd-tally " + cat.toLowerCase()},
-          el("p", {class:"bd-lhead"}, royalIcon(cat, "sm"), el("span", {text:label(cat)})),
-          el("b", {class:"bd-lsum bd-tnum", "data-cat":cat, text:String(catTotal(cat))}),
-          el("small", {class:"bd-tsub", text:catTotal(cat) === 1 ? "vote" : "votes"})))),
-        el("p", {class:"bd-qcount", text: A ? (A.open ? "● Voting is OPEN · " : "Voting closed · ") + A.voters + " staff voted" : ""})]);
     } else if (k === "revealKing" || k === "revealQueen"){
       const cat = k === "revealKing" ? "KING" : "QUEEN", W = winners(cat);
       if (!phase){
@@ -7299,19 +7291,12 @@ function viewBestDress(pin){
     void stage.offsetWidth; stage.classList.remove("bd-measure");
   }
   addEventListener("resize", () => requestAnimationFrame(fitSlide));
-  /* live votes: change the bars and numbers in place (no flashing, no re-drawing the photos) */
-  function updateLive(){
-    const ok = true;
-    stage.querySelectorAll(".bd-lsum").forEach(b => { const t = catTotal(b.getAttribute("data-cat")); b.textContent = String(t); const u = b.nextElementSibling; if (u && u.classList.contains("bd-tsub")) u.textContent = t === 1 ? "vote" : "votes"; });
-    const cnt = stage.querySelector(".bd-qcount"); if (cnt && A) cnt.textContent = (SL[i] === "live" ? (A.open ? "● Voting is OPEN · " : "Voting closed · ") : "") + A.voters + " staff voted";
-    return ok;
-  }
   /* instant: the slide shows the new state now; the save runs in the background and is undone on failure */
   let vChain = Promise.resolve(), vSeq = 0;
   function toggleVoting(){ if (!A) return; const want = !A.open, seq = ++vSeq;
-    A = Object.assign({}, A, {open:want}); toast(want ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); if (SL[i] === "qr" || SL[i] === "live") render();
+    A = Object.assign({}, A, {open:want}); toast(want ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED."); if (SL[i] === "qr") render();
     vChain = vChain.then(() => call("apiSetVoting", pin, want)).then(r => { if (seq === vSeq && r) A = r; },
-      e => { if (seq === vSeq){ A = Object.assign({}, A, {open:!want}); toast("Not saved: " + errText(e)); if (SL[i] === "qr" || SL[i] === "live") render(); } }); }
+      e => { if (seq === vSeq){ A = Object.assign({}, A, {open:!want}); toast("Not saved: " + errText(e)); if (SL[i] === "qr") render(); } }); }
   let moving = false, vArm = 0; const shownW = {};   /* build 235: reveal slides already revealed in this show */
   function prepReveal(){ return (async () => { if (A && A.open){ try{ A = await call("apiSetVoting", pin, false); }catch(e){} } await load(true); })(); }
   async function revealNow(){
@@ -7368,7 +7353,6 @@ function viewBestDress(pin){
       /* build 212: the QR slide only changes when voting opens or closes. It used to redraw on every 2-s poll once votes came
          in (it has no result rows to update), which replayed the QR's entrance: the page zoomed in and out */
       if (k === "qr"){ if (!before || before.open !== A.open) render(); }
-      else if (k === "live"){ if (setChanged || before.open !== A.open || !updateLive()) render(); }
       else if ((k === "kingNoms" || k === "queenNoms") && (setChanged || phChanged)) render();
       /* build 235 (critique): a reload on these slides painted the winners from the saved copy and never redrew them */
       else if ((k === "both" || ((k === "revealKing" || k === "revealQueen") && phase)) && (!before || winSig(before) !== winSig(A) || phChanged)) render();
@@ -7377,7 +7361,7 @@ function viewBestDress(pin){
   /* live: votes every 2 s on the QR / results slides, otherwise every 10 s; photos every 30 s */
   let busyL = false, lastL = 0, lastP = Date.now();
   setInterval(() => { const k = SL[i]; if (busyL || document.hidden) return; const now = Date.now();
-    if (k === "qr" || k === "live" || now - lastL > 10000){ busyL = true; lastL = now; const ph = now - lastP > 30000; if (ph) lastP = now; load(false, ph).finally(() => busyL = false); } }, 2000);
+    if (k === "qr" || now - lastL > 10000){ busyL = true; lastL = now; const ph = now - lastP > 30000; if (ph) lastP = now; load(false, ph).finally(() => busyL = false); } }, 2000);
   /* first paint at once; when the data arrives, redraw only a slide whose content depends on it (the opening slide and the
      titles are left alone, so they no longer flash and start again a second time) */
   const lab0 = label("KING") + label("QUEEN");

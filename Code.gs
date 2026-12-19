@@ -1067,11 +1067,11 @@ function apiCheckPin(pin) {
   return true;
 }
 
-function apiDashboard(pin) {
+function apiDashboard(pin, lastVer) {
   apiCheckPin(pin);
   const tz = Session.getScriptTimeZone();
   const ts = tableSettings_(settings_());
-  return {
+  const out = {
     deptFix: deptFix_(settings_()), departments: formDepartments_(settings_()),
     vips: vips_(), vipTables: ts.reserved, seats: ts.seats, tables: ts.count, deptTables: ts.raw, committee: ts.committee, assigned: seatsList_(),
     rows: rows_(ss_().getSheetByName(SHEET)).filter(x => x[C.NAME] !== '').map(x => ({
@@ -1079,6 +1079,17 @@ function apiDashboard(pin) {
       time: x[C.AT] instanceof Date ? Utilities.formatDate(x[C.AT], tz, 'h:mm a') : ''
     }))
   };
+  /* 2026-12-19: the dashboard polls every few seconds; when nothing changed it gets {same:true} instead of every row again */
+  const ver = hash_(JSON.stringify(out));
+  if (lastVer && String(lastVer) === ver) return { same: true, ver: ver };
+  out.ver = ver;
+  return out;
+}
+/** Short text fingerprint (FNV-1a, 32-bit) of a string: the same text always gives the same result. */
+function hash_(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36) + '.' + str.length.toString(36);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1173,7 +1184,9 @@ function apiDraw(pin, prizeName) {
     if (d.winners.some(w => w[W.STATUS] === 'Called')) throw new Error('Finish the current winner first: mark the prize collected, or not present after 3 calls.');
     const st = drawState_(d);
     const open = st.prizes.filter(p => p.remaining > 0);
-    const prize = open.find(p => p.name === prizeName) || open[0];
+    /* 2026-12-19: the prize chosen on the screen, or an error (never silently another prize, e.g. from another session) */
+    const prize = prizeName ? open.find(p => p.name === prizeName) : open[0];
+    if (!prize && prizeName && open.length) throw new Error('That prize has already been fully drawn. The screen will refresh.');
     if (!prize) throw new Error('All prizes have been drawn.');
     const pool = poolNumbers_(d);
     if (!pool.length) throw new Error('No numbers left in the draw.');
@@ -1483,15 +1496,27 @@ function genderOf_(name, col) {
 function apiVoteList(form) {
   const s = settings_(), labels = awardLabels_(s);
   if (!yes_(s['Voting open'], 'NO')) return { open: false, labels: labels };
-  const out = bigCached_('voteListBase', 20, voteListBuild_);
+  let out = bigCached_('voteListBase', 20, voteListBuild_);
+  /* 2026-12-19: the phone already has this list (photos and all): answer with a short "same" instead of sending it again */
+  if (!out.sig) out.sig = hash_(JSON.stringify([out.kings, out.queens, out.nominees || false]));
+  if (form && form.sig && String(form.sig) === out.sig) out = { open: true, labels: out.labels, nominees: out.nominees, same: true, sig: out.sig };
   const no = parseInt(form && form.luckyNo, 10);
   if (no) { const me = rows_(ss_().getSheetByName(SHEET)).find(x => String(x[C.NAME]).trim() && pkey_(x) && Number(x[C.NO]) === no);
     if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; }
   } else if (form && form.deviceId) {   /* scan-and-vote: has this phone voted already? */
-    try { const v = voterByDevice_(form.deviceId), mine = votes_().filter(x => idKey_(x[1]) === v.sid);
-      out.me = { name: v.name, voted: { KING: mine.some(x => x[3] === 'KING'), QUEEN: mine.some(x => x[3] === 'QUEEN') } }; } catch (e) {}
+    /* 2026-12-19: one small index (phone → staff, staff → awards voted) shared by every phone for 10 s, instead of
+       reading the whole registration and votes sheets on each phone's call */
+    try { const dev = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+      if (dev) { const ix = cached_('voteIdx', 10, voterIndex_), who = ix.dev[dev] || [idKey_('PHONE' + dev), ''], vd = ix.voted[who[0]] || '';
+        out.me = { name: who[1], voted: { KING: vd.indexOf('K') >= 0, QUEEN: vd.indexOf('Q') >= 0 } }; } } catch (e) {}
   }
   return out;
+}
+function voterIndex_() {
+  const dev = {}, voted = {};
+  rows_(ss_().getSheetByName(SHEET)).forEach(x => { const d = String(x[C.DEV] || ''); if (d && String(x[C.NAME]).trim() && pkey_(x) && !dev[d]) dev[d] = [pkey_(x), String(x[C.NAME])]; });
+  votes_().forEach(v => { const k = idKey_(v[1]); if (!k) return; const c = v[3] === 'KING' ? 'K' : v[3] === 'QUEEN' ? 'Q' : ''; if (c && (voted[k] || '').indexOf(c) < 0) voted[k] = (voted[k] || '') + c; });
+  return { dev: dev, voted: voted };
 }
 function voteListBuild_() {
   const s = settings_(), labels = awardLabels_(s);
@@ -1503,6 +1528,7 @@ function voteListBuild_() {
     const th = thumbs_(), one = cat => pool_(cat, '').slice(0, 40).map(n => ({ id: n.id, name: n.name, dept: n.dept || '', staffId: n.sid || '', photo: th[n.id] || '' }));
     out = { open: true, labels: labels, nominees: true, kings: one('KING'), queens: one('QUEEN') };
   }
+  out.sig = hash_(JSON.stringify([out.kings, out.queens, out.nominees || false]));   /* cached with the list */
   return out;
 }
 /* Scan-and-vote (2026-12-10, committee's choice): no lucky number, the phone is the voter. The phone used to register
@@ -1692,7 +1718,10 @@ function apiSaveNominees(pin, list) {
     return awardsState_();
   } finally { lock.releaseLock(); }
 }
-function apiSetVoting(pin, open) { apiCheckPin(pin); setSetting_('Voting open', open ? 'YES' : 'NO'); SpreadsheetApp.flush(); return awardsState_(); }
+function apiSetVoting(pin, open) { apiCheckPin(pin); setSetting_('Voting open', open ? 'YES' : 'NO');
+  /* 2026-12-19: when voting closes, the time is kept, so a vote the Worker accepted after that is not counted when it arrives */
+  if (!open) setSetting_('Voting closed at', new Date().toISOString());
+  SpreadsheetApp.flush(); return awardsState_(); }
 function apiSaveAwardSettings(pin, o) {
   apiCheckPin(pin); o = o || {};
   const m = String(o.music || '').trim().slice(0, 300);
@@ -2050,10 +2079,13 @@ function apiEdgeSync(key, p) {
     }
     if (votes.length) {
       const vs = ss_().getSheetByName(VOTES), seen = new Set(votes_().map(x => idKey_(x[1]) + '|' + x[3]));
+      /* 2026-12-19: voting is closed: votes the Worker took after the close time are dropped (its copy of the settings lags a few seconds) */
+      const st = settings_(), shut = !yes_(st['Voting open'], 'NO') ? new Date(String(st['Voting closed at'] || '')).getTime() : NaN;
       votes.forEach(q => {
         const row = Array.isArray(q && q.row) ? q.row.slice(0, V_HEAD.length) : [];
         const k = idKey_(row[1]) + '|' + row[3];
         if (!idKey_(row[1]) || seen.has(k)) return;   /* only the first vote per person per award counts anyway */
+        if (shut > 0 && new Date(row[0]).getTime() > shut) { res.late = (res.late || 0) + 1; return; }
         seen.add(k); const at = new Date(row[0]); row[0] = isNaN(at.getTime()) ? new Date() : at;
         vs.appendRow(row); res.votes++;
       });

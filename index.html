@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Montserrat:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>/* the QR library is only needed on staff screens (posters, dashboard, big screens), not on the phones scanning the QR */
-(function(){ var p = (new URLSearchParams(location.search).get("page") || "").toLowerCase(); var QR = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+(function(){ var p = (new URLSearchParams(location.search).get("page") || "").toLowerCase(); var QR = "qrcode.min.js";   /* our own copy (same site): Chrome may block a cross-site document.write script on slow venue wifi */
   /* dashboard: QR codes are only made when a poster button is clicked, so load the library in the background (the page draws at once) */
   if (p === "dashboard"){ window.__qrReady = new Promise(function(ok){ var s = document.createElement("script"); s.src = QR; s.async = true; s.onload = s.onerror = function(){ ok(); }; document.head.appendChild(s); }); }
   else if (p && p !== "vote" && p !== "guest") document.write('<script src="' + QR + '"><\/script>'); })();</script>
@@ -3558,6 +3558,7 @@ var BOOT = null;
    (same person again = "already registered" / "already voted"), so trying again is always safe.
    Other calls (config, my registration, vote list) still try 3 times. */
 const PATIENT_FNS = /^(apiRegister|apiVote|apiSetMyPhoto)$/, PATIENT_MS = 180000;
+const GUEST_FNS = /^(apiRegister|apiVote|apiSetMyPhoto|apiMyReg|apiConfig|apiVoteList)$/;   /* build 262: these get a time limit */
 function busyRetryable(e){ const m = (e && e.message) || ""; return /busy|connection|isn’t ready|too many|try again/i.test(m) && !/already|not on|couldn’t find|isn’t registered|choose|enter|closed/i.test(m) && !/doPost/i.test((e && e.detail) || ""); }
 function waitBar(fn, t0){
   let b = document.getElementById("waitBar");
@@ -3604,10 +3605,16 @@ async function apiPost1(fn, args, noEdge){
   /* EDGE safety net: if the Cloudflare Worker can't be reached or answers with an error page (not our JSON),
      the same request goes straight to Apps Script, so a guest is never stuck because of the Worker */
   const edge = !noEdge && EDGE_URL && EDGE_FNS.test(fn) && !window.__OFFLINE && !window.__PREVIEW;
+  /* build 262: guest requests give up after 40 s (Worker 30 s) on a stuck connection, so the patient loop can try again instead of spinning forever */
+  const limit = GUEST_FNS.test(fn) ? (fn === "apiSetMyPhoto" ? 75000 : edge ? 30000 : 40000) : 0, ac = limit && window.AbortController ? new AbortController() : null;
+  const stop = ac ? setTimeout(() => { try{ ac.abort(); }catch(e){} }, limit) : 0;
   try{
-    res = await fetch(edge ? EDGE_URL : API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:fn, args:args || []}), credentials:"omit", redirect:"follow"});
+    res = await fetch(edge ? EDGE_URL : API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:fn, args:args || []}), credentials:"omit", redirect:"follow", signal:ac ? ac.signal : undefined});
     text = await res.text();
+    clearTimeout(stop);
   }catch(e){
+    clearTimeout(stop);
+    if (ac && ac.signal.aborted){ const err = new Error("Slow connection. Trying again…"); err.detail = "timeout " + limit + " ms (" + (edge ? "edge" : "apps script") + ")"; throw err; }
     if (edge) return apiPost1(fn, args, true);
     const err = new Error("No connection. Check your Wi-Fi or mobile data and try again."); err.detail = "network: " + (e && e.message); throw err;
   }
@@ -3660,7 +3667,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "261";
+const APP_BUILD = "262";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -3670,6 +3677,8 @@ function pageUrl0(p){ return window.__PREVIEW ? B.appUrl + "#" + (p || "form") :
 /* open another event page. In full screen (big screen / LED) it opens on top of this page so full screen is kept;
    "← Back" returns. Inside that view, links stay in the same view. Otherwise it opens in a new tab as before. */
 const IN_VIEWER = window.self !== window.top;
+/* build 262: a page kept hidden in the dashboard's page viewer stops asking the server until it is shown again */
+function pageShown(){ try{ return !document.hidden && (!window.frameElement || window.frameElement.classList.contains("on")); }catch(e){ return !document.hidden; } }
 /* ---------- always the latest version ----------
    Every open page (committee laptops, phones, the big screen) asks GitHub for the newest index.html: when the
    page opens, every 2 minutes while it is on screen, and when the tab comes back into view. If a newer build is
@@ -3694,7 +3703,12 @@ if (!window.__updChk && !window.__OFFLINE && !window.__PREVIEW && !IN_VIEWER && 
   const check = async () => {
     if (busy || document.hidden) return; busy = true;
     try{
+      /* build 262: after the first full check, only ask for the page's tag (a few hundred bytes instead of the whole page);
+         the full page is fetched again only when the tag changed (a new version was published) */
+      if (check.tag){ const h = await fetch(B.appUrl + "?vcheck=" + Date.now(), {method:"HEAD", cache:"no-store"}); const t = h.ok ? (h.headers.get("ETag") || h.headers.get("Last-Modified") || "") : "";
+        if (!t || t === check.tag) return; }
       const r = await fetch(B.appUrl + "?vcheck=" + Date.now(), {cache:"no-store"});
+      check.tag = r.ok ? (r.headers.get("ETag") || r.headers.get("Last-Modified") || "") : "";
       const m = r.ok ? (await r.text()).match(/const APP_BUILD = "(\d+)"/) : null;
       const nb = m ? m[1] : "";
       if (!nb || Number(nb) <= Number(APP_BUILD)) return;
@@ -3766,7 +3780,8 @@ function pvFrame(u){
   f = el("iframe", {class:"pv-frame", src:key, allow:"fullscreen; autoplay", title:"Event page"});
   f._ready = false;
   const ready = () => { try{ const a = f.contentDocument && f.contentDocument.getElementById("app"); return !!(a && a.childElementCount); }catch(e){ return true; } };
-  const poll = setInterval(() => { if (ready()){ clearInterval(poll); f._ready = true; if (f._onReady) f._onReady(); } }, 40);
+  const poll = setInterval(() => { if (!f.isConnected){ clearInterval(poll); return; }   /* build 262: a page dropped before it loaded */
+    if (ready()){ clearInterval(poll); f._ready = true; if (f._onReady) f._onReady(); } }, 40);
   f.addEventListener("load", () => setTimeout(() => { clearInterval(poll); f._ready = true; if (f._onReady) f._onReady(); }, 30));
   pvShell().prepend(f); PV.frames.set(key, f);
   /* keep at most 5 pages; the oldest hidden one goes */
@@ -4088,6 +4103,8 @@ function viewForm(){
       remember(r);
       viewResult(r, r.status === "already" ? "You’re already registered." : "You’re registered. Enjoy the evening!", true);
     }catch(err){
+      /* build 262: the desk kept an old staff PIN (changed in Settings): ask for it again instead of failing every registration */
+      if (B.view === "kiosk" && isPinErr(err)){ PIN.del(); location.reload(); return; }
       /* the server still runs the old Code.gs, which only accepts UOC / MG / SMR staff IDs */
       const oldServer = emailMode && /must start with|staff ID/i.test(errText(err)) && !/already/i.test(errText(err));
       msg.textContent = oldServer
@@ -4282,13 +4299,16 @@ function viewDashboard(){
     if (setTab === "songs"){ if (!setBox.querySelector(".sg")) { setBox.innerHTML = ""; setBox.append(songsPane(pin)); } return; }
     if (setTab === "dl"){ setBox.innerHTML = ""; setBox.append(H3("Download Reports"), note("Excel-ready CSV files, best after registration and voting close."), dlGrid()); return; }
     if (!cache){ const c = peek("apiAdminState", pin); if (c) cache = c; }
-    if (!cache){ setBox.innerHTML = ""; setBox.append(el("p", {class:"muted small", text:"Loading…"})); await prefetch().catch(() => {}); }
+    if (!cache){ setBox.innerHTML = ""; setBox.append(el("p", {class:"muted small", text:"Loading…"}));
+      let err = null; await prefetch().catch(e => { err = e; });
+      /* build 262: no endless "Loading…" when the first load fails */
+      if (!cache){ if (isPinErr(err)){ PIN.del(); location.reload(); return; } setBox.innerHTML = ""; setBox.append(el("p", {class:"msg", text:errText(err)}), el("button", {class:"btn", type:"button", text:"↻ Try again", onclick:() => settingsTab()})); return; } }
     else if (!fromCache){ dirty = false; prefetch().then(() => { if (!dirty) settingsTab(true); }).catch(() => {}); }
     if (!cache) return;
     try{
       if (setTab === "reg"){
         const r = cache.reg;
-        const save = o => { Object.assign(cache.reg, o); bg(call("apiSaveRegSettings", pin, o)); };
+        const save = o => { Object.assign(cache.reg, o); if ("open" in o){ try{ paintReg(o.open !== false); }catch(e){} } bg(call("apiSaveRegSettings", pin, o)); };   /* build 262: the top switch follows */
         setBox.innerHTML = "";
         setBox.append(H3("Staff Registration (QR Code)"), seg("ds-open", [[true, "Open"], [false, "Closed"]], r.open, v => save({open:v})),
           note("Closed = the registration pages show “Registration is closed. Please ask at the registration counter.”"),
@@ -4358,6 +4378,9 @@ function viewDashboard(){
         const save = el("button", {class:"btn primary", type:"button", text:"Save Prizes"});
         const doSave = () => { if (save.disabled) return; dirty = false; finalize();
           const mus = {}; list.forEach(p => { if (p.name && String(p.music || "").trim()) mus[p.name.trim()] = String(p.music).trim(); });
+          /* build 262: same check as the server, before anything is saved (a bad song name used to save the prizes but say "Not saved") */
+          const badM = Object.keys(mus).find(k => !(/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/i.test(mus[k]) || /^([\w\-. \/]+|https:\/\/[^\s"'<>]+)\.(mp3|m4a|aac|ogg|wav)(#t=\d+)?$/i.test(mus[k])));
+          if (badM){ dirty = true; toast("Music for “" + badM + "” must be an MP3 file name (like first.mp3) or a YouTube link."); return; }
           save.disabled = true; save.textContent = "Saving…";
           return bg(call("apiSavePrizes", pin, list, mus).then(r => r && r.musicSaved ? r : call("apiSavePrizeMusic", pin, mus)), r => { cache.draw = r; save.textContent = "Saved ✓"; toast("✓ Prizes saved."); })
             .finally(() => setTimeout(() => { save.disabled = false; save.textContent = "Save Prizes"; }, 1400)); };
@@ -4515,6 +4538,7 @@ function viewDashboard(){
     el("p", {class:"ds-grp-h", text:g}),
     items.map(([k, t]) => el("button", {type:"button", class:"ds-nav-b" + (k === "clear" ? " danger" : ""), "aria-selected": String(setTab === k), "aria-current": setTab === k ? "page" : null, text:t, "data-k":k, onclick:() => goSet(k)})))));
   function goSet(k){
+    if (k !== "songs"){ try{ window.__songStop && window.__songStop(); }catch(e){} }
     setTab = k;
     if (k === "tables"){ setCard.open = false; openSetup(); return Promise.resolve(); }   /* seating lives in Seating */
     if (k === "draw" || k === "vote"){ k = setTab = k === "draw" ? "prizes" : "reg"; }   /* build 254: merged / removed pages */
@@ -4949,7 +4973,7 @@ function viewDashboard(){
             el("td", {class:"n", text:String(d.reg)}), el("td", {class:"n", text:String(d.wait)})))),
           el("tfoot", null, el("tr", null, el("td", null, el("b", {text:"TOTAL"})), tot.map((v, i) => el("td", {class:"n" + (i === 1 ? " rs-yes" : ""), text:String(v)})))))));
     };
-    const q = el("input", {type:"text", placeholder:"Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem"});
+    const q = el("input", {type:"text", placeholder:"Search name, staff ID or department", autocomplete:"off", style:"max-width:22rem", value:paintRsvp.q || ""});   /* build 262: the search survives a background refresh */
     const tb = el("tbody");
     const wrap = el("div", {class:"db-tbl-wrap rs-tbl-wrap"}, el("table", {class:"db-tbl rs-tbl"},
       el("thead", null, el("tr", null, ["No.", "Name", "Email / Staff ID", "Department", "RSVP", "Registered", "Double RSVP"].map(t => el("th", {text:t})))), tb));
@@ -4957,7 +4981,7 @@ function viewDashboard(){
     const td = (cls, kids) => el("td", {class:cls || ""}, kids);
     const regCell = it => it.reg ? el("span", {class:"rs-yes", text:"✓ No. " + it.reg.luckyNo + (it.reg.table ? " · Table " + it.reg.table : "")})
       : it.copy ? el("span", {class:"muted", text:"—"}) : it.ans === "yes" ? el("span", {class:"rs-wait", text:"⏳ Not yet"}) : el("span", {class:"muted", text:"— Not registered"});
-    const paintList = () => { const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); tb.innerHTML = "";
+    const paintList = () => { paintRsvp.q = q.value; const L = lists[rsvpTab], t = q.value.trim().toLowerCase(); tb.innerHTML = "";
       const items = L.items.filter(it => !t || [it.name, it.email, it.sid, it.dept].join(" ").toLowerCase().indexOf(t) >= 0);
       cnt.textContent = (t ? items.length + " of " + L.items.length : "Total " + L.items.length) + (rsvpTab === "all" ? " staff · " + (rsvp.rows.length - rsvpOldCount()) + " responses" : rsvpTab === "dept" ? " staff · " + items.filter(x => x.ans === "yes").length + " attending" : "");
       if (!items.length) tb.append(el("tr", null, el("td", {colspan:7, class:"muted", text: L.items.length ? "No match." : "Nobody in this list."})));
@@ -6003,6 +6027,7 @@ function viewDashboard(){
     const pick = el("input", {type:"file", accept:"audio/mpeg,audio/mp3,.mp3,.m4a,.aac,.ogg,.wav", multiple:true, hidden:true});
     let player = null, playing = "";
     const stopPrev = () => { if (player){ try{ player.pause(); }catch(e){} player = null; } playing = ""; };
+    try{ window.__songStop && window.__songStop(); }catch(e){} window.__songStop = stopPrev;   /* build 262: leaving the Songs tab stops the preview */
     const mb = n => (n / 1048576).toFixed(1) + " MB";
     const when = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString([], {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); };
     function paint(){
@@ -6199,7 +6224,8 @@ function viewDashboard(){
     const msg = next ? "🔓 Registration is OPEN." : "🔒 Registration is CLOSED.";
     paintReg(next);
     if (undoing) toast(msg); else undoToast(msg, () => { regSw._undoing = true; regSw.click(); });
-    saveSwitch(regSw, () => call("apiSaveRegSettings", PIN.get(), {open:next}), null, () => { paintReg(!next); }); }});
+    try{ if (cache && cache.reg) cache.reg.open = next; }catch(e){}
+    saveSwitch(regSw, () => call("apiSaveRegSettings", PIN.get(), {open:next}), null, () => { paintReg(!next); try{ if (cache && cache.reg) cache.reg.open = !next; }catch(e){} }); }});
   function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Open" : "Closed"})); regSw.title = on ? "Click to close registration" : "Click to open registration";
     regSw.setAttribute("role", "switch"); regSw.setAttribute("aria-checked", on ? "true" : "false"); regSw.setAttribute("aria-label", "Registration " + (on ? "open, click to close" : "closed, click to open")); }
   paintReg(regOpen);
@@ -6299,7 +6325,9 @@ function viewDashboard(){
     const vmsg = opening ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.";
     paintVote(opening);   /* instant, same as registration: flips now, saves in the background, flips back on failure */
     if (undoing) toast(vmsg); else undoToast(vmsg, () => { vBtn._undoing = true; vBtn.click(); });
-    saveSwitch(vPill, () => call("apiSetVoting", PIN.get(), opening), () => loadVotes(), () => { paintVote(!opening); }); }});
+    voteVer++;   /* build 262: a vote poll already on its way can't flip the switch back */
+    saveSwitch(vPill, () => call("apiSetVoting", PIN.get(), opening), r => { voteVer++; if (r && r.open != null) paintVote(r.open); votesSig = ""; loadVotes(); }, () => { paintVote(!opening); }); }});
+  let voteVer = 0, votesSig = "";
   let vOpen = null;
   const vBig = el("span", {class:"db-tile-n vt-big", text:"–"});
   const vPill = el("button", {class:"reg-pill vote-pill", type:"button", title:"Open or close King & Queen voting", onclick:() => vBtn.click()});
@@ -6432,8 +6460,11 @@ function viewDashboard(){
   function bump(node){ node.classList.remove("db-bump"); void node.offsetWidth; node.classList.add("db-bump"); }
   async function loadVotes(){
     try{
-      const v = await call("apiAwardsState", PIN.get());
+      const ver = voteVer, v = await (typeof apiPost === "function" ? apiPost("apiAwardsState", [PIN.get()]) : call("apiAwardsState", PIN.get()));
+      if (ver !== voteVer || vPill.classList.contains("pending")) return;   /* build 262: a save happened meanwhile */
       paintVote(v.open);
+      const vs = JSON.stringify([v.open, v.voters, v.totalVotes, v.perCat, v.labels, v.nominees.map(n => [n.id, n.name, n.votes, n.cat])]);
+      if (vs === votesSig) return; votesSig = vs;   /* build 262: nothing changed → no rebuild */
       voteNum.textContent = String(v.voters); voteBox.innerHTML = "";
       voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .7rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open (live top 3)" : "● Voting closed: final results"}), " · " + v.voters + " staff voted · " + (v.totalVotes != null ? v.totalVotes : Object.values(v.perCat || {}).reduce((x, y) => x + (Number(y) || 0), 0)) + " votes"));
       const g = el("div", {class:"db-res"});
@@ -6448,21 +6479,25 @@ function viewDashboard(){
       else voteBox.append(el("p", {class:"muted small", style:"margin:.6rem 0 0", text:"The full results (top 10, with the Top 3 stage button) appear here as soon as voting is closed."}));
     }catch(e){}
   }
-  let lastVer = "", lastFull = 0, votesBusy = false, votesAt = 0;
+  let lastVer = "", lastFull = 0, votesBusy = false, votesAt = 0, loadSeq = 0, regAt = Date.now();
   async function load(){
-    if (!votesBusy && Date.now() - votesAt > 3800){ votesBusy = true; votesAt = Date.now(); Promise.resolve(loadVotes()).finally(() => votesBusy = false); }
+    /* build 262: another laptop may open or close registration: re-check the switch every 20 s */
+    if (Date.now() - regAt > 20000){ regAt = Date.now(); (typeof apiPost === "function" ? apiPost("apiConfig", []) : call("apiConfig")).then(c => { if (c && c.open !== undefined && !regSw.classList.contains("pending")) paintReg(c.open !== false); }).catch(() => {}); }
+    const my = ++loadSeq;   /* build 262: only the newest answer is drawn (a slow older poll can't undo a move) */
+    if (!votesBusy && Date.now() - votesAt > (vOpen ? 8000 : 20000)){ votesBusy = true; votesAt = Date.now(); Promise.resolve(loadVotes()).finally(() => votesBusy = false); }
     try{
       const first = lastTotal === null, cached = first ? peek("apiDashboard", PIN.get()) : null;
       /* full copy at the start and every 20 s; in between the server answers {same:true} when nothing changed */
       const full = first || !lastVer || Date.now() - lastFull > 20000;
       let d = cached || (first ? await call("apiDashboard", PIN.get()) : await (typeof apiPost === "function" ? apiPost("apiDashboard", [PIN.get(), full ? "" : lastVer]) : call("apiDashboard", PIN.get())));
+      if (my !== loadSeq) return;
       if (cached) setTimeout(load, 50);   /* shown at once from the last copy; fresh data right after */
       if (d && d.same){ stampLive(); live.classList.remove("off"); return; }
       if (!cached){ lastVer = d.ver || ""; if (full) lastFull = Date.now(); }
       const sig = d.ver || JSON.stringify(d);
       if (sig === lastSig){ stampLive(); live.classList.remove("off"); return; }
       lastSig = sig;   /* nothing new → no redraw, so clicks never stutter */
-      rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; if (d.deptTables) deptTables = d.deptTables; if (d.deptFix) deptFix = d.deptFix; if (d.departments && d.departments.length) B.departments = d.departments; setTimeout(() => fixTableLayout(d), 0); if (d.committee) committeeList = d.committee; if (d.assigned) assignedList = d.assigned; paintBigSoon();
+      rows = d.rows; vips = d.vips || []; vipTables = d.vipTables || []; seatsPer = d.seats || 0; tableCount = d.tables || 0; if (d.deptTables) deptTables = d.deptTables; if (d.deptFix) deptFix = d.deptFix; if (d.departments && d.departments.length) B.departments = d.departments; if (!cached) setTimeout(() => fixTableLayout(d), 0);   /* build 262: never from the saved copy (could be hours old) */ if (d.committee) committeeList = d.committee; if (d.assigned) assignedList = d.assigned; paintBigSoon();
       const total = rows.length;
       /* no "new registrations" toast for the difference between the saved copy and the first fresh answer */
       if (lastTotal !== null && total > lastTotal && !lastFromCache){ bump(totalNum); toast((total - lastTotal) + " new registration" + (total - lastTotal > 1 ? "s" : "")); }
@@ -6517,7 +6552,7 @@ function viewDashboard(){
     bigT = setTimeout(go, [rsvpCard, setupCard, seatCard].some(c => c.open) ? 300 : 0);
   }
   let loading = false; const tick = () => { if (loading || document.documentElement.classList.contains("pv-open") || document.hidden) return; loading = true; Promise.resolve(load()).finally(() => loading = false); };
-  load(); setInterval(tick, 2000);
+  load(); setInterval(tick, 4000);   /* build 262: every 4 s (was 2 s): the server sends the whole list each time */
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   /* warm up: settings and Long Service data load quietly in the background, so they open at once when clicked */
   setTimeout(() => { const pn = PIN.get(); prefetch().catch(() => {});
@@ -7221,7 +7256,8 @@ function showFx(host){
   const P = [];   /* every particle: {k:kind, x,y,vx,vy,life,max,size,col,rot,vr} */
   const COLS = {QUEEN:["#FFD36E","#FF7AC6","#FFB3D9","#C69BFF","#FFF3C4"], KING:["#FFD36E","#7FB2FF","#B57BFF","#9BE8CF","#FFF3C4"],
     DRAW:["#FFD36E","#FF7AC6","#7FB2FF","#7EE0B8","#C69BFF","#FFB25E","#FFF3C4"]};   /* build 228: the lucky draw winner screen */
-  function size(){ const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function size(){ if (W && !cv.isConnected){ removeEventListener("resize", size); return; }   /* build 262: a closed winner screen lets go of its canvas */
+    const dpr = Math.min(devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   size(); addEventListener("resize", size);
   /* soft round sprites drawn once (much faster than gradients every frame) */
   const sprite = (r, stops) => { const c = document.createElement("canvas"); c.width = c.height = r * 2; const x = c.getContext("2d"), gr = x.createRadialGradient(r, r, 0, r, r, r);
@@ -7644,7 +7680,7 @@ function viewBestDress(pin){
   }
   /* live: votes every 2 s on the QR / results slides, otherwise every 10 s; photos every 30 s */
   let busyL = false, lastL = 0, lastP = Date.now();
-  setInterval(() => { const k = SL[i]; if (busyL || document.hidden) return; const now = Date.now();
+  setInterval(() => { const k = SL[i]; if (busyL || !pageShown()) return; const now = Date.now();
     if (k === "qr" || now - lastL > 10000){ busyL = true; lastL = now; const ph = now - lastP > 30000; if (ph) lastP = now; load(false, ph).finally(() => busyL = false); } }, 2000);
   /* first paint at once; when the data arrives, redraw only a slide whose content depends on it (the opening slide and the
      titles are left alone, so they no longer flash and start again a second time) */
@@ -7760,7 +7796,7 @@ function viewRoyalStage(pin){
   /* finalists screen: music and gentle sparkle while they walk up */
   /* opened on the Winners screen: the winners come in by themselves (a backdrop for the stage) */
   app.append(stepBtn);
-  load().then(() => { if (!topN) setTimeout(() => reveal(true), 600); else finMusic(); }); setInterval(() => { if (!shown && !busy) load(); }, 20000);
+  load().then(() => { if (!topN) setTimeout(() => reveal(true), 600); else finMusic(); }); setInterval(() => { if (!shown && !busy && pageShown()) load(); }, 20000);
 }
 
 /* ---------- public voting page (what the voting QR opens) ---------- */
@@ -7775,37 +7811,41 @@ function viewVote(){
   const devId = () => { let d = ""; try{ d = localStorage.getItem("ghg-device") || ""; }catch(e){}
     if (!d) d = viewVote.mem || (viewVote.mem = crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2));
     try{ if (!localStorage.getItem("ghg-device")) localStorage.setItem("ghg-device", d); }catch(e){} return d; };
-  let L = null, timer = null, building = false, sig = "", typing = () => false;
+  let L = null, timer = null, building = false, sig = "", typing = () => false, done = false;
+  /* build 262: the page can be started twice (fresh settings arrive after the first draw); only the newest copy may poll or draw */
+  const gen = window.__voteGen = (window.__voteGen || 0) + 1, alive = () => window.__voteGen === gen && !done;   /* on window: the app code is rebuilt on each start */
   /* the picks live outside render, so a list refresh (new nominee, new photo) keeps what this person already chose */
   const pick = {}; let cur = "KING";
   const votedHere = () => { try{ const v = JSON.parse(localStorage.getItem(vkey)); return v && v.KING && v.QUEEN ? v : null; }catch(e){ return null; } };
   const card = (...kids) => el("div", {class:"card center vote-card"}, royalPair("vote-crowns"), ...kids);
   function thanks(name, already){
-    clearInterval(timer); clear();
+    done = true; clearInterval(timer); clear();
     app.append(card(el("h2", {text: already ? "You’ve already voted" : "Thank you for voting!"}), name ? el("p", {style:"font-weight:700;margin:.2rem 0", text:name}) : null,
       el("p", {class:"muted", text:"The King and Queen of the Night will be announced on stage. Stay tuned!"})));
   }
   function load(){
-    return call("apiVoteList", {deviceId:devId()}).then(r => { L = r; render(); })
-      .catch(e => { if (!L){ clear();
+    if (!alive()){ clearInterval(timer); return Promise.resolve(); }
+    return call("apiVoteList", {deviceId:devId()}).then(r => { if (!alive()) return; L = r; render(); })
+      .catch(e => { if (!alive()) return; if (!L){ clear();
         /* build 206: everyone opens this page when voting starts; when the server is busy, wait and try again by itself (up to ~3 min) instead of showing an error */
         if (busyRetryable(e) && (load.n = (load.n || 0) + 1) <= 45){ app.append(card(el("h2", {text:"Vote for King & Queen"}), el("p", {class:"muted", text:"Lots of people are opening the voting page right now. Please wait, it opens by itself…"}))); setTimeout(load, 2500 + Math.random() * 3000); return; }
         app.append(card(el("p", {class:"msg", text:errText(e)}), el("button", {class:"btn primary", type:"button", text:"Try again", onclick:() => { load.n = 0; load(); }}))); } });
   }
   function render(){
+    if (!alive()){ clearInterval(timer); return; }
     if (!L.open){
       building = false; clear(); app.append(card(el("h2", {text:"Vote for King & Queen"}), bdTag(), el("p", {class:"muted", text:"Voting isn’t open yet. This page opens by itself when the emcee starts the voting."})));
       /* build 206: 7-12 s, different on each phone, so hundreds of waiting phones don't all ask at the same second when voting opens */
-      clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(); }, 7000 + Math.random() * 5000); return;
+      clearInterval(timer); timer = setInterval(() => { if (pageShown()) load(); }, 7000 + Math.random() * 5000); return;
     }
     clearInterval(timer);
     if (L.me && L.me.voted.KING && L.me.voted.QUEEN) return thanks(L.me.name, true);
-    { const v = votedHere(); if (v && !L.me) return thanks(v.name, true); }
+    { const v = votedHere(); if (v && !(L.me && (L.me.voted.KING || L.me.voted.QUEEN))) return thanks(v.name, true); }
     /* the nominees the committee adds on the dashboard show up by themselves: check every 8 s while the list is empty,
        every 30 s after that (the list is only rebuilt when it changed and nobody has been picked yet) */
     const now = [L.kings, L.queens].map(a => (a || []).map(x => x.id + ":" + (x.photo ? x.photo.length : 0) + ":" + x.name).join(",")).join("|");
     const empty = !(L.kings || []).length && !(L.queens || []).length;
-    timer = setInterval(() => { if (!document.hidden) load(); }, (empty ? 8000 : 30000) + Math.random() * (empty ? 4000 : 15000));
+    timer = setInterval(() => { if (pageShown()) load(); }, (empty ? 8000 : 30000) + Math.random() * (empty ? 4000 : 15000));
     /* build 207: a refresh redraws the list when nominees, names or photos changed (a photo uploaded after the phone
        opened the page now shows), keeping the picks; not while the person is typing in the search box */
     if (building && (now === sig || typing())) return;
@@ -7879,6 +7919,8 @@ function viewVote(){
       el("p", {class:"muted small center", style:"margin:0 0 .6rem", text: L.nominees ? "Tap one King and one Queen from the nominees, then send. One vote per phone." : "Tap one King and one Queen, then send. One vote per phone."}),
       tabs, (L.nominees && lists.KING.length + lists.QUEEN.length <= 16) ? null : search, list, el("div", {class:"vt-bar"}, sum, msg, send)));
   }
+  /* build 262: this phone already sent both votes: thank-you at once, no server call (the dashboard reset clears this flag) */
+  { const v = votedHere(); if (v) return thanks(v.name, true); }
   load();
 }
 
@@ -8129,10 +8171,16 @@ function regPhotoFile(file){
       /* some in-app browsers (QR scanner apps) can only make PNG, which is much bigger: keep shrinking until it fits */
       /* sharp on the LED screen: the picture is scaled down in steps (halving, then the final size) with high-quality smoothing,
          and resolution is kept as long as possible: the JPEG quality comes down first, the size only when it still doesn't fit */
+      /* build 262: the same size is made once and reused while only the JPEG quality changes; the big in-between
+         canvases are freed at once (older iPhones refuse photos when too much canvas memory is in use) */
+      let memo = null;
       const scaled = (w, h) => {
+        if (memo && memo.w === w && memo.h === h) return memo.c;
+        if (memo){ memo.c.width = memo.c.height = 0; memo = null; }
         let sw = img.width, sh = img.height, src = img;
-        while (sw / 2 >= w && sh / 2 >= h){ const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height); src = c; sw = c.width; sh = c.height; }
-        const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h); return c;
+        while (sw / 2 >= w && sh / 2 >= h){ const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height); if (src !== img) src.width = src.height = 0; src = c; sw = c.width; sh = c.height; }
+        const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h); if (src !== img) src.width = src.height = 0;
+        memo = {w, h, c}; return c;
       };
       let side = 720, q = .8, out = "", best = "";
       for (let k = 0; k < 24; k++){
@@ -8160,10 +8208,16 @@ function hdRegPhotoFile(file){
   return new Promise(ok => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => { URL.revokeObjectURL(url);
+      /* build 262: the same size is made once and reused while only the JPEG quality changes; the big in-between
+         canvases are freed at once (older iPhones refuse photos when too much canvas memory is in use) */
+      let memo = null;
       const scaled = (w, h) => {
+        if (memo && memo.w === w && memo.h === h) return memo.c;
+        if (memo){ memo.c.width = memo.c.height = 0; memo = null; }
         let sw = img.width, sh = img.height, src = img;
-        while (sw / 2 >= w && sh / 2 >= h){ const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height); src = c; sw = c.width; sh = c.height; }
-        const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h); return c;
+        while (sw / 2 >= w && sh / 2 >= h){ const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2); const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height); if (src !== img) src.width = src.height = 0; src = c; sw = c.width; sh = c.height; }
+        const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h); if (src !== img) src.width = src.height = 0;
+        memo = {w, h, c}; return c;
       };
       let side = 1280, q = .86;
       for (let k = 0; k < 12; k++){
@@ -8316,7 +8370,7 @@ function viewAwards(pin){
     dockItems.innerHTML = "";
     const close = () => dock.classList.remove("open");
     if (A) dockItems.append(el("button", {class:"ld-tool " + (A.open ? "gold" : ""), type:"button", text: A.open ? "🔒 Close voting (V)" : "🔓 Open voting (V)", onclick:() => { close(); toggleVoting(true); }}));
-    dockItems.append(el("button", {class:"ld-tool", type:"button", text:"⚙ Awards settings", onclick:() => { close(); openSettings("results"); }}));
+    dockItems.append(el("button", {class:"ld-tool", type:"button", text:"⚙ Awards settings", onclick:() => { close(); openSettings("voting"); }}));
     if (only !== "QR") dockItems.append(el("a", {class:"ld-tool", href:pageUrl("dashboard"), target:"_blank", rel:"noopener", text:"📊 Dashboard", onclick:close}));
     dockItems.append(el("p", {class:"ld-keys", text:"Keys: Space / N next · V open or close voting · S / L music · F full screen"}));
   }
@@ -8430,12 +8484,16 @@ function viewAwards(pin){
   async function refresh(){ try{ A = await call("apiAwardsState", pin); lastSync = Date.now(); render(); stageMusic(); }catch(e){ if (isPinErr(e)){ PIN.del(); location.reload(); } else toast(errText(e)); } }
 
   /* ----- call the nominees to the stage (no votes shown), then reveal from there ----- */
-  let showing = false;
+  let showing = false, prepping = false;   /* build 262: prepping blocks a second key press while the server answers (no double overlay) */
   async function showNominees(cat){
-    if (showing || revealing || !A) return; Sound.unlock();
-    await syncNow();
-    if (!leaders(cat).winners.length){ toast("No votes yet for this award."); return; }
-    if (A.open && confirm("Voting is still open. Close voting now and call the finalists?")){ try{ A = await call("apiSetVoting", pin, false); render(); }catch(e){ toast(errText(e)); } }
+    if (showing || revealing || prepping || !A) return; Sound.unlock();
+    prepping = true;
+    try{
+      try{ await syncNow(); }catch(e){}
+      if (!leaders(cat).winners.length){ toast("No votes yet for this award."); return; }
+      if (A.open && confirm("Voting is still open. Close voting now and call the finalists?")){ try{ A = await call("apiSetVoting", pin, false); render(); }catch(e){ toast(errText(e)); } }
+    } finally { prepping = false; }
+    if (!leaders(cat).winners.length) return;
     const list = finalists(cat);
     showing = true;
     const label = A.labels[cat], timers = [];
@@ -8480,11 +8538,15 @@ function viewAwards(pin){
   /* ----- the reveal ----- */
   let revealing = false;
   async function reveal(cat){
-    if (revealing || !A) return; Sound.unlock();
-    await syncNow();
-    const L = leaders(cat);
-    if (!L.winners.length){ toast("No votes yet for this award."); return; }
-    if (A.open && confirm("Voting is still open. Close voting now and reveal the winner?")){ try{ A = await call("apiSetVoting", pin, false); render(); }catch(e){ toast(errText(e)); } }
+    if (revealing || showing || prepping || !A) return; Sound.unlock();
+    prepping = true;
+    try{
+      try{ await syncNow(); }catch(e){}
+      if (!leaders(cat).winners.length){ toast("No votes yet for this award."); return; }
+      if (A.open && confirm("Voting is still open. Close voting now and reveal the winner?")){ try{ A = await call("apiSetVoting", pin, false); render(); }catch(e){ toast(errText(e)); } }
+    } finally { prepping = false; }
+    const L = leaders(cat);   /* counted after voting closed */
+    if (!L.winners.length) return;
     revealing = true;
     const fin = finalists(cat), label = A.labels[cat], pool = (fin.length ? fin : L.list), names = pool.map(n => n.name);
     const rollImg = el("img", {alt:""}), rollPic = el("div", {class:"awr-pic"}, rollImg);
@@ -8551,12 +8613,12 @@ function viewAwards(pin){
   }
 
   /* ----- settings dialog ----- */
-  let tab = "results";
+  let tab = "voting";   /* build 262: never open on the ranked results (this laptop drives the LED screen) */
   function openSettings(t){ tab = t || tab; renderSettings(); if (!dlg.open) dlg.showModal(); }
   function renderSettings(){
     if (!A) return;
     dlg.innerHTML = "";
-    const tabs = [["results","Live results"],["photos","Finalist photos"],["voting","Voting"],["music","Titles & music"],["reset","Reset"]];
+    const tabs = [["voting","Voting"],["photos","Finalist photos"],["music","Titles & music"],["results","Live results"],["reset","Reset"]];
     const nav = el("div", {class:"ld-tabs"}, tabs.map(([k, t]) => el("button", {type:"button", "aria-selected": tab === k, text:t, onclick:() => { tab = k; renderSettings(); }})));
     const pane = el("div", {class:"ld-pane"});
     if (tab === "nominees") pane.append(nomineesPane());
@@ -8723,7 +8785,7 @@ function viewAwards(pin){
   const kickMusic = () => { if (bgOn) return; Sound.unlock(); waitMusic(); };
   document.addEventListener("pointerdown", kickMusic, {once:true}); document.addEventListener("keydown", kickMusic, {once:true});
   { const c = peek("apiAwardsState", pin), cp = peek("apiAwardPhotos", pin); if (cp) photos = cp; if (c){ A = c; render(); } }   /* instant first screen */
-  refresh(); loadPhotos(); setInterval(() => { if (!revealing && !showing && !dlg.open && !document.hidden) refresh(); }, 5000); setInterval(() => { if (!revealing && !showing && !dlg.open) loadPhotos(); }, 30000);
+  refresh(); loadPhotos(); setInterval(() => { if (!revealing && !showing && !dlg.open && pageShown()) refresh(); }, 5000); setInterval(() => { if (!revealing && !showing && !dlg.open && pageShown()) loadPhotos(); }, 30000);
   call("apiDashboard", pin).then(d => { guests = d.rows.map(r => ({name:r.name, staffId:r.staffId, dept:r.dept})); }).catch(() => {});
 }
 
@@ -9019,7 +9081,7 @@ function viewDraw(pin){
   window.addEventListener("ghg-music-stopped", () => { curTrack = null; clearTimeout(walkTimer); });
   const ldShown = () => { try{ return !window.frameElement || window.frameElement.classList.contains("on"); }catch(e){ return true; } };
   let ldWas = ldShown();
-  setInterval(() => { const v = ldShown(); if (v && !ldWas){ curTrack = null; try{ render(); }catch(e){} } ldWas = v; }, 400);
+  setInterval(() => { const v = ldShown(); if (v && !ldWas){ curTrack = null; try{ render(); }catch(e){} if (!busy) refresh(); } ldWas = v; }, 400);   /* build 262: fresh state when shown again */
   function setMusic(kind, tr, id){
     const k = kind === "walk" ? "walk-" + id : kind;
     if (curTrack === k) return; curTrack = k; clearTimeout(walkTimer);
@@ -9029,7 +9091,7 @@ function viewDraw(pin){
       Sound.mode("draw", tr);
       const f = waitingSong();
       MUSIC.stop(600);
-      if (f) walkTimer = setTimeout(() => { if (curTrack !== "bg") return; MUSIC.play(f, "Waiting music", 55, true, true).then(ok => { if (!ok && curTrack === "bg") bgRetry = true; }); }, 700);
+      if (f) walkTimer = setTimeout(() => { if (curTrack !== "bg") return; MUSIC.play(f, "Waiting music", 55, true, true).then(ok => { if (ok && (mcStop || mcSoft)) applyQuiet(); if (!ok && curTrack === "bg") bgRetry = true; }); }, 700);
       return;
     }
     if (!revealedJustNow){ MUSIC.stop(0); Sound.mode("draw", tr); return; }   /* opened / refreshed later: stay quiet */
@@ -9038,7 +9100,7 @@ function viewDraw(pin){
     MUSIC.stop(0); Sound.mode("draw", tr);
     walkTimer = setTimeout(() => {
       if (curTrack !== k) return;
-      if (f) MUSIC.play(f, "Winner music", 75, true).then(ok => { if (!ok && curTrack === k) Sound.mode("win", tr); });
+      if (f) MUSIC.play(f, "Winner music", 75, true).then(ok => { if (ok && (mcStop || mcSoft)) applyQuiet(); if (!ok && curTrack === k) Sound.mode("win", tr); });   /* build 262: S / L pressed before the song starts still apply */
       else Sound.mode("win", tr);
     }, revealedJustNow ? (autoMusic.applause ? (tr >= 3 ? 1800 : 1400) : CHEER_MS) : 300);
   }
@@ -9382,7 +9444,7 @@ function viewDraw(pin){
     /* a new moment (drawing, a new winner, back to waiting) brings the music back to normal */
     const phase = busy ? "draw" : (p ? "win-" + p.id : "wait");
     if (phase !== lastPhase){ lastPhase = phase; if (mcSoft || mcStop){ mcSoft = false; mcStop = false; applyQuiet(); } }
-    if (!startOn){
+    if (!startOn && !introOn){   /* build 262: not during the intro countdown either */
       if (busy) setMusic("none", cur ? tierOf(cur.name) : 1);
       else if (p) setMusic("walk", tierOf(p.prize), p.id);
       else setMusic("bg", cur ? tierOf(cur.name) : 1);
@@ -9451,6 +9513,8 @@ function viewDraw(pin){
   }
   async function act(id, action, redraw){
     if (busy) return;
+    /* build 262: the new button appears where the old one was: a double click must not press it (e.g. Call again → Not present) */
+    btns.style.pointerEvents = "none"; setTimeout(() => { btns.style.pointerEvents = ""; }, 700);
     const v = ++stateVer;   /* anything fetched before this moment is out of date */
     /* Call again and Prize collected update the screen at once; the sheet is saved in the background */
     const w = S && S.winners.find(x => x.id === id);
@@ -9458,17 +9522,18 @@ function viewDraw(pin){
       const before = JSON.stringify(S);
       if (action === "call") w.calls = (w.calls || 0) + 1; else { w.status = "Collected"; quietNow(); curTrack = "off"; }
       render();
-      syncP = call("apiWinnerAction", pin, id, action).then(r => { if (!busy && v === stateVer){ S = r; render(); } if (dlg.open) renderSettings(); })
-        .catch(e => { S = JSON.parse(before); render(); handle(e); });
+      /* build 262: actions go to the sheet one after another (never racing); a refresh already on its way is dropped (stateVer++) */
+      syncP = syncP.catch(() => {}).then(() => call("apiWinnerAction", pin, id, action)).then(r => { if (!busy && v === stateVer){ S = r; stateVer++; render(); } if (dlg.open) renderSettings(); })
+        .catch(e => { if (v === stateVer){ S = JSON.parse(before); render(); } else refresh(); handle(e); });
       return;
     }
     if (w && action === "noshow"){
       w.status = "No-show"; quietNow(); curTrack = "off";
       const pz = S.prizes.find(x => x.name === w.prize); if (pz) pz.remaining = Math.min(pz.qty, pz.remaining + 1);   /* the same prize is drawn again */
       if (pz) chosen = pz.name;
-      S.poolCount = Math.max(0, (S.poolCount || 1) - 1); render();
+      render();   /* build 262: the called number already left the pool when it was drawn: the count stays */
       toast("Not present after 3 calls. Number removed, drawing again.");
-      syncP = call("apiWinnerAction", pin, id, "noshow").then(r => { if (!busy && v === stateVer){ S = r; render(); } if (dlg.open) renderSettings(); })
+      syncP = syncP.catch(() => {}).then(() => call("apiWinnerAction", pin, id, "noshow")).then(r => { if (!busy && v === stateVer){ S = r; stateVer++; render(); } if (dlg.open) renderSettings(); })
         .catch(e => { handle(e); refresh(); });
       if (redraw) setTimeout(draw, 200);
       return;
@@ -9593,7 +9658,7 @@ function viewDraw(pin){
     chosen = p.name; render();
   }
   { const c = peek("apiDrawState", pin); if (c){ S = c; render(); } }   /* instant first screen */
-  refresh(); setInterval(() => { if (!busy && !dlg.open && !document.hidden) refresh(); }, 20000);
+  refresh(); setInterval(() => { if (!busy && !dlg.open && pageShown()) refresh(); }, 20000);
   curTrack = "none"; showStart();
 }
 
@@ -9830,7 +9895,7 @@ if (["draw", "awards", "lsa", "stage", "bestdress", "kiosk", "nominate", "poster
       try{
         var ep = localStorage.getItem("ghg-epoch");
         if (c.resetAt && ep !== null && ep !== c.resetAt){
-          Object.keys(localStorage).forEach(function(k){ if (/^ghg-(simple-reg|voted|reg|device)/.test(k)) localStorage.removeItem(k); });
+          Object.keys(localStorage).forEach(function(k){ if (/^ghg-(simple-reg|voted|reg|device|photo-pending)/.test(k)) localStorage.removeItem(k); });
           try{ if (typeof KEY !== "undefined") localStorage.removeItem(KEY); }catch(e2){}
           Object.keys(sessionStorage).forEach(function(k){ if (/^ghg-(memo|revealed)/.test(k)) sessionStorage.removeItem(k); });
           Object.keys(localStorage).forEach(function(k){ if (/^ghg-memo:/.test(k)) localStorage.removeItem(k); });

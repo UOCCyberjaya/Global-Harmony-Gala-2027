@@ -326,6 +326,8 @@ function settingsBuild_() {
 function yes_(v, dflt) { const t = String(v == null || v === '' ? dflt : v).trim(); return /^(y|yes|ya|true)$/i.test(t); }
 function isOpen_(s) { return !/^(n|no|tidak|false)$/i.test(String(s['Registration open'] || 'YES').trim()); }
 function clean_(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').slice(0, 120); }
+/* SECURITY (2026-12-21): a name or department typed by a guest never starts with = + - @, so Google Sheets can't treat it as a formula */
+function safeText_(v) { return clean_(v).replace(/^[=+\-@\s]+/, ''); }
 function norm_(v) { return clean_(v).toLowerCase(); }
 /** "ALIF  SYAZWAN", "Alif Syazwan" and "alif syazwan." all count as the same name. */
 /* official staff email: domain must match an allowed pattern and not a blocked one */
@@ -836,10 +838,18 @@ function apiSetMyPhoto(form) {
   const x = sid && nk ? rows_(ss_().getSheetByName(SHEET)).find(r => idKey_(r[C.SID]) === sid && nameKey_(r[C.NAME]) === nk) : null;
   if (!x) throw new Error('We couldn’t find your registration. Please register first.');
   if (!imgOk_(form.photo, 49000)) throw new Error('That photo can’t be used. Please choose a JPG or PNG picture.');
+  /* SECURITY (2026-12-21): anyone may add a FIRST photo; changing an existing one needs the phone that registered, or the desk PIN */
+  if (!photoOwner_(form, x) && staffPhotos_([sid])[sid]) throw new Error('This registration already has a photo. To change it, use the phone you registered with, or ask the registration desk.');
   const lock = lockOrFail_();
   try { savePhoto_(sid, String(x[C.NAME]), form.photo, form.thumb, form.hd); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
   try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}   /* build 206: a nominee's new photo shows on the voting page at once */
   return { ok: true };
+}
+/** The phone that registered this row, or the registration desk (staff PIN). */
+function photoOwner_(form, row) {
+  if (String(form.pin || '').trim()) { if (String(form.pin).trim() !== staffPin_(settings_())) pinWrong_('Wrong staff PIN.'); return true; }
+  const dev = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
+  return !!dev && String(row[C.DEV] || '') === dev;
 }
 /** Staff: a winner's photo for the big screen. */
 function apiStaffPhoto(pin, sid) {
@@ -851,18 +861,18 @@ function apiRegisterRow_(form) {
   form = form || {};
   const s = settings_();
   const desk = String(form.pin || '') !== '';
-  if (desk && String(form.pin).trim() !== staffPin_(s)) throw new Error('Wrong staff PIN. Reload the registration desk page and enter it again.');
+  if (desk && String(form.pin).trim() !== staffPin_(s)) pinWrong_('Wrong staff PIN. Reload the registration desk page and enter it again.');
   /* WORK EMAIL: with "Staff ID required" = NO, staff may register with their work email as the ID */
   const rawId = String(form.staffId || '').trim().toLowerCase();
-  const emailId = !yes_(s['Staff ID required'], 'YES') && /^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(rawId);
+  const emailId = !yes_(s['Staff ID required'], 'YES') && /^[a-z0-9][^\s@]*@[a-z0-9.-]+\.[a-z]{2,}$/.test(rawId);   /* starts with a letter or digit (no formula) */
   /* Guests without a staff ID (VIPs, partners, invited guests): at the registration desk, or on their own phone with the guest QR. */
   /* internal staff event: no guest registration */
   const guest = false;
   if (form.guest === true) throw new Error('Registration is for staff only. Please register with your Staff ID.');
-  const name = clean_(form.name), sid = guest ? '' : (emailId ? rawId : idKey_(form.staffId)), phone = phoneKey_(form.phone);
+  const name = safeText_(form.name), sid = guest ? '' : (emailId ? rawId : idKey_(form.staffId)), phone = phoneKey_(form.phone);
   const org = guest ? 'Guest' : emailId ? (ORGS.find(o => o === String(form.org || '').trim()) || 'Other')
     : (orgFromSid_(idKey_(form.staffId), String(form.org || '').trim()) || ORGS.find(o => o === String(form.org || '').trim()) || 'Other');   /* UOC = University of Cyberjaya or Cyberjaya College Central (staff choose) */
-  const dept = guest ? (clean_(form.company) || 'Guest') : regDept_(s, name, form.dept);   /* dashboard department fixes apply */
+  const dept = guest ? (safeText_(form.company) || 'Guest') : regDept_(s, name, safeText_(form.dept));   /* dashboard department fixes apply */
   const device = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
   if (!name) throw new Error('Please enter your name.');
   /* build 249 (user): any name is accepted, a nickname too; staff are matched by their work email */
@@ -1063,9 +1073,17 @@ function apiSaveLsaPhoto(pin, key, photo) {
 
 function apiCheckPin(pin) {
   const p = staffPin_(settings_());
-  if (!p || String(pin || '').trim() !== p) { Utilities.sleep(400); throw new Error('Wrong staff PIN.'); }
+  if (!p || String(pin || '').trim() !== p) pinWrong_('Wrong staff PIN.');
   return true;
 }
+/* SECURITY (2026-12-21): every wrong PIN is slowed and counted for an hour; the dashboard shows the count, so guessing
+   is noticed. No lockout on purpose: a lockout would let anyone shut the committee out on the night. Use an 8+ digit PIN. */
+function pinWrong_(msg) {
+  try { const c = CacheService.getScriptCache(); c.put('pinBad', String((parseInt(c.get('pinBad'), 10) || 0) + 1), 3600); } catch (e) {}
+  Utilities.sleep(400);
+  throw new Error(msg);
+}
+function pinBad_() { try { return parseInt(CacheService.getScriptCache().get('pinBad'), 10) || 0; } catch (e) { return 0; } }
 
 function apiDashboard(pin, lastVer) {
   apiCheckPin(pin);
@@ -1466,14 +1484,7 @@ function candidates_(exceptSid) {
     .map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', org: String(x[C.ORG] || '').trim(), sid: idKey_(x[C.SID]), gender: gender_(x[C.GENDER]) }));
 }
 
-/** Public: check the voter (staff ID + last 4 digits of the phone used to register). */
-/** Voters are known by their lucky draw number (no staff ID or sign-in needed). */
-function voterByNo_(no) {
-  const n = parseInt(no, 10); if (!n) throw new Error('Please enter your lucky draw number.');
-  const r = rows_(ss_().getSheetByName(SHEET)).find(x => Number(x[C.NO]) === n && String(x[C.NAME]).trim());
-  if (!r) throw new Error('That lucky number isn’t registered. Please check the number on your registration screen.');
-  return { sid: pkey_(r), name: String(r[C.NAME]) };
-}
+/* SECURITY (2026-12-21): voting by lucky number removed: anyone could vote for others by trying numbers 1, 2, 3… */
 /* King list = men, Queen list = women: from the gender column, else the name (bin / binti, a/l / a/p, s/o / d/o, titles, common first names); unknown names appear in both */
 const MALE_N_ = ['muhammad','mohd','mohamad','mohammad','mohamed','muhamad','muhd','mohd.','ahmad','abdul','abd','abdullah','amir','amirul','hafiz','haziq','faris','hakim','hafizuddin','iskandar','ismail','ibrahim','yusof','yusuf','zulkifli','zul','azman','azlan','khairul','syed','shahrul','shahril','faizal','firdaus','arif','arjun','ravi','kumar','raj','rajesh','suresh','ganesh','john','james','david','michael','daniel','peter','paul','mark','kevin','jason','ryan','adam','alex','kenji','lucas','muhammed','mustafa','hassan','hussein','omar','ali','aiman','danial','irfan','izzat','luqman','nabil','rizal','rosli','razak'];
 const FEMALE_N_ = ['nur','nurul','siti','noor','nor','norhayati','puteri','sharifah','aisyah','aishah','fatimah','fatima','zahra','nadia','nabila','farah','aina','ain','amira','amirah','hidayah','izzati','syafiqah','syazwani','zulaikha','maria','mary','sarah','sofia','sophia','grace','elena','anna','emily','jessica','jennifer','michelle','priya','devi','lakshmi','kavitha','mei','ling','hui','emma','olivia','chloe','rachel','nancy','linda','susan','rosnah','rohani','salmah','hasnah','zaleha','norazlina','nik nur'];
@@ -1500,10 +1511,7 @@ function apiVoteList(form) {
   /* 2026-12-19: the phone already has this list (photos and all): answer with a short "same" instead of sending it again */
   if (!out.sig) out.sig = hash_(JSON.stringify([out.kings, out.queens, out.nominees || false]));
   if (form && form.sig && String(form.sig) === out.sig) out = { open: true, labels: out.labels, nominees: out.nominees, same: true, sig: out.sig };
-  const no = parseInt(form && form.luckyNo, 10);
-  if (no) { const me = rows_(ss_().getSheetByName(SHEET)).find(x => String(x[C.NAME]).trim() && pkey_(x) && Number(x[C.NO]) === no);
-    if (me) { const sid = pkey_(me), mine = votes_().filter(v => idKey_(v[1]) === sid); out.me = { name: String(me[C.NAME]), luckyNo: no, voted: { KING: mine.some(v => v[3] === 'KING'), QUEEN: mine.some(v => v[3] === 'QUEEN') } }; }
-  } else if (form && form.deviceId) {   /* scan-and-vote: has this phone voted already? */
+  if (form && form.deviceId) {   /* scan-and-vote: has this phone voted already? */
     /* 2026-12-19: one small index (phone → staff, staff → awards voted) shared by every phone for 10 s, instead of
        reading the whole registration and votes sheets on each phone's call */
     try { const dev = String(form.deviceId || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
@@ -1540,7 +1548,6 @@ function voterByDevice_(raw) {
   return r ? { sid: pkey_(r), name: String(r[C.NAME]) } : { sid: idKey_('PHONE' + dev), name: '', open: true };
 }
 function voter_(form) {
-  if (form && form.luckyNo) return voterByNo_(form.luckyNo);
   if (form && !form.staffId && form.deviceId) return voterByDevice_(form.deviceId);
   const mode = voteMode_(settings_());
   if (mode === 'OPEN') {
@@ -1616,12 +1623,13 @@ function apiVote(form) {
   /* no lock: appendRow is atomic, and votes_() keeps only each person's first vote per award */
   {
     const vs = ss_().getSheetByName(VOTES), all = votes_();
+    if (v.open && !all.some(x => idKey_(x[1]) === v.sid)) openVoteCap_(all);
     if (device && !v.open) { const other = all.find(x => String(x[6]) === device && idKey_(x[1]) !== v.sid); if (other) throw new Error('This phone has already been used to vote by someone else. Each person votes on their own phone.'); }
     const rows = []; const done = {};
     CATS.forEach(cat => {
       const n = picked[cat]; if (!n) return;
       if (all.some(x => idKey_(x[1]) === v.sid && x[3] === cat)) { done[cat] = 'already'; return; }
-      rows.push([new Date(), v.sid, v.name || '(phone vote)', cat, n.id, n.name, device]); done[cat] = 'ok';
+      rows.push([new Date(), v.sid, safeText_(v.name) || '(phone vote)', cat, n.id, safeText_(n.name), device]); done[cat] = 'ok';
     });
     if (!rows.length && !Object.keys(done).length) throw new Error('Please choose who you’re voting for.');
     const hadVoted = all.some(x => idKey_(x[1]) === v.sid);
@@ -1632,6 +1640,16 @@ function apiVote(form) {
   }
 }
 
+/* SECURITY (2026-12-21): a phone that did not register votes as itself. So a script can't vote again and again with
+   made-up phones, those votes are capped at the people who can only vote that way (registered at the desk) plus a margin
+   (changed phone, cleared browser); the dashboard shows how many there are. */
+function openVoteCap_(all) {
+  const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() && pkey_(x));
+  const desk = regs.filter(x => !String(x[C.DEV] || '').trim()).length;
+  const cap = desk + Math.ceil(regs.length * 0.3) + 20;
+  const open = new Set(all.map(x => idKey_(x[1])).filter(k => k.indexOf('PHONE') === 0)).size;
+  if (open >= cap) throw new Error('Please vote on the phone you registered with. If you registered at the desk, please ask the committee.');
+}
 /** Staff: full awards state with live counts. */
 function awardsState_() {
   const s = settings_(), all = votes_();
@@ -1647,6 +1665,7 @@ function awardsState_() {
     guestsVote: false,
     finalists: Math.max(0, Math.min(20, parseInt(s['Finalists on stage'], 10) || 0)) || (String(s['Finalists on stage']).trim() === '0' ? 0 : 3),
     voters: voters.size, totalVotes: all.length,
+    openVoters: Array.from(voters).filter(k => String(k).indexOf('PHONE') === 0).length, pinBad: pinBad_(),
     perCat: { QUEEN: all.filter(x => x[3] === 'QUEEN').length, KING: all.filter(x => x[3] === 'KING').length },
     allStaff: true,
     nominees: noms.map(n => ({ id: n.id, cat: n.cat, name: n.name, staffId: n.staffId, dept: n.dept, org: n.org || '', votes: count[n.cat + '|' + n.id] || 0 }))
@@ -2091,7 +2110,7 @@ function apiEdgeSync(key, p) {
       });
     }
     if (photos.length) {
-      photos.forEach(q => { let ok = false; try { ok = savePhoto_(q.sid, q.name, q.photo, q.thumb, q.hd); } catch (e) {} res.photos.push({ id: q.id, ok: ok }); });
+      photos.forEach(q => { let ok = false; try { ok = (q.firstOnly && staffPhotos_([q.sid])[idKey_(q.sid)]) ? true : savePhoto_(q.sid, q.name, q.photo, q.thumb, q.hd); } catch (e) {} res.photos.push({ id: q.id, ok: ok }); });   /* firstOnly: never replaces a photo (2026-12-21) */
       try { CacheService.getScriptCache().remove('voteListBase'); } catch (e) {}
     }
     SpreadsheetApp.flush();

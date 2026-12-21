@@ -1529,11 +1529,12 @@ function voterIndex_() {
 function voteListBuild_() {
   const s = settings_(), labels = awardLabels_(s);
   const regs = rows_(ss_().getSheetByName(SHEET)).filter(x => String(x[C.NAME]).trim() && pkey_(x));
-  const list = regs.map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', staffId: idKey_(x[C.SID]), g: genderOf_(x[C.NAME], x[C.GENDER]) }))
+  /* PRIVACY (2026-12-21): the public list carries no staff ID (in email mode it is the work email) */
+  const list = regs.map(x => ({ id: cid_(pkey_(x)), name: String(x[C.NAME]).trim(), dept: String(x[C.DEPT] || '').trim() || 'Other', g: genderOf_(x[C.NAME], x[C.GENDER]) }))
     .sort((a, b) => a.name.localeCompare(b.name));
   let out = { open: true, labels: labels, kings: list.filter(p => p.g !== 'Female'), queens: list.filter(p => p.g !== 'Male') };
   if (nomMode_()) {   /* nominees chosen by the committee, with their photos */
-    const th = thumbs_(), one = cat => pool_(cat, '').slice(0, 40).map(n => ({ id: n.id, name: n.name, dept: n.dept || '', staffId: n.sid || '', photo: th[n.id] || '' }));
+    const th = thumbs_(), one = cat => pool_(cat, '').slice(0, 40).map(n => ({ id: n.id, name: n.name, dept: n.dept || '', photo: th[n.id] || '' }));
     out = { open: true, labels: labels, nominees: true, kings: one('KING'), queens: one('QUEEN') };
   }
   out.sig = hash_(JSON.stringify([out.kings, out.queens, out.nominees || false]));   /* cached with the list */
@@ -1588,10 +1589,10 @@ function apiVoteCheck(form) {
   if (nomMode_()) {
     /* nominee mode: the photographed nominees for each award, with a small photo */
     const th = thumbs_(), noms = [];
-    CATS.forEach(cat => pool_(cat, '').forEach(c => noms.push({ id: c.id, cat: cat, name: c.name, dept: c.dept, org: c.org, staffId: c.sid, photo: th[c.id] || '' })));
+    CATS.forEach(cat => pool_(cat, '').forEach(c => noms.push({ id: c.id, cat: cat, name: c.name, dept: c.dept, org: c.org, photo: th[c.id] || '' })));
     return { name: v.name, voted: voted, nomineeMode: true, nominees: noms };
   }
-  const list = candidates_(v.open ? '' : v.sid).map(c => ({ id: c.id, name: c.name, dept: c.dept, org: c.org, staffId: c.sid }))
+  const list = candidates_(v.open ? '' : v.sid).map(c => ({ id: c.id, name: c.name, dept: c.dept, org: c.org }))
     .sort((a, b) => a.dept.localeCompare(b.dept) || a.name.localeCompare(b.name));
   return { name: v.name, voted: voted, candidates: list };
 }

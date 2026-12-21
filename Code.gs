@@ -1636,7 +1636,11 @@ function apiVote(form) {
     const hadVoted = all.some(x => idKey_(x[1]) === v.sid);
     if (!hadVoted && CATS.some(c => !String(form[c.toLowerCase()] || '').trim())) throw new Error('Please choose one King and one Queen, then send your vote.');
     /* appendRow (not "last row + 1"): two phones saving at the same moment never overwrite each other */
-    if (rows.length) { rows.forEach(r => vs.appendRow(r)); SpreadsheetApp.flush(); }
+    if (rows.length) {
+      /* 2026-12-21: wait (up to 10 s) for a Worker sync writing a batch of votes, so the two never write the same rows */
+      const lk = LockService.getScriptLock(), got = lk.tryLock(10000);
+      try { rows.forEach(r => vs.appendRow(r)); SpreadsheetApp.flush(); } finally { if (got) lk.releaseLock(); }
+    }
     return { name: v.name, result: done };
   }
 }
@@ -2098,7 +2102,7 @@ function apiEdgeSync(key, p) {
       if (add.length) r.getRange(last + 1, 1, add.length, HEADERS.length).setNumberFormats(add.map(() => REG_FMT)).setValues(add);
     }
     if (votes.length) {
-      const vs = ss_().getSheetByName(VOTES), seen = new Set(votes_().map(x => idKey_(x[1]) + '|' + x[3]));
+      const vs = ss_().getSheetByName(VOTES), seen = new Set(votes_().map(x => idKey_(x[1]) + '|' + x[3])), add = [];
       /* 2026-12-19: voting is closed: votes the Worker took after the close time are dropped (its copy of the settings lags a few seconds) */
       const st = settings_(), shut = !yes_(st['Voting open'], 'NO') ? new Date(String(st['Voting closed at'] || '')).getTime() : NaN;
       votes.forEach(q => {
@@ -2107,8 +2111,13 @@ function apiEdgeSync(key, p) {
         if (!idKey_(row[1]) || seen.has(k)) return;   /* only the first vote per person per award counts anyway */
         if (shut > 0 && new Date(row[0]).getTime() > shut) { res.late = (res.late || 0) + 1; return; }
         seen.add(k); const at = new Date(row[0]); row[0] = isNaN(at.getTime()) ? new Date() : at;
-        vs.appendRow(row); res.votes++;
+        while (row.length < V_HEAD.length) row.push('');
+        add.push(row); res.votes++;
       });
+      /* SPEED (2026-12-21, Demo load test: one appendRow per vote wrote ~4 votes/s and held the lock for minutes, which
+         could hold up the lucky draw): all of this batch in one write. Safe: we hold the script lock, and a vote sent
+         straight to Apps Script (only when the Worker can't be reached) waits for the same lock. */
+      if (add.length) vs.getRange(vs.getLastRow() + 1, 1, add.length, V_HEAD.length).setValues(add);
     }
     if (photos.length) {
       photos.forEach(q => { let ok = false; try { ok = (q.firstOnly && staffPhotos_([q.sid])[idKey_(q.sid)]) ? true : savePhoto_(q.sid, q.name, q.photo, q.thumb, q.hd); } catch (e) {} res.photos.push({ id: q.id, ok: ok }); });   /* firstOnly: never replaces a photo (2026-12-21) */

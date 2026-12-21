@@ -3959,7 +3959,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "288";
+const APP_BUILD = "289";
 // build 284 (user): the committee dashboard is Light only (no Dark mode, no switch)
 function applyDashTheme(){ document.body.classList.remove("th-dark"); document.body.classList.add("th-light"); }
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
@@ -6541,7 +6541,9 @@ function viewDashboard(){
     if (tone) it.classList.add("t-" + tone); return it; };
   /* registration open / closed, right in the menu */
   let regOpen = B.open !== false;
+  let regVer = 0;   /* build 289 (user: the first click often "did nothing"): any read sent before the last click is ignored */
   const regSw = el("button", {class:"reg-pill", type:"button", title:"Open or close registration", onclick:async () => {
+    regVer++;
     const next = !regOpen;   /* one click: Open opens, Close closes (no pop-up); an Undo shows for 8 s */
     const undoing = regSw._undoing; regSw._undoing = false;
     /* instant: the switch flips and the Undo bar shows at once; the save runs in the background (queued, so quick
@@ -6554,7 +6556,7 @@ function viewDashboard(){
   function paintReg(on){ regOpen = on; regSw.classList.toggle("off", !on); regSw.innerHTML = ""; regSw.append(el("i", {"aria-hidden":"true"}), el("span", {text: on ? "Open" : "Closed"})); regSw.title = on ? "Click to close registration" : "Click to open registration";
     regSw.setAttribute("role", "switch"); regSw.setAttribute("aria-checked", on ? "true" : "false"); regSw.setAttribute("aria-label", "Registration " + (on ? "open, click to close" : "closed, click to open")); }
   paintReg(regOpen);
-  call("apiConfig").then(c => { if (c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {});
+  { const v0 = regVer; call("apiConfig").then(c => { if (regVer === v0 && !regSw.classList.contains("pending") && c && c.open !== undefined) paintReg(c.open !== false); }).catch(() => {}); }   /* the slow first answer can no longer undo a click */
   /* Logout at the bottom of the menu: opens a small pop-up (Logout / Cancel) next to it */
   const outPop = el("div", {class:"sb-pop", role:"dialog", "aria-label":"Logout", hidden:true},
     el("b", {text:"Logout from this laptop?"}), el("small", {text:"The staff PIN is forgotten on this laptop; it is asked again next time."}),
@@ -6645,6 +6647,10 @@ function viewDashboard(){
   /* voting switch, right on the dashboard */
   const vState = el("span", {class:"vc-state"}, "Voting: …");
   const vBtn = el("button", {class:"btn primary vc-btn", type:"button", text:"…", onclick:async () => {
+    /* build 289 (user: the first click often "did nothing"): while the state is still loading, read it first, then switch */
+    if (vOpen === null){ if (vPill.classList.contains("pending")) return; vPill.classList.add("pending");
+      try{ const v = await call("apiAwardsState", PIN.get()); if (v && v.open != null && vOpen === null) paintVote(v.open); }catch(e){}
+      vPill.classList.remove("pending"); if (vOpen === null){ toast("Couldn’t reach the server. Please try again."); return; } }
     const opening = !vOpen;   /* one click, no pop-up; an Undo shows for 8 s */
     const undoing = vBtn._undoing; vBtn._undoing = false;
     const vmsg = opening ? "🔓 Voting is OPEN." : "🔒 Voting is CLOSED.";
@@ -6809,7 +6815,7 @@ function viewDashboard(){
   let lastVer = "", lastFull = 0, votesBusy = false, votesAt = 0, loadSeq = 0, regAt = Date.now();
   async function load(){
     /* build 262: another laptop may open or close registration: re-check the switch every 20 s */
-    if (Date.now() - regAt > 20000){ regAt = Date.now(); (typeof apiPost === "function" ? apiPost("apiConfig", []) : call("apiConfig")).then(c => { if (c && c.open !== undefined && !regSw.classList.contains("pending")) paintReg(c.open !== false); }).catch(() => {}); }
+    if (Date.now() - regAt > 20000){ regAt = Date.now(); const v0 = regVer; (typeof apiPost === "function" ? apiPost("apiConfig", []) : call("apiConfig")).then(c => { if (c && c.open !== undefined && regVer === v0 && !regSw.classList.contains("pending")) paintReg(c.open !== false); }).catch(() => {}); }
     const my = ++loadSeq;   /* build 262: only the newest answer is drawn (a slow older poll can't undo a move) */
     if (!votesBusy && Date.now() - votesAt > (vOpen ? 8000 : 20000)){ votesBusy = true; votesAt = Date.now(); Promise.resolve(loadVotes()).finally(() => votesBusy = false); }
     try{

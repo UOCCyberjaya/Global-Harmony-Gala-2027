@@ -3813,6 +3813,17 @@ html body .cele.has-photo .cele-photo.lfr{width:auto!important;height:auto!impor
 html body.bdshow .bd-ncard .bd-nname{font-family:var(--display)!important;font-weight:800!important;letter-spacing:.03em!important;line-height:1.12!important;
   font-size:clamp(1.3rem,min(2.4vw,4.4vh),3rem)!important;filter:drop-shadow(0 2px 3px rgba(8,5,30,.95)) drop-shadow(0 0 10px rgba(8,5,30,.85))!important}
 html body.bdshow .bd-ncard .bd-nname .ch{background-image:linear-gradient(180deg,#FFF8DF 0%,#FBE39A 45%,#E9B957 100%)!important}
+
+/* build 293 (user): on every Best Dress slide without photos (opening, King / Queen titles, QR, countdown, backdrop) the words sit
+   above the globe, as in the key visual. The key visual spans the screen width, bottom-anchored, and its globe top is 230 of its
+   615 px from the bottom, so the globe starts 100vw * 230 / 1600 above the bottom edge: that much (plus a little air) is kept clear.
+   The nominee and winner slides keep their big photos. */
+@media (orientation:landscape){
+  body.bdshow :is(.bd-slide.title,.bd-slide.qr,.bd-slide.rev.wait,.bd-slide.back){padding-bottom:calc(100vw * .14375 + 2.5vh)!important}
+  body.bdshow .bd-slide.qr .bd-qrone .bd-qrbox img{width:min(30vh,24vw)}
+}
+/* build 293 (user): the backdrop slide's "Global Harmony Gala" shine passes more often */
+body.bdshow .bd-slide.back .bd-fx::after{animation-duration:3.2s;animation-delay:.9s}
 </style>
 </head>
 <body>
@@ -3968,7 +3979,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "292";
+const APP_BUILD = "293";
 // build 284 (user): the committee dashboard is Light only (no Dark mode, no switch)
 function applyDashTheme(){ document.body.classList.remove("th-dark"); document.body.classList.add("th-light"); }
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */

@@ -3155,6 +3155,15 @@ html body .ld .ld-label{font-size:clamp(.8rem,.85vw,1rem)!important}
 .veg-opt b{display:block;font-size:.95rem}
 .veg-opt small{display:block;opacity:.75;font-size:.78rem;margin-top:.1rem}
 .veg-opt:has(input:checked){border-color:#7EE0B8;background:rgba(126,224,184,.12)}
+/* build 274: privacy notice (PDPA) and consent before Register */
+.pdpa{margin:.9rem 0 0;font-size:.82rem;line-height:1.5}
+.pdpa summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.4rem;color:#F2CF73;font-weight:700;list-style:none}
+.pdpa summary::-webkit-details-marker{display:none}
+.pdpa summary::after{content:"";width:.45em;height:.45em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.pdpa[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.pdpa ul{margin:.2rem 0 .3rem;padding-left:1.1rem;opacity:.85}
+.pdpa li{margin:.25rem 0}
+.pdpa-desk{margin:.2rem 0 0;font-size:.8rem;opacity:.8}
 .veg-opt:focus-within{outline:2px solid #7EE0B8;outline-offset:2px}
 .res-veg{display:inline-block;padding:.2rem .75rem;border-radius:999px;font-weight:700;font-size:.85rem;color:#0f3a2c;background:#9DEBC8}
 .tp-t.veg{border-color:rgba(126,224,184,.7);background:rgba(126,224,184,.1)}
@@ -3717,7 +3726,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "273";
+const APP_BUILD = "274";
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -3965,7 +3974,7 @@ function photoSync(attempt){
   if (photoSyncing && !attempt) return;
   photoSyncing = true; attempt = attempt || 0;
   if (st()) st().textContent = "Saving your photo…";
-  call("apiSetMyPhoto", {staffId:p.staffId, name:p.name, photo:p.photo, thumb:p.thumb, hd:p.hd || ""}).then(() => {
+  call("apiSetMyPhoto", {staffId:p.staffId, name:p.name, photo:p.photo, thumb:p.thumb, hd:p.hd || "", deviceId:deviceId()}).then(() => {
     photoSyncing = false; try{ localStorage.removeItem(PH_KEY); }catch(e){}
     const m = remembered(); if (m){ m.photoOk = true; remember(m); }
     if (st()) st().textContent = "✓ Photo saved. It shows on the big screen if you win!";
@@ -4069,6 +4078,18 @@ function viewForm(){
 
   const msg = el("p", {class:"msg", role:"status"});
   const btn = el("button", {class:"btn primary big", type:"submit", text:"Register"});
+  /* build 274 (PDPA 2010): what we collect, why, who sees it, how long; guests agree before Register.
+     At the registration desk the committee reads it with the guest, so there is no tick box there (keeps the queue moving). */
+  const pdpa = el("details", {class:"pdpa"}, el("summary", {text:"Privacy notice: how your details are used"}),
+    el("ul", null,
+      el("li", {text:"We collect your name, work email or staff ID, department, organisation, meal choice and photo, and give you a lucky draw number and a table."}),
+      el("li", {text:"They are used only to run Global Harmony Gala 2027: registration, seating, the lucky draw and King & Queen voting."}),
+      el("li", {text:"The gala committee can see them. Your name and photo may be shown on the big screen and the voting page if you win or are nominated."}),
+      el("li", {text:"They are kept in the committee’s Google Sheet, pass briefly through Cloudflare while being saved, and your registration is remembered on this phone."}),
+      el("li", {text:"Everything is deleted within 30 days after the event. To see, correct or delete your details, ask the gala committee."})));
+  const agree = el("input", {type:"checkbox", id:"agree"});
+  const agreeOpt = B.view === "kiosk" ? el("p", {class:"pdpa-desk", text:"By registering, the guest agrees to the privacy notice above."})
+    : el("label", {class:"veg-opt", for:"agree"}, agree, el("span", null, el("b", {text:"I agree to the privacy notice"}), el("small", {text:"Needed to register. Your details are used only for this gala."})));
   /* your photo: a selfie or a full-body picture; it appears on the big screen if you win */
   let photo = "", thumb = "";
   const phImg = el("img", {alt:"", hidden:true});
@@ -4106,6 +4127,7 @@ function viewForm(){
     el("label", {class:"f", for:"dept", text:"Department"}), dept, other,
     vegOpt,
     photoBits,
+    pdpa, agreeOpt,
     msg, btn);
   /* build 247 (critique F2, F4): a missing or wrong answer is shown right under its field, the field is marked and
      brought to the middle of the screen once the phone keyboard has opened; typing in any field clears it again */
@@ -4137,6 +4159,7 @@ function viewForm(){
     const gender = "";
     if (!d){ bad(dept.value === "__other" ? other : dept, "Please choose your department.", other); return; }
     if (photoNeeded && !photo && !photoSkip){ bad(takeBtn, "Please add your photo: take a selfie or choose a photo.", takeBtn.closest(".rp")); return; }
+    if (B.view !== "kiosk" && !agree.checked){ bad(agree, "Please tick “I agree to the privacy notice” to register.", agreeOpt); return; }
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = ""; unbad();
     try{
       const r = await call("apiRegister", {name:n, staffId:sv, email: (B.askEmail || emailMode) ? ev : "", org, gender, dept:d, meal: veg.checked ? "Vegetarian" : "", deviceId: B.view === "kiosk" ? "" : deviceId(), pin: B.view === "kiosk" ? (PIN.get() || "") : ""});
@@ -4146,7 +4169,7 @@ function viewForm(){
       if (emailMode && r && !r.staffId) r.staffId = sv;   /* the photo and "my registration" look-ups use the same ID the server stored */
       /* the lucky number shows at once; the photo uploads in the background */
       if (photo && r && r.staffId){
-        if (B.view === "kiosk"){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb, hd}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
+        if (B.view === "kiosk"){ const up = () => call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo, thumb, hd, pin:PIN.get() || ""}); up().catch(() => setTimeout(() => up().catch(() => {}), 2500)); }
         else photoQueue({staffId:r.staffId, name:r.name, photo, thumb, hd});   /* kept on the phone until the server confirms it (see photoSync) */
       }
       if (thumb) r.thumb = thumb;
@@ -4210,7 +4233,7 @@ function viewResult(r, headline, fresh){
       const note = el("p", {class:"muted small center"});
       const add = el("button", {class:"btn primary", type:"button", text:"📷 Add your photo", onclick:() => inp.click()});
       inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; if (!f) return; add.disabled = true; note.textContent = "Uploading…";
-        try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f), hd = await hdRegPhotoFile(f); await call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo:ph, thumb:th, hd});
+        try{ const ph = await regPhotoFile(f), th = await thumbFromFile(f), hd = await hdRegPhotoFile(f); await call("apiSetMyPhoto", {staffId:r.staffId, name:r.name, photo:ph, thumb:th, hd, deviceId:deviceId()});
           const m2 = Object.assign({}, r, {thumb:th, photoOk:true}); remember(m2); viewResult(m2, "Photo added. Enjoy the evening!", false); }
         catch(e){ note.textContent = errText(e); add.disabled = false; } });
       card.append(el("div", {class:"res-addph"}, el("p", {class:"small", text:"Add your photo: it shows on the big screen if you win!"}), add, inp, note));
@@ -6527,10 +6550,12 @@ function viewDashboard(){
       const ver = voteVer, v = await (typeof apiPost === "function" ? apiPost("apiAwardsState", [PIN.get()]) : call("apiAwardsState", PIN.get()));
       if (ver !== voteVer || vPill.classList.contains("pending")) return;   /* build 262: a save happened meanwhile */
       paintVote(v.open);
-      const vs = JSON.stringify([v.open, v.voters, v.totalVotes, v.perCat, v.labels, v.nominees.map(n => [n.id, n.name, n.votes, n.cat])]);
+      const vs = JSON.stringify([v.open, v.voters, v.openVoters, v.pinBad, v.totalVotes, v.perCat, v.labels, v.nominees.map(n => [n.id, n.name, n.votes, n.cat])]);
       if (vs === votesSig) return; votesSig = vs;   /* build 262: nothing changed → no rebuild */
       voteNum.textContent = String(v.voters); voteBox.innerHTML = "";
-      voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .7rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open (live top 3)" : "● Voting closed: final results"}), " · " + v.voters + " staff voted · " + (v.totalVotes != null ? v.totalVotes : Object.values(v.perCat || {}).reduce((x, y) => x + (Number(y) || 0), 0)) + " votes"));
+      voteBox.append(el("p", {class:"muted small", style:"margin:0 0 .7rem"}, el("b", {style:"color:" + (v.open ? "var(--ok)" : "var(--warn)"), text: v.open ? "● Voting open (live top 3)" : "● Voting closed: final results"}), " · " + v.voters + " staff voted · " + (v.totalVotes != null ? v.totalVotes : Object.values(v.perCat || {}).reduce((x, y) => x + (Number(y) || 0), 0)) + " votes"
+        + (v.openVoters ? " · " + v.openVoters + " from phones that didn’t register" : ""),   /* build 274: watch for made-up phones */
+        v.pinBad >= 5 ? el("b", {style:"display:block;color:var(--warn);margin-top:.3rem", text:"⚠ " + v.pinBad + " wrong PIN tries in the last hour. Change the Staff PIN in the Settings sheet if this keeps rising."}) : null));
       const g = el("div", {class:"db-res"});
       CAT_ORDER.forEach(cat => { const all = v.nominees.filter(n => n.cat === cat && n.votes > 0).sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
         const list = all.slice(0, v.open ? 3 : 10), max = all.length ? all[0].votes : 1;

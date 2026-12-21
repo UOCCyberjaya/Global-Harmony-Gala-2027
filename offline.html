@@ -3623,6 +3623,93 @@ html body .cele.has-photo .cele-photo.crest{width:auto!important;height:clamp(18
 .cele.has-crest .cele-name{display:none}
 @media (max-width:820px){ html body .cele.has-photo .cele-photo.crest{height:clamp(14rem,42vh,24rem)} }
 @media (prefers-reduced-motion:reduce){ html body .cele.has-photo .cele-photo.crest{animation:none!important} }
+/* build 283 (user): Dark / Light theme for the committee dashboard, switched from the menu and remembered per laptop.
+   Only the working area changes: everything below the banner (#app) and the page behind it. The banner (logos, title,
+   date and venue) and the purple side menu stay as they were; so do the big screens and guest pages (no .dashmode).
+   Card titles keep their gold. */
+html body.dashmode.th-dark{--th-bg:#111214;--th-surface:#1A1B1E;--th-surface-2:#232428;--th-hover:#2A2C30;--th-head:#202125;--th-ink:#ECEDEF;--th-muted:#A3A7AE;--th-line:#2F3135;
+  --th-title:#F2CF73;--th-accent:#E2BD62;--th-on-accent:#17140D;--th-ok:#5ED19F;--th-live:#F26B6B}
+html body.dashmode.th-light{--th-bg:#F3F3F1;--th-surface:#FFFFFF;--th-surface-2:#F4F4F2;--th-hover:#ECECE8;--th-head:#F7F7F5;--th-ink:#1C1D1F;--th-muted:#5E6268;--th-line:#DCDCD6;
+  --th-title:#8A6212;--th-accent:#8A6212;--th-on-accent:#FFFFFF;--th-ok:#1E8556;--th-live:#C93A3A}
+
+/* the page behind the cards */
+html body.dashmode:is(.th-dark,.th-light){background:var(--th-bg)!important}
+html body.dashmode:is(.th-dark,.th-light) .bgart{display:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app{--surface:var(--th-surface);--surface-2:var(--th-surface-2);--ink:var(--th-ink);--muted:var(--th-muted);--line:var(--th-line);color:var(--th-ink)}
+html body.dashmode:is(.th-dark,.th-light) #app *{text-shadow:none!important}
+
+/* panels */
+html body.dashmode:is(.th-dark,.th-light) #app :is(.card,.db-top,.db-side,.db-main,.db-tiles,.db-toolsp,.db-vote,section,details.card){background:var(--th-surface)!important;border-color:var(--th-line)!important;box-shadow:none!important;backdrop-filter:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app .db-main > .card,html body.dashmode:is(.th-dark,.th-light) #app .db-side,html body.dashmode:is(.th-dark,.th-light) #app .db-side > .card{background:var(--th-surface)!important;border-color:var(--th-line)!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.card,section,details,div,table,td,th,li,ul,hr){border-color:var(--th-line)}
+
+/* titles keep their gold (deeper gold in Light so it reads on white) */
+html body.dashmode:is(.th-dark,.th-light) #app :is(h2,h3,summary,.db-h,.card-t){color:var(--th-title)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app .db-tile-n{color:var(--th-ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(p,small,.muted,td.muted,.rs-tile-sub,.hint,.note){color:var(--th-muted)}
+
+/* table */
+html body.dashmode:is(.th-dark,.th-light) #app :is(.db-tbl-wrap,table){background:var(--th-surface)!important}
+html body.dashmode:is(.th-dark,.th-light) #app th{background:var(--th-head)!important;color:var(--th-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body.dashmode:is(.th-dark,.th-light) #app tr:hover td{background:var(--th-hover)}
+
+/* controls */
+html body.dashmode:is(.th-dark,.th-light) #app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:var(--th-surface-2)!important;color:var(--th-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--th-line)!important;box-shadow:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(input,textarea)::placeholder{color:var(--th-muted)!important;-webkit-text-fill-color:currentColor!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.btn,button.db-pill,.db-pill){background:var(--th-surface-2)!important;color:var(--th-ink)!important;-webkit-text-fill-color:currentColor!important;border:1px solid var(--th-line)!important;box-shadow:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app .btn:hover{background:var(--th-hover)!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.btn.gold,.btn.primary,.btn.go,.btn-gold){background:var(--th-accent)!important;color:var(--th-on-accent)!important;border-color:var(--th-accent)!important}
+html body.dashmode:is(.th-dark,.th-light) #app :focus-visible{outline:2px solid var(--th-accent)!important;outline-offset:2px}
+html body.dashmode:is(.th-dark,.th-light) #app input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--th-accent)}
+
+/* state: Open is green, Closed neutral, Live the one red */
+html body.dashmode:is(.th-dark,.th-light) #app .reg-pill{background:var(--th-surface-2)!important;color:var(--th-ink)!important;border-color:var(--th-line)!important;box-shadow:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app .reg-pill:not(.off){border-color:var(--th-ok)!important;color:var(--th-ok)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .reg-pill:not(.off) i{background:var(--th-ok)!important;box-shadow:none!important}
+html body.dashmode:is(.th-dark,.th-light) #app .reg-pill.off i{background:var(--th-muted)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .db-dot{background:var(--th-live)!important;box-shadow:none!important}
+html body.dashmode:is(.th-dark,.th-light) .toast{background:var(--th-ink)!important;color:var(--th-bg)!important}
+
+/* Light: the dashboard's own text colours were made for a dark page; on white they are reset to ink, while the gold
+   titles, the green/red states and the text on gold buttons stay */
+html body.dashmode.th-light #app *:not(svg):not(svg *){-webkit-text-fill-color:currentColor}
+html body.dashmode.th-light #app :is(div,span,b,strong,em,i,label,li,td,a,legend,dd,dt,figcaption,output){color:var(--th-ink)}
+html body.dashmode.th-light #app :is(p,small){color:var(--th-muted)}
+html body.dashmode.th-light #app a{color:var(--th-accent)}
+
+/* the theme switch in the menu: built like the other menu items */
+.sb-theme .sb-t{white-space:nowrap}
+
+/* clean website layer (user: simple, light, tidy, organised, smooth): one type scale, lighter weights, one card
+   radius and one control radius, even spacing, quiet colour changes on hover */
+html body.dashmode:is(.th-dark,.th-light) #app{--th-r:12px;--th-rc:8px;font-size:15px;line-height:1.55;font-weight:400}
+html body.dashmode.th-light #app{--ok:var(--th-ok);--warn:#A3470E}
+html body.dashmode.th-light{--th-shadow:0 1px 2px rgba(20,20,18,.05),0 1px 1px rgba(20,20,18,.03)}
+html body.dashmode.th-dark{--th-shadow:none}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.card,.db-top,.db-side,.db-main,.db-toolsp,.db-vote,details.card){border-radius:var(--th-r)!important;box-shadow:var(--th-shadow)!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(h2,h3,summary,.db-h,.card-t){font-weight:600!important;letter-spacing:0!important;text-transform:none}
+html body.dashmode:is(.th-dark,.th-light) #app h4{color:var(--th-ink)!important;-webkit-text-fill-color:currentColor!important;font-weight:600!important;letter-spacing:0!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(b,strong,label,th){font-weight:600}
+html body.dashmode:is(.th-dark,.th-light) #app button{color:var(--th-ink);-webkit-text-fill-color:currentColor}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.btn,button.db-pill,.db-pill,.seat-chip,.reg-pill){font-weight:500!important;letter-spacing:0!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.btn,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--th-rc)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .btn.primary,html body.dashmode:is(.th-dark,.th-light) #app .btn.gold{font-weight:600!important}
+html body.dashmode:is(.th-dark,.th-light) #app :is(.btn,.seat-chip,.seat-sw,.dl-item,.reg-pill,.db-pill,input,select,textarea){transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,transform .15s ease-out!important}
+
+/* two-way switches (Seating: check / arrange): a plain segmented control */
+html body.dashmode:is(.th-dark,.th-light) #app .seat-switch{background:var(--th-surface-2)!important;border:1px solid var(--th-line)!important;border-radius:10px!important;padding:4px!important;box-shadow:none!important;gap:4px}
+html body.dashmode:is(.th-dark,.th-light) #app .seat-sw{background:transparent!important;color:var(--th-muted)!important;-webkit-text-fill-color:currentColor!important;border:0!important;border-radius:var(--th-rc)!important;box-shadow:none!important;font-weight:500!important;opacity:1!important}
+html body.dashmode:is(.th-dark,.th-light) #app .seat-sw:hover{color:var(--th-ink)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .seat-sw.on{background:var(--th-surface)!important;color:var(--th-ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important;font-weight:600!important}
+html body.dashmode:is(.th-dark,.th-light) #app .seat-chip{background:var(--th-surface)!important;color:var(--th-ink)!important;border:1px solid var(--th-line)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .seat-chip:hover{border-color:var(--th-accent)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .seat-chip.vip{border-color:var(--th-accent)!important;color:var(--th-accent)!important}
+
+/* download tiles: white (or dark) rows, the coloured icon square stays as the only colour */
+html body.dashmode:is(.th-dark,.th-light) #app .dl-item{background:var(--th-surface)!important;border:1px solid var(--th-line)!important;border-radius:var(--th-r)!important;box-shadow:var(--th-shadow)!important;color:var(--th-ink)!important}
+html body.dashmode:is(.th-dark,.th-light) #app .dl-item:hover{background:var(--th-hover)!important;border-color:var(--th-line)!important;transform:translateY(-1px)}
+html body.dashmode:is(.th-dark,.th-light) #app .dl-item b{color:var(--th-ink)!important;-webkit-text-fill-color:currentColor!important}
+html body.dashmode:is(.th-dark,.th-light) #app .dl-item small{color:var(--th-muted)!important;-webkit-text-fill-color:currentColor!important}
 </style>
 <style id="offlineStyle">
 .off-home{text-decoration:none;position:fixed;top:calc(.8rem + env(safe-area-inset-top,0px));left:1.2vw;z-index:60;opacity:.55}
@@ -3691,7 +3778,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 282 and Code.gs on 2026-12-21 17:51. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 283 and Code.gs on 2026-12-21 18:14. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -5883,7 +5970,10 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "282";
+const APP_BUILD = "283";
+// build 283: committee dashboard theme, "dark" (default) or "light", kept in localStorage per laptop
+function dashTheme(){ try { return localStorage.getItem("ghg-dash-theme") === "light" ? "light" : "dark"; } catch(e) { return "dark"; } }
+function applyDashTheme(){ const t = dashTheme(); document.body.classList.toggle("th-dark", t === "dark"); document.body.classList.toggle("th-light", t === "light"); }
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
 const MENU_LOGO = "data:image/png;base64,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";
 /* what the person's ID column is called: the work email in email mode, otherwise the Staff ID */
@@ -5944,7 +6034,7 @@ if (!window.__updChk && !window.__OFFLINE && !window.__PREVIEW && !IN_VIEWER && 
     Object.keys(sessionStorage).forEach(k => { if (/^ghg-/.test(k)) sessionStorage.removeItem(k); }); Object.keys(localStorage).forEach(k => { if (/^ghg-memo:/.test(k)) localStorage.removeItem(k); }); localStorage.setItem("ghg-api", API_URL); } }catch(e){} })();
 const isPinErr = e => /wrong staff pin/i.test(errText(e));
 function pinGateCard(title, sub, btnText, onPin){
-  document.body.classList.remove("wide", "dashmode", "sb-open", "sb-rail", "sb-pin");
+  document.body.classList.remove("wide", "dashmode", "sb-open", "sb-rail", "sb-pin", "th-dark", "th-light");
   document.querySelectorAll(".sb, .sb-back").forEach(x => x.remove());
   clear();
   const inp = el("input", {type:"password", inputmode:"numeric", autocomplete:"off", "aria-label":"Staff PIN", placeholder:"Staff PIN"});
@@ -6412,7 +6502,7 @@ const SESSION_OPTIONS = [["", "–"], ["1", "Session 1"], ["2", "Session 2"], ["
 function viewDashboard(){
   const saved = PIN.get();
   if (!saved){ pinGateCard("Staff only", "Enter the staff PIN to open the dashboard.", "Open dashboard", () => viewDashboard()); return; }
-  document.body.classList.add("wide", "dashmode"); clear();
+  document.body.classList.add("wide", "dashmode"); applyDashTheme(); clear();
   const hues = ["--jade","--saffron","--rose","--lapis","--gold"];
   let rows = [], lastTotal = null, lastSig = "", lastFromCache = false;
   const totalNum = el("span", {class:"db-total-num", text:"0"});
@@ -8447,7 +8537,9 @@ function viewDashboard(){
     "🎵":'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     "📥":'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
     "🗑️":'<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
-    "🚪":'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>'};
+    "🚪":'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+    "☀️":'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    "🌙":'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
   const sbIcon = icon => { const s = el("span", {class:"sb-i", "aria-hidden":"true"});
     if (SB_ICO[icon]){ s.classList.add("sb-svg"); s.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">' + SB_ICO[icon] + '</svg>'; }
     else s.textContent = icon;
@@ -8485,6 +8577,15 @@ function viewDashboard(){
       const b = outBtn.getBoundingClientRect(); outPop.hidden = false;
       outPop.style.left = Math.round(b.right + 10) + "px"; outPop.style.top = Math.max(10, Math.min(innerHeight - outPop.offsetHeight - 10, Math.round(b.bottom - outPop.offsetHeight))) + "px"; }},
     sbIcon("🚪"), el("span", {class:"sb-t", text:"Logout"}));
+  // build 283: Dark / Light theme for the dashboard working area (below the banner); saved on this laptop only
+  const themeBtn = el("button", {class:"sb-item sb-theme", type:"button"});
+  const paintThemeBtn = () => { const dark = dashTheme() === "dark";
+    themeBtn.replaceChildren(sbIcon(dark ? "☀️" : "🌙"), el("span", {class:"sb-t", text: dark ? "Light mode" : "Dark mode"}));
+    themeBtn.title = dark ? "Switch to Light mode" : "Switch to Dark mode"; themeBtn.setAttribute("aria-label", themeBtn.title); };
+  themeBtn.addEventListener("click", () => { const next = dashTheme() === "dark" ? "light" : "dark";
+    try { localStorage.setItem("ghg-dash-theme", next); } catch(e) {}
+    applyDashTheme(); paintThemeBtn(); });
+  paintThemeBtn();
   document.addEventListener("click", e => { if (!outPop.hidden && !outPop.contains(e.target)) outPop.hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "Escape"){ outPop.hidden = true; if (innerWidth < 900 && document.body.classList.contains("sb-open") && !document.body.classList.contains("sb-rail")) setSide(false); } });
   document.body.append(outPop);
@@ -8529,7 +8630,7 @@ function viewDashboard(){
       el("p", {class:"sb-sec", text:"Reports"}),
       sideItem("📥", "Downloads", () => { dlCard.open = true; dlCard.scrollIntoView({block:"start"}); }),
       sideItem("🗑️", "Clear test data", () => openSet("clear"), "danger")),   /* "Copy Demo Data" removed (build 196): it called apiImportRegs, which the server never had */
-    el("div", {class:"sb-foot"}, outBtn));
+    el("div", {class:"sb-foot"}, themeBtn, outBtn));
   /* one colour per menu section, so each group is easy to spot */
   { let tone = "reg"; side.querySelectorAll(".sb-list > *").forEach(n => {
       if (n.classList.contains("sb-sec")){ const t = n.textContent.toLowerCase(); tone = /screen|big/.test(t) ? "big" : /guest/.test(t) ? "vote" : /setup|sett|report/.test(t) ? "set" : "reg"; }

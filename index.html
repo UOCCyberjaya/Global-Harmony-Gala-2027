@@ -3968,7 +3968,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "291";
+const APP_BUILD = "292";
 // build 284 (user): the committee dashboard is Light only (no Dark mode, no switch)
 function applyDashTheme(){ document.body.classList.remove("th-dark"); document.body.classList.add("th-light"); }
 /* side menu logo: the C mark from menu-logo.png, embedded so the offline copy has it too */
@@ -7626,80 +7626,6 @@ function crestLines(n){
   if (b <= 0) for (let i = 1; i < w.length; i++){ const d = Math.abs(w.slice(0, i).join(" ").length - w.slice(i).join(" ").length); if (d < best){ best = d; cut = i; } }
   return [w.slice(0, cut).join(" "), w.slice(cut).join(" ")];
 }
-/* build 288 (user): the dotted globe in the key visual turns slowly on the Best Dress show, the lucky draw page and its
-   opening screen. A small WebGL canvas covers only the globe (art.jpg is 1600 x 615, globe centre 798,727, radius 342) and
-   redraws it with its longitude shifted: 5 degrees a second, the hemisphere stitched every 120 degrees with a soft
-   cross-fade so there is no seam, the rim blended into the still picture. The GPU does the work; one small draw a frame
-   (every other frame in Lite mode). Off for reduced motion, portrait screens and browsers without WebGL. */
-/* build 291 (user: "the top of the globe doesn't move, not smart"): the globe is drawn, not cut from the picture. The picture
-   only shows the top of the globe, so turning it could never move the top (that is the pole). Now a dotted globe is drawn over
-   it in WebGL from a small land map (Natural Earth, public domain, 360 x 180, 1-bit, inlined below): gold dots on land, one row
-   of dots per 1.25 degrees of latitude with fewer dots near the pole so the spacing stays even, the axis leaning 25 degrees away
-   from the viewer so every part of the globe moves, turning west to east at 4 degrees a second, a few pink lights twinkling
-   like the key visual's. Colours are the key visual's own (dots 225,210,183 and 246,233,204, sea 54,37,70). */
-const GLOBE_LAND = "data:image/png;base64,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";
-function globeSpin(host, fixed, alive){
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  const IW = 1600, IH = 615, CX = 798, CY = 727, R = 342, X0 = CX - R, Y0 = CY - R, BW = 2 * R, BH = IH - Y0;
-  const cv = document.createElement("canvas"); cv.className = "globe-spin"; cv.setAttribute("aria-hidden", "true");
-  cv.style.cssText = "position:" + (fixed ? "fixed" : "absolute") + ";z-index:" + (fixed ? "-1" : "-2") + ";pointer-events:none";
-  const gl = cv.getContext("webgl", {premultipliedAlpha:true, alpha:true, antialias:false});
-  if (!gl) return () => {};
-  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 v;uniform vec4 B;void main(){v=vec2(B.x+(a.x*.5+.5)*B.z,B.y+(.5-a.y*.5)*B.w);gl_Position=vec4(a,0.,1.);}"));
-  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n"
-    + "varying vec2 v;uniform sampler2D M;uniform float th,tm,px;uniform vec3 G;"
-    + "const float ST=.0218166,TAU=6.2831853;const vec3 A=vec3(0.,-.9063078,-.4226183);const vec3 F=vec3(0.,-.4226183,.9063078);"
-    + "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"
-    + "void main(){vec2 r=(v-G.xy)/G.z;float rr=length(r);if(rr>=1.){gl_FragColor=vec4(0.);return;}"
-    + "float z=sqrt(1.-rr*rr);vec3 s=vec3(r,z);float lat=asin(clamp(dot(s,A),-1.,1.));"
-    + "float ln=fract((atan(s.x,dot(s,F))-th)/TAU+.5);"
-    + "float j=floor(lat/ST),lc=(j+.5)*ST,n=max(1.,floor(TAU*cos(lc)/ST)),i=floor(ln*n);"
-    + "vec2 f=abs(vec2(fract(ln*n),fract(lat/ST))-.5);"
-    + "float land=step(.5,texture2D(M,vec2((i+.5)/n,.5-lc/3.1415927)).r);"
-    + "float sf=clamp(px/(ST*max(z,.15)),.05,.4);"
-    + "float d=(1.-smoothstep(.31-sf,.31+sf,f.x))*(1.-smoothstep(.31-sf,.31+sf,f.y))*land;"
-    + "float k=h(vec2(i,j)),k2=h(vec2(j+17.,i*1.3));"
-    + "vec3 dotc=mix(vec3(.80,.74,.62),vec3(.965,.914,.8),k);"
-    + "float tw=step(.985,k2)*(.55+.45*sin(tm*1.7+k2*400.));dotc=mix(dotc,vec3(1.,.38,.62),tw*.85);"
-    + "vec3 sea=mix(vec3(.216,.141,.259),vec3(.204,.149,.302),clamp(r.y+1.,0.,1.));"
-    + "vec3 c=mix(sea,dotc,d)*(.82+.18*z);"
-    + "c=mix(c,vec3(.078,.067,.227),.26);float al=1.-smoothstep(.94,1.,rr);gl_FragColor=vec4(c*al,al);}"));
-  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return () => {};
-  gl.useProgram(pr);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const aL = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(aL); gl.vertexAttribPointer(aL, 2, gl.FLOAT, false, 0, 0);
-  gl.uniform4f(gl.getUniformLocation(pr, "B"), X0, Y0, BW, BH);
-  gl.uniform3f(gl.getUniformLocation(pr, "G"), CX, CY, R);
-  const uTh = gl.getUniformLocation(pr, "th"), uTm = gl.getUniformLocation(pr, "tm"), uPx = gl.getUniformLocation(pr, "px");
-  let ready = false, raf = 0, n = 0, stopped = false;
-  const im = new Image();
-  im.onload = () => { if (stopped) return; const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im); ready = true; } catch(e){ stop(); } };   /* a failure: the picture's own globe simply stays */
-  im.src = GLOBE_LAND;
-  const place = () => {
-    const W = fixed ? innerWidth : host.clientWidth, H = fixed ? innerHeight : host.clientHeight, k = W / IW, top = H - IH * k;
-    cv.hidden = H > W;   /* portrait: the backdrop shows no key visual there */
-    cv.style.left = (X0 * k) + "px"; cv.style.top = (top + Y0 * k) + "px"; cv.style.width = (BW * k) + "px"; cv.style.height = (BH * k) + "px";
-    const d = Math.min(1.25, devicePixelRatio || 1); cv.width = Math.max(1, Math.round(BW * k * d)); cv.height = Math.max(1, Math.round(BH * k * d)); gl.viewport(0, 0, cv.width, cv.height);
-    gl.uniform1f(uPx, 1 / Math.max(1, R * k * d));   /* one screen pixel, in globe radii: keeps the dot edges smooth at any size */
-  };
-  const stop = () => { stopped = true; cancelAnimationFrame(raf); removeEventListener("resize", place); cv.remove(); };
-  const t0 = performance.now();
-  const frame = now => {
-    if (stopped) return;
-    if (!cv.isConnected || (alive && !alive())){ stop(); return; }
-    raf = requestAnimationFrame(frame);
-    if (!ready || cv.hidden || (document.documentElement.classList.contains("lite") && (n++ & 1))) return;
-    const t = (now - t0) / 1000; gl.uniform1f(uTh, t * Math.PI / 45); gl.uniform1f(uTm, t % 1000); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  };
-  if (fixed){ const bg = document.querySelector(".bgart"); bg ? bg.after(cv) : document.body.prepend(cv); } else host.prepend(cv);
-  place(); addEventListener("resize", place); raf = requestAnimationFrame(frame);
-  return stop;
-}
 /* build 286 (user): winner frames.
    frameSVG wraps markup in an <svg> element; royalFrameSVG = the Best Dress King / Queen winner: an arched gold frame with a
    velvet band (royal blue for the King, magenta for the Queen) studded with gold, a crown or tiara on top and a gold base.
@@ -7942,7 +7868,7 @@ function spinLogos(cls){
 
 /* ---------- Best Dress show: slides for the LED screen (→ / Space / clicker = next, ← = back) ---------- */
 function viewBestDress(pin){
-  document.body.classList.add("drawmode", "bdshow"); document.querySelectorAll("canvas.globe-spin").forEach(c => c.remove()); globeSpin(document.body, true, () => document.body.classList.contains("bdshow")); clear(); liteOnBigScreen();
+  document.body.classList.add("drawmode", "bdshow"); document.querySelectorAll("canvas.globe-spin").forEach(c => c.remove());   /* build 292 (user): the globe stays still (the original picture) */ clear(); liteOnBigScreen();
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   /* build 242 (user): no Live Results slide; the vote totals before the reveal spoiled the surprise */
   const SL = ["intro", "kingTitle", "kingNoms", "queenTitle", "queenNoms", "qr", "revealKing", "queenTitle2", "revealQueen", "both", "backdrop"];   /* build 227 (user): the Queen of the Night title again just before the Queen winner */
@@ -8100,7 +8026,7 @@ function viewBestDress(pin){
       /* opening slide: the full event block in a gold frame, then the crowns and the Best Dress title */
       /* opening and backdrop slides: the logos stay still with no ticker, the event block below already says it all */
       /* build 220 (Malam Anugerah): the title is the hero; the event details sit on a programme line along the bottom */
-      c = el("div", {class:"bd-slide title intro go"}, halo(), bdStars(36), top(),   /* build 222 (user): the moving ticker header on slide 1 too */
+      c = el("div", {class:"bd-slide title intro go"}, bdStars(36), top(),   /* build 292 (user): spotlights only on the winner slides */   /* build 222 (user): the moving ticker header on slide 1 too */
         el("div", {class:"bd-main"},
           el("div", {class:"bd-hero"},
             el("div", {class:"bd-crowns"}, el("span", {class:"bd-rule", "aria-hidden":"true"}), royalIcon("KING", "bd-c"), royalIcon("QUEEN", "bd-c"), el("span", {class:"bd-rule r", "aria-hidden":"true"})),
@@ -8111,7 +8037,7 @@ function viewBestDress(pin){
           el("div", null, el("b", {text:"Friday, 29 January 2027"}), el("span", {text:"Mövenpick Hotel & Convention Centre KLIA"}))));
     } else if (k === "kingTitle" || k === "queenTitle" || k === "queenTitle2"){
       const cat = k === "kingTitle" ? "KING" : "QUEEN";
-      c = slide("title " + cat.toLowerCase(), [halo(), twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
+      c = slide("title " + cat.toLowerCase(), [twinkles(cat, 22), royalIcon(cat, "bd-crown"), bigTitle(label(cat)), bdTag()]);
       c.querySelector(".bd-main").prepend(bdStars(26));
     } else if (k === "kingNoms" || k === "queenNoms"){
       const cat = k === "kingNoms" ? "KING" : "QUEEN", L = noms(cat);
@@ -8133,7 +8059,7 @@ function viewBestDress(pin){
       const cat = k === "revealKing" ? "KING" : "QUEEN", W = winners(cat);
       if (!phase){
         const num = el("p", {class:"bd-cd", "aria-live":"polite"});
-        c = slide("rev wait " + cat.toLowerCase(), [halo(), heading(label(cat), null, true), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("div", {class:"bd-and"}, fx("p", "bd-andt", "And the " + label(cat) + " is…", .4)), num)]);
+        c = slide("rev wait " + cat.toLowerCase(), [heading(label(cat), null, true), el("div", {class:"bd-wait"}, royalIcon(cat, "bd-crown"), el("div", {class:"bd-and"}, fx("p", "bd-andt", "And the " + label(cat) + " is…", .4)), num)]);
         /* countdown 10 → 1 in time with the voice in Countdown.mp3 (seconds into the song), then the winner appears by itself */
         const MARKS = [0.27, 1.27, 2.27, 3.27, 4.27, 5.27, 6.19, 7.19, 8.17, 9.0], REVEAL_AT = 9.9;
         const start = performance.now(); let shown = -1, clockFrom = null, fired = false, salvoGone = false;
@@ -9388,7 +9314,7 @@ function viewAwards(pin){
 
 /* ---------- lucky draw (staff PIN, landscape stage) ---------- */
 function viewDraw(pin){
-  document.body.classList.add("drawmode", "ldpage"); document.querySelectorAll("canvas.globe-spin").forEach(c => c.remove()); globeSpin(document.body, true, () => document.body.classList.contains("ldpage")); clear(); liteOnBigScreen();   /* ldpage: this screen fills the whole display */
+  document.body.classList.add("drawmode", "ldpage"); document.querySelectorAll("canvas.globe-spin").forEach(c => c.remove());   /* build 292 (user): the globe stays still */ clear(); liteOnBigScreen();   /* ldpage: this screen fills the whole display */
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   let S = null, busy = false, chosen = "";
   /* sessions: which of the (up to 4) lucky draw sessions this screen is on; remembered on this laptop */
@@ -9779,7 +9705,7 @@ function viewDraw(pin){
         el("div", {class:"ld-start-btns"},
           el("button", {class:"ld-btn gold ld-start-go", type:"button", text:"▶ Start the lucky draw", onclick:() => go()}))));
     document.addEventListener("keydown", key, true);
-    document.body.append(st); globeSpin(st, false, () => st.isConnected);
+    document.body.append(st);
     paintSessions();   /* "Session 2 of 4" on the opening screen straight away */
   }
   /* prize level → 1 normal, 2 big, 3 grand */

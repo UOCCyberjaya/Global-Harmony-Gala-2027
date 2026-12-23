@@ -3878,6 +3878,8 @@ body.bdshow .bd-slide > .bd-main{align-self:safe center!important}   /* the slid
 body.bdshow .bd-slide:is(.title,.qr,.back) > .bd-main{justify-content:safe center!important}
 /* the crowns drop in from above: leave room under the band so even their first frames stay clear of it */
 @media (orientation:landscape){ body.bdshow .bd-slide.title > .bd-main{padding-top:clamp(28px,9vh,72px)!important} }
+/* build 306 (user): a little more air between the KING / QUEEN crown labels and "VOTE FOR" on the awards QR screen */
+.aw.qr .awq .awq-crowns{margin-bottom:clamp(.5rem,2.4vh,1.6rem)}
 </style>
 </head>
 <body>
@@ -4033,7 +4035,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "305";
+const APP_BUILD = "306";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;

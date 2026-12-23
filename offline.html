@@ -422,8 +422,8 @@ body.dashmode .feed li{padding:.45rem 0;font-size:.9rem}
 /* King & Queen voting from the list of registered staff */
 .vt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.2rem 0 .7rem}
 .vt-tab{display:flex;align-items:center;gap:.5rem;padding:.55rem .6rem;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);text-align:left;cursor:pointer;min-width:0;font:inherit}
-.vt-tab[aria-selected="true"].king{border-color:#7FB2FF;background:rgba(74,99,224,.18)}
-.vt-tab[aria-selected="true"].queen{border-color:#FF7AC6;background:rgba(224,34,138,.16)}
+.vt-tab[aria-pressed="true"].king{border-color:#7FB2FF;background:rgba(74,99,224,.18)}
+.vt-tab[aria-pressed="true"].queen{border-color:#FF7AC6;background:rgba(224,34,138,.16)}
 .vt-tab:disabled{opacity:.55;cursor:default}
 .vt-tab-t{display:flex;flex-direction:column;min-width:0}
 .vt-tab-t b{font-size:.82rem;line-height:1.2}
@@ -665,7 +665,7 @@ body.dashmode .card h2,body.dashmode .db-settings summary span:first-child{color
 /* comfortable touch targets, no zoom-on-focus on phones */
 .btn,.ld-tool,.db-q,.vt-tab,.nm-seg{min-height:44px}
 .btn.mini{min-height:34px}
-@media (max-width:640px){ input,select,textarea{font-size:16px!important} .card{border-radius:18px} }
+@media (max-width:640px){ input,select,textarea{font-size:max(16px,1rem)!important} .card{border-radius:18px} }
 /* dashboard: tidy spacing and headings */
 body.dashmode .card h2{font-size:clamp(1.05rem,1.6vw,1.35rem)}
 body.dashmode .db-settings summary{padding:.2rem 0}
@@ -1189,7 +1189,7 @@ body.sb-rail .reg-pill{white-space:nowrap}
 .rg-card{max-width:420px!important;padding:1rem 1.1rem!important}
 .rg-card h2{margin:0 0 .3rem!important;font-size:1rem!important}
 .rg-form label.f{margin:.55rem 0 .2rem!important;font-size:.8rem}
-.rg-form input,.rg-form select{padding:.5rem .75rem!important;font-size:16px!important;min-height:44px!important}   /* build 247 (critique F1, F12): 16px stops iPhone zooming into the field; 44px touch height */
+.rg-form input,.rg-form select{padding:.5rem .75rem!important;font-size:max(16px,1rem)!important;min-height:44px!important}   /* build 247 (critique F1, F12): 16px stops iPhone zooming into the field; 44px touch height */
 .rg-form .rp{gap:.7rem!important;margin:0!important;align-items:center}
 .rg-form .rp-box{width:64px!important;border-radius:12px!important;border-width:1.5px!important}
 .rg-form .rp-empty{font-size:1.3rem!important}
@@ -2980,7 +2980,8 @@ body.sb-rail .sb .sb-item{padding-right:.5rem!important}
   background:linear-gradient(180deg,transparent,#fff 20%,#fff 80%,transparent);box-shadow:0 0 30px 12px rgba(255,255,255,.8),0 0 120px 40px rgba(180,200,255,.45)}
 .bolt.gold{box-shadow:0 0 30px 12px rgba(255,236,170,.9),0 0 140px 50px rgba(242,207,115,.55)}
 .bolt.red{width:8px;box-shadow:0 0 34px 14px rgba(255,120,120,.9),0 0 160px 60px rgba(255,61,154,.55),0 0 260px 120px rgba(242,207,115,.25)}
-@keyframes bolt{0%{opacity:0}10%{opacity:1}20%{opacity:.2}30%{opacity:1}100%{opacity:0}}
+/* build 307 (a11y WCAG 2.3.1): one flash per strike (it flickered twice), and strikes are at least 700 ms apart, so the LED screen stays under 3 flashes a second */
+@keyframes bolt{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 .ld.rank1 .ld-panel.spinfx{box-shadow:0 0 60px -10px rgba(205,127,50,.8)}
 .ld.rank2 .ld-panel.spinfx{box-shadow:0 0 70px -6px rgba(220,228,255,.85)}
 .ld.rank3 .ld-panel.spinfx{box-shadow:0 0 90px 0 rgba(242,207,115,.9)}
@@ -3876,6 +3877,37 @@ body.bdshow .bd-slide:is(.title,.qr,.back) > .bd-main{justify-content:safe cente
 @media (orientation:landscape){ body.bdshow .bd-slide.title > .bd-main{padding-top:clamp(28px,9vh,72px)!important} }
 /* build 306 (user): a little more air between the KING / QUEEN crown labels and "VOTE FOR" on the awards QR screen */
 .aw.qr .awq .awq-crowns{margin-bottom:clamp(.5rem,2.4vh,1.6rem)}
+
+/* ===== build 307 (design audit 2026-12-24: accessibility + break-ui fixes on the guest pages) ===== */
+/* lucky number: never wraps or spills; a 4-digit number (1000+) is sized to the screen width, because the gradient-filled
+   digits are invisible once they pass the box (with large phone text "1234" read as "123") */
+.card .lucky{white-space:nowrap;max-width:100%}
+.card .lucky.d4{font-size:min(clamp(4rem,22vw,6.5rem),26vw)}
+/* short phones (320x568): a smaller photo keeps the lucky number on the first screen and in the screenshot */
+@media (max-height:640px){ .res-photo{width:5rem;margin-bottom:.4rem} }
+/* "Take a screenshot..." over the key visual gets the same dark halo as the last line (contrast over the art band) */
+body:not(.dashmode) .res-card > p.muted.small{text-shadow:0 0 6px rgba(10,7,36,.95),0 1px 2px rgba(10,7,36,.95)}
+/* form fields: the border reaches 3:1 against the card (was gold at 28%, about 2:1) in a dim hall; error red still wins */
+input[type=text],input[type=tel],input[type=email],input[type=password],select{border-color:rgba(242,207,115,.62)}
+/* fields follow the phone's text size and never go under 16px (iOS would zoom the page): see the max(16px,1rem) rule above (line ~672) */
+/* large phone text (200%): the title, card headings and option labels wrap inside the card instead of being cut */
+@media (max-width:600px){ .brand .ttl{font-size:min(1.7rem,11vw);overflow-wrap:anywhere} }
+.card h2,.veg-opt,.veg-opt b,.veg-opt small,label.f{overflow-wrap:break-word;min-width:0}
+/* the spaced card heading grows with the phone text but stays inside the card, so whole words wrap (no "REGIS-TRATION") */
+@media (max-width:600px){ .rg-card h2{font-size:min(1rem,6.2vw)!important} }   /* only the registration card: other cards keep their size */
+.veg-opt > *{min-width:0}
+/* the empty choice ring on nominee rows reaches 3:1 */
+.nom-tick{border-color:rgba(242,207,115,.62)}
+/* vote page: the sticky bar stays one line per pick, and a long department takes at most 2 lines per row */
+.vt-sum b{display:inline-block;max-width:15ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.vt-name .vt-sid{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* nothing a guest reads goes under 12px */
+.vt-sid,.vt-tab-t small{font-size:.75rem}
+@media (max-width:600px){ .brand .kick{font-size:.75rem} }
+body.votepage .royal-tag,body.postermode .royal-tag{font-size:.75rem}   /* guest phone pages only: the LED screens keep their size */
+/* poster page buttons reach the 44px touch size */
+.pbar-btn{width:44px;height:44px}
+.pbar-btn.pbar-out{width:auto}
 </style>
 <style id="offlineStyle">
 .off-home{text-decoration:none;position:fixed;top:calc(.8rem + env(safe-area-inset-top,0px));left:1.2vw;z-index:60;opacity:.55}
@@ -3944,7 +3976,7 @@ window.ContentService = {MimeType: {JSON: "json", TEXT: "text"}, createTextOutpu
 window.HtmlService = {createHtmlOutput: h => ({h, setTitle(){ return this; }})};
 window.ScriptApp = {getService: () => ({getUrl: () => location.href.split("#")[0]})};
 </script><script>
-<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 306 and Code.gs on 2026-12-23 12:58. Do not edit by hand: rebuild. -->
+<!-- OFFLINE BACKUP generated by Build-Offline.ps1 from index.html build 307 and Code.gs on 2026-12-24 01:30. Do not edit by hand: rebuild. -->
 /**
  * GLOBAL HARMONY GALA – ONE-FILE QR REGISTRATION
  * University of Cyberjaya Annual Dinner
@@ -4315,7 +4347,10 @@ function staffListRead_() {
   });
   return out;
 }
-function nameKey_(v) { return norm_(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+/* build 307 (break-ui): letters of every script count (Chinese, Tamil, Arabic...); before, a name written only in those
+   scripts became an empty key, so the ticket was not found again and two such names could match each other.
+   Latin names give the same key as before (accents still dropped, punctuation still ignored). */
+function nameKey_(v) { return norm_(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(); }
 /** "uoc 1234" and "UOC-1234" count as the same staff ID. */
 function idKey_(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 /** "012-345 6789", "+6012 345 6789" and "60123456789" all become "0123456789". */
@@ -4867,7 +4902,7 @@ function apiRegisterRow_(form) {
     const data = all.filter(x => String(x[C.NAME]).trim() !== '');
     const nk = nameKey_(name);
     const byId = sid ? data.find(x => idKey_(x[C.SID]) === idKey_(sid)) : null;
-    const byName = data.find(x => nameKey_(x[C.NAME]) === nk);
+    const byName = nk ? data.find(x => nameKey_(x[C.NAME]) === nk) : null;   /* build 307: an empty key never matches another row */
 
     // The same person coming back (same staff ID / email with the same name, or on the same phone): show their original number.
     if (byId && (nameKey_(byId[C.NAME]) === nk || (device && String(byId[C.DEV]) === device))) return already_(byId);
@@ -6136,7 +6171,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "306";
+const APP_BUILD = "307";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -6445,10 +6480,11 @@ function viewForm(){
   /* Work-email mode (REG_ID = "email", or "Staff ID required" = NO in the Settings sheet / dashboard): the Staff ID box becomes a
      work email box and the email is stored as the person's ID. Name, work email, department, photo: nothing else is asked. */
   const emailMode = REG_ID === "email" || B.staffIdRequired === false;
-  const name = el("input", {type:"text", id:"name", autocomplete:"name", autocapitalize:"words", placeholder:"Your name"});
+  /* build 307 (break-ui + a11y 3.3.2): the server keeps 120 characters, so the boxes stop there too; required is announced */
+  const name = el("input", {type:"text", id:"name", autocomplete:"name", autocapitalize:"words", placeholder:"Your name", maxlength:"120", required:"", "aria-required":"true"});
   const sid = emailMode
-    ? el("input", {type:"text", id:"sid", autocomplete:"username", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. ahmad.ali"})
-    : el("input", {type:"text", id:"sid", autocomplete:"off", autocapitalize:"characters", placeholder:"e.g. UOC1234, MG1234 or SMR1234"});
+    ? el("input", {type:"text", id:"sid", autocomplete:"username", inputmode:"email", autocapitalize:"off", spellcheck:"false", placeholder:"e.g. ahmad.ali", maxlength:"120", required:"", "aria-required":"true"})
+    : el("input", {type:"text", id:"sid", autocomplete:"off", autocapitalize:"characters", placeholder:"e.g. UOC1234, MG1234 or SMR1234", maxlength:"40", required:"", "aria-required":"true"});
   if (!emailMode) upperAsYouType(sid);
   /* build 245 (user 2026-12-18): staff type only the part before @ and pick the domain, so the domain can't be mistyped.
      Domains = the plain (non "*.") entries of "Staff email domains". Someone who types or pastes a whole address keeps it:
@@ -6517,8 +6553,10 @@ function viewForm(){
   const pickIn = el("input", {type:"file", accept:"image/jpeg,image/png,image/webp,image/heic,image/heif", hidden:true});   /* listing the types opens the photo library (not the camera) on Android */
   const phMsg = el("p", {class:"rp-note"});
   let photoSkip = false;   /* the phone couldn't prepare the photo: they can still register */
-  async function usePhoto(f){
-    if (!f) return; phMsg.textContent = "Preparing your photo…";
+  let photoBusy = null;   /* build 307 (break-ui): Register waits for a photo that is still being prepared */
+  function usePhoto(f){ if (!f) return; const p = photoBusy = usePhoto1(f); p.finally(() => { if (photoBusy === p) photoBusy = null; }); return p; }
+  async function usePhoto1(f){
+    phMsg.textContent = "Preparing your photo…";
     try{ photo = await regPhotoFile(f); thumb = await thumbFromFile(f).catch(() => ""); hd = await hdRegPhotoFile(f); phImg.src = photo; phImg.hidden = false; phEmpty.hidden = true; phBox.classList.add("ok");
       phMsg.textContent = "✓ Photo added"; phBox.hidden = false; photoSkip = false; }
     catch(e){ photo = ""; thumb = ""; photoSkip = true;
@@ -6576,6 +6614,7 @@ function viewForm(){
     if (B.askEmail && !emailMode && !/^[^\s@]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(ev)){ bad(email, "Please enter your staff email (the one you used for the RSVP)."); return; }
     const gender = "";
     if (!d){ bad(dept.value === "__other" ? other : dept, "Please choose your department.", other); return; }
+    if (photoBusy){ btn.disabled = true; const t0 = btn.textContent; btn.textContent = "Preparing your photo…"; try{ await photoBusy; }catch(e){} btn.disabled = false; btn.textContent = t0; }
     if (photoNeeded && !photo && !photoSkip){ bad(takeBtn, "Please add your photo: take a selfie or choose a photo.", takeBtn.closest(".rp")); return; }
     if (B.view !== "kiosk" && !agree.checked){ bad(agree, "Please tick “I agree to the privacy notice” to register.", agreeOpt); return; }
     btn.disabled = true; btn.textContent = "Registering…"; msg.textContent = ""; unbad();
@@ -6614,17 +6653,20 @@ let kioskTimer = null;
 function viewResult(r, headline, fresh){
   clear(); clearInterval(kioskTimer);
   const card = el("div", {class:"card center res-card"},   /* build 300 (user): themed like the form card */
-    el("p", {class:"status" + (r.status === "already" ? " info" : ""), id:"resHead", tabindex:"-1", text:headline}),
+    /* build 307 (a11y 1.3.1): the headline is the page heading for screen readers, styled as before */
+    el("p", {class:"status" + (r.status === "already" ? " info" : ""), id:"resHead", tabindex:"-1", role:"heading", "aria-level":"2", text:headline}),
     r.thumb ? el("div", {class:"res-photo"}, el("img", {src:r.thumb, alt:""})) : null,
     el("p", {class:"who res-name", text:r.name}),
+    /* build 307 (break-ui): the lucky number and table come right after the name, before the ID / department lines,
+       so on a small phone they are on the first screen and in the guest's screenshot */
+    el("p", {class:"numlabel", text:"Your lucky draw number"}),
+    el("p", {class:"lucky" + (fresh ? " pop" : "") + (String(r.luckyNo).length >= 4 ? " d4" : ""), text:String(r.luckyNo)}),
+    r.table ? el("div", {class:"tablebox"}, el("p", {class:"numlabel", text:"Your table"}), el("p", {class:"tableno", text:"Table " + r.table})) : null,
     el("div", {class:"res-meta"},
       r.staffId ? el("span", {class:"res-chip res-sid", text:(String(r.staffId).indexOf("@") > 0 ? "✉️ " : "🪪 ") + r.staffId}) : null,
       r.dept ? el("span", {class:"res-line res-dept", text:r.dept}) : null,
       r.org ? el("span", {class:"res-line res-org", text:r.org}) : null,
       r.meal ? el("span", {class:"res-veg", text:"🥗 Vegetarian meal"}) : null),
-    el("p", {class:"numlabel", text:"Your lucky draw number"}),
-    el("p", {class:"lucky" + (fresh ? " pop" : ""), text:String(r.luckyNo)}),
-    r.table ? el("div", {class:"tablebox"}, el("p", {class:"numlabel", text:"Your table"}), el("p", {class:"tableno", text:"Table " + r.table})) : null,
     el("p", {class:"muted small", text: B.view === "kiosk" ? "Please remember or photograph this number. Winners are called by number during dinner." : "Take a screenshot of this screen. Winners are called by number during dinner."}));
   app.append(card);
   /* build 251 (polish F8): focus moves to the headline, so a screen reader reads the result instead of staying silent */
@@ -10498,8 +10540,10 @@ function viewVote(){
   const card = (...kids) => el("div", {class:"card center vote-card"}, royalPair("vote-crowns"), ...kids);
   function thanks(name, already){
     done = true; clearInterval(timer); clear();
-    app.append(card(el("h2", {text: already ? "You’ve already voted" : "Thank you for voting!"}), name ? el("p", {style:"font-weight:700;margin:.2rem 0", text:name}) : null,
+    app.append(card(el("h2", {id:"voteDone", tabindex:"-1", text: already ? "You’ve already voted" : "Thank you for voting!"}), name ? el("p", {style:"font-weight:700;margin:.2rem 0", text:name}) : null,
       el("p", {class:"muted", text:"The King and Queen of the Night will be announced on stage. Stay tuned!"})));
+    /* build 307 (a11y 4.1.3): the card is replaced, so focus the heading and a screen reader reads the result */
+    try{ document.getElementById("voteDone").focus({preventScroll:true}); }catch(e){}
   }
   function load(){
     if (!alive()){ clearInterval(timer); return Promise.resolve(); }
@@ -10534,8 +10578,10 @@ function viewVote(){
     const lists = {KING:L.kings || [], QUEEN:L.queens || []}, byId = {};
     CAT_ORDER.forEach(c => lists[c].forEach(x => { x.name = String(x.name || "").trim() || "Nominee"; byId[x.id] = x; }));
     CAT_ORDER.forEach(c => { if (pick[c] && !lists[c].some(x => x.id === pick[c])) delete pick[c]; });   /* a nominee the committee removed */
-    const tabs = el("div", {class:"vt-tabs", role:"tablist", "aria-label":"Awards"});
-    const search = el("input", {type:"text", inputmode:"search", enterkeyhint:"search", class:"vt-search", placeholder:"🔍 Search name, staff ID or department", autocomplete:"off", "aria-label":"Search staff"});
+    /* build 307 (a11y 4.1.2): the award switch is a pair of pressed/not-pressed buttons (it had tab roles with no tab panel) */
+    const tabs = el("div", {class:"vt-tabs", role:"group", "aria-label":"Awards"});
+    /* build 307 (break-ui): the public list has no staff IDs, so the search only promises name or department */
+    const search = el("input", {type:"text", inputmode:"search", enterkeyhint:"search", class:"vt-search", placeholder:"🔍 Search name or department", autocomplete:"off", "aria-label":"Search name or department"});
     const list = el("div", {class:"vt-list" + (L.nominees ? " noms" : ""), role:"radiogroup"});
     const sum = el("p", {class:"vt-sum", "aria-live":"polite"});
     const msg = el("p", {class:"msg", role:"status"});
@@ -10544,11 +10590,12 @@ function viewVote(){
     function paintTabs(){
       tabs.innerHTML = "";
       CAT_ORDER.forEach(c => { const p = byId[pick[c]];
-        tabs.append(el("button", {type:"button", role:"tab", class:"vt-tab " + c.toLowerCase() + (p ? " picked" : ""), "aria-selected":String(c === cur), onclick:() => { cur = c; search.value = ""; paintTabs(); paintList(); }},
+        tabs.append(el("button", {type:"button", class:"vt-tab " + c.toLowerCase() + (p ? " picked" : ""), "aria-pressed":String(c === cur), "data-cat":c, onclick:() => { cur = c; search.value = ""; paintTabs(); paintList(); }},
           royalIcon(c, "sm"), el("span", {class:"vt-tab-t"}, el("b", {text:label(c)}), el("small", {text: p ? "✓ " + p.name : "Tap a name"})))); });
     }
     function paintList(){
       const q = search.value.trim().toLowerCase(); list.innerHTML = "";
+      list.setAttribute("aria-label", label(cur) + " nominees");   /* build 307 (a11y 4.1.2): the choice group has a name */
       const people = lists[cur].filter(x => !q || (x.name + " " + x.dept + " " + (x.staffId || "")).toLowerCase().indexOf(q) >= 0);
       if (!people.length){ list.append(el("p", {class:"muted small center", text: lists[cur].length ? "No one matches “" + search.value.trim() + "”." : L.nominees ? "The nominees will appear here soon." : "Nobody has registered yet."})); return; }
       const frag = document.createDocumentFragment();
@@ -10557,8 +10604,8 @@ function viewVote(){
           x.photo ? el("span", {class:"av ph " + cur.toLowerCase()}, el("img", {src:x.photo, alt:"", decoding:"async",
             /* build 207: a photo that can't be shown falls back to the initials, never a broken-image icon */
             onerror:function(){ const sp = this.parentNode; if (sp){ sp.className = "av " + sp.className.replace(/\b(av|ph)\b/g, "").trim(); sp.textContent = initials(x.name); } }}))
-            : el("span", {class:"av " + cur.toLowerCase(), text:initials(x.name)}),
-          el("span", {class:"vt-name"}, x.name, el("small", {class:"vt-sid", text:x.dept || ""})),
+            : el("span", {class:"av " + cur.toLowerCase(), "aria-hidden":"true", text:initials(x.name)}),   /* build 307: the initials are not read before the name */
+          el("span", {class:"vt-name"}, x.name, el("small", {class:"vt-sid", title:x.dept || null, text:x.dept || ""})),
           el("span", {class:"nom-tick", "aria-hidden":"true", text:"✓"}))); });
       list.append(frag);
       if (people.length > 400) list.append(el("p", {class:"muted small center", text:"Type a name to find more people."}));
@@ -10573,9 +10620,12 @@ function viewVote(){
     function choose(x){
       pick[cur] = pick[cur] === x.id ? "" : x.id; if (!pick[cur]) delete pick[cur];
       paintTabs(); paintList(); paintSum();
+      /* build 307 (a11y 2.4.3): the list is redrawn, so focus goes back to the row just picked instead of falling to the page top */
+      const focusIn = sel => { const t = (sel === "tab" ? tabs.querySelector('[aria-pressed="true"]') : list.querySelector('[aria-checked="true"]') || list.querySelector(".vt-row")); try{ t && t.focus({preventScroll:true}); }catch(e){} };
+      focusIn("row");
       const next = CAT_ORDER.find(c => !pick[c]);
-      if (pick[cur] && next && next !== cur) setTimeout(() => { cur = next; search.value = ""; paintTabs(); paintList(); tabs.scrollIntoView({behavior:"smooth", block:"start"}); }, 350);
-      else if (CAT_ORDER.every(c => pick[c])) setTimeout(() => send.scrollIntoView({behavior:"smooth", block:"center"}), 150);
+      if (pick[cur] && next && next !== cur) setTimeout(() => { cur = next; search.value = ""; paintTabs(); paintList(); tabs.scrollIntoView({behavior:"smooth", block:"start"}); focusIn("tab"); }, 350);
+      else if (CAT_ORDER.every(c => pick[c])) setTimeout(() => { send.scrollIntoView({behavior:"smooth", block:"center"}); try{ send.focus({preventScroll:true}); }catch(e){} }, 150);
     }
     let sTimer = null; search.addEventListener("input", () => { clearTimeout(sTimer); sTimer = setTimeout(paintList, 100); });
     send.addEventListener("click", async () => {
@@ -11905,7 +11955,7 @@ function viewDraw(pin){
     ld.classList.add("rank" + rank);
     if (rank >= 2){
       const strike = () => { const f = el("div", {class:"bolt " + (rank >= 4 ? "red" : rank === 3 ? "gold" : "silver"), "aria-hidden":"true", style:"left:" + (10 + Math.random() * 80) + "%"}); document.body.append(f); els.push(f); setTimeout(() => f.remove(), 450); };
-      let t = 600; while (t < secs * 1000 - 200){ timers.push(setTimeout(strike, t)); t += (rank >= 4 ? 900 : rank === 3 ? 1300 : 1800) * (1 - t / (secs * 1000) * .55); }
+      let t = 600; while (t < secs * 1000 - 200){ timers.push(setTimeout(strike, t)); t += Math.max(700, (rank >= 4 ? 900 : rank === 3 ? 1300 : 1800) * (1 - t / (secs * 1000) * .55)); }
     }
     if (rank >= 4){
       const lz = el("div", {class:"lasers", "aria-hidden":"true"}); document.body.append(lz); els.push(lz);

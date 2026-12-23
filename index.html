@@ -3834,6 +3834,12 @@ html body.dashmode:is(.th-dark,.th-light) #app .btn.danger{background:#D92D20!im
 html body.dashmode:is(.th-dark,.th-light) #app .btn.danger:hover:not(:disabled){background:#B42318!important;border-color:#B42318!important}
 html body.dashmode:is(.th-dark,.th-light) #app .btn.danger:disabled{background:rgba(217,45,32,.06)!important;color:#D92D20!important;border-color:rgba(217,45,32,.45)!important;opacity:1;filter:none}
 html body.dashmode.th-dark #app .btn.danger:disabled{color:#FF8A80!important;border-color:rgba(255,138,128,.5)!important}
+/* build 298 (user): registration desk, staff form, vote pages and QR posters on a tall screen (desk tablet, phone): the key visual
+   is laid by height (half the screen) instead of by width, so the whole globe and the ribbons beside it show, like the Best Dress backdrop */
+@media (orientation:portrait){
+  body:not(.dashmode):not(.drawmode) .bgart::after{background-size:100% 100%,auto 44vh!important;background-position:center,center bottom!important;
+    -webkit-mask-image:linear-gradient(0deg,#000 28vh,transparent 44vh)!important;mask-image:linear-gradient(0deg,#000 28vh,transparent 44vh)!important}
+}
 </style>
 </head>
 <body>
@@ -3989,7 +3995,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "297";
+const APP_BUILD = "298";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;

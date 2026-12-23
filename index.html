@@ -4101,7 +4101,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "312";
+const APP_BUILD = "313";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -7932,9 +7932,11 @@ function showFx(host){
      crackle that hangs after each big burst; strong for the first seconds, then calmer */
   let tFs = 0, fsT0 = 0;
   /* build 258 (user): more coloured sparks, shooting higher */
-  function fountain(x, power){ const bd = cat !== "DRAW", n = Math.round((bd ? 6 : 4) * power);
-    for (let k = 0; k < n && P.length < 720; k++){ const a = -Math.PI / 2 + rnd(-.2, .2) + (x < W / 2 ? .06 : -.06), v = (bd ? rnd(H * .0145, H * .0215) * (.8 + .2 * power) : rnd(H * .011, H * .017) * (.75 + .25 * power));
-      P.push({k:"fs", x:x + rnd(-6, 6), y:H + 4, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:0, max:rnd(48, 70), col:Math.random() < .2 ? "#FFFFFF" : pick(["#FFE08A", "#F2CF73", "#FF7AC6", "#FF4D9A", "#7FB2FF", "#5EE0FF", "#7EE0B8", "#C69BFF", "#FFB25E"])}); } }   /* build 226 (user): sparks in many colours */
+  /* build 313 (user: the lucky draw winner's fountains higher, with more sparks): DRAW sparks start faster and live longer, so
+     they climb to about 70-85% of the screen (was about 55-80%), and 7 a round instead of 4; the Best Dress fountains are unchanged */
+  function fountain(x, power){ const bd = cat !== "DRAW", n = Math.round((bd ? 6 : 7) * power);
+    for (let k = 0; k < n && P.length < (bd ? 720 : 820); k++){ const a = -Math.PI / 2 + rnd(-.2, .2) + (x < W / 2 ? .06 : -.06), v = (bd ? rnd(H * .0145, H * .0215) * (.8 + .2 * power) : rnd(H * .0135, H * .0195) * (.8 + .2 * power));
+      P.push({k:"fs", x:x + rnd(-6, 6), y:H + 4, vx:Math.cos(a) * v, vy:Math.sin(a) * v, life:0, max:bd ? rnd(48, 70) : rnd(58, 82), col:Math.random() < .2 ? "#FFFFFF" : pick(["#FFE08A", "#F2CF73", "#FF7AC6", "#FF4D9A", "#7FB2FF", "#5EE0FF", "#7EE0B8", "#C69BFF", "#FFB25E"])}); } }   /* build 226 (user): sparks in many colours */
   function crackle(x, y){ for (let k = 0; k < 26 && P.length < 900; k++) P.push({k:"cr", x:x + rnd(-70, 70), y:y + rnd(-50, 50), vx:rnd(-.3, .3), vy:rnd(.2, .7), life:-rnd(18, 34), max:rnd(26, 40)}); }
   function bokeh(){ P.push({k:"bk", x:rnd(0, W), y:H + 10, vx:rnd(-.2, .2), vy:-rnd(.35, .9), life:0, max:rnd(500, 900), size:rnd(3, 9), sw:rnd(0, 6.3)}); }
   function step(t){
@@ -7946,7 +7948,7 @@ function showFx(host){
       if ((tFw -= dt) <= 0){ rocket(false); if (Math.random() < (cat !== "DRAW" ? .65 : .45)) setTimeout(() => mode === "celebrate" && rocket(false), 260); tFw = cat !== "DRAW" ? rnd(420, 800) : rnd(650, 1150); }
       if (cat !== "DRAW" && (tPetal -= dt) <= 0 && count("pt") < 46){ petal(); tPetal = rnd(90, 170); }
       if ((tSmoke -= dt) <= 0 && count("sm") < 5){ smoke(true); tSmoke = rnd(900, 1400); }   /* build 294: half the big smoke puffs (GPU) */
-      if ((tFs -= dt) <= 0){ const age = (t - fsT0) / 1000, bd = cat !== "DRAW", pw = bd ? (age < 9 ? 1 : age < 18 ? .75 : .55) : (age < 7 ? 1 : age < 14 ? .55 : .3); fountain(W * .2, pw); fountain(W * .8, pw); if (bd){ fountain(W * .06, pw * .8); fountain(W * .94, pw * .8); } tFs = 34; }
+      if ((tFs -= dt) <= 0){ const age = (t - fsT0) / 1000, bd = cat !== "DRAW", pw = bd ? (age < 9 ? 1 : age < 18 ? .75 : .55) : (age < 8 ? 1 : age < 16 ? .7 : .45);   /* build 313: the draw fountains stay strong longer */ fountain(W * .2, pw); fountain(W * .8, pw); if (bd){ fountain(W * .06, pw * .8); fountain(W * .94, pw * .8); } tFs = 34; }
     } else if (mode === "backdrop"){
       if ((tBokeh -= dt) <= 0 && count("bk") < 60){ bokeh(); tBokeh = rnd(70, 140); }
       if ((tFw -= dt) <= 0){ rocket(true); tFw = rnd(2600, 4200); }

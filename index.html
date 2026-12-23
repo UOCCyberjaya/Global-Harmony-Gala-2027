@@ -3859,6 +3859,8 @@ body:not(.dashmode) .rg-card > h2::after{background:linear-gradient(270deg,trans
 /* build 301 (audit): small text that sits over the key visual at the bottom of the themed cards keeps a dark halo,
    so it reads over the gold globe dots and ribbons */
 body:not(.dashmode) :is(.rg-card,.res-card,.vote-card) > p:last-child,body:not(.dashmode) .rg-card .pdpa-desk{text-shadow:0 0 6px rgba(10,7,36,.95),0 1px 2px rgba(10,7,36,.95)}
+/* build 303 (audit): on short cards (voting closed, already voted) the key visual stays in the lower part, under the message */
+body:not(.dashmode) :is(.rg-card,.res-card,.vote-card)::after{max-height:46%}
 </style>
 </head>
 <body>
@@ -4014,7 +4016,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "302";
+const APP_BUILD = "303";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;

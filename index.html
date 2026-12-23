@@ -4101,7 +4101,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "313";
+const APP_BUILD = "314";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -7476,6 +7476,11 @@ const SONGLIB = (function(){
   const eager = ["draw", "awards", "stage", "bestdress", "lsa"].indexOf(B.view) >= 0;
   const urls = {}, waits = {}, low = n => String(n || "").split("#")[0].trim().split("/").pop().toLowerCase();
   let list = [];
+  /* build 314 (user: the first Best Dress song started late): the song list from Apps Script takes about 2 s, and every song
+     waited for it. The last list is kept in this browser, so a page opened again answers at once from it (and the copies
+     already in IndexedDB); the fresh list still loads in the background and replaces it */
+  const LS = "ghg-songlist"; let cached = null;
+  try{ const c = JSON.parse(localStorage.getItem(LS) || "null"); if (Array.isArray(c)) cached = c; }catch(e){}
   const db = () => new Promise((ok, bad) => { const r = indexedDB.open("ghg-songs", 1); r.onupgradeneeded = () => r.result.createObjectStore("mp3"); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); });
   const idb = (mode, fn) => db().then(d => new Promise((ok, bad) => { const t = d.transaction("mp3", mode), st = t.objectStore("mp3"); let out; const q = fn(st); if (q) q.onsuccess = () => out = q.result; t.oncomplete = () => ok(out); t.onerror = () => bad(t.error); }));
   const idbGet = k => idb("readonly", st => st.get(k)).catch(() => null);
@@ -7500,7 +7505,8 @@ const SONGLIB = (function(){
   }
   async function load(){
     if (!on) return;
-    try{ list = await apiPost("apiSongList", []) || []; }catch(e){ list = []; return; }   /* old Code.gs or no connection: GitHub files only */
+    try{ list = await apiPost("apiSongList", []) || []; }catch(e){ list = cached || []; return; }   /* old Code.gs or no connection: the last list kept here, else GitHub files only */
+    try{ localStorage.setItem(LS, JSON.stringify(list)); }catch(e){}
     const keep = new Set(list.map(x => x.name.toLowerCase()));
     (await idbKeys()).forEach(k => { if (!keep.has(k)) idbDel(k); });   /* removed on the dashboard */
     for (const it of list){
@@ -7511,7 +7517,9 @@ const SONGLIB = (function(){
   }
   /* the list is read once when the page opens; a page waits for it at most 4 s, so a slow server never holds up the show */
   let readyP = load();
-  const ready = () => Promise.race([readyP, new Promise(ok => setTimeout(ok, 4000))]);
+  const fastP = on && cached ? (async () => { list = cached.slice();
+    for (const it of cached){ const k = it.name.toLowerCase(); if (urls[k]) continue; const have = await idbGet(k); if (have && have.ver === it.ver && have.blob && !urls[k]) urls[k] = URL.createObjectURL(have.blob); } })().catch(() => {}) : null;
+  const ready = () => Promise.race([readyP, new Promise(ok => setTimeout(ok, 4000))].concat(fastP ? [fastP] : []));
   return {
     ready,
     has: n => !!item(n),
@@ -8663,7 +8671,12 @@ function mp3Default(name){
   if (!/^https?:/.test(location.protocol) || /script\.google/.test(location.host)) return (_mp3Found[name] = up);   /* no website files here: uploaded songs only */
   /* build 234: every spelling is checked at the same time (was one after another: up to 3 round trips before a song could start) */
   const all = Promise.all(tries.map(head)).then(r => r.find(Boolean) || "");
-  return (_mp3Found[name] = up.then(got => got || all));
+  /* build 314: the file found last time on this computer is used at once (the check still runs and updates it for next time),
+     so the first song of a show starts as soon as the page opens */
+  const key = "ghg-mp3:" + name; let mem = ""; try{ mem = localStorage.getItem(key) || ""; }catch(e){}
+  const found = up.then(got => got || all);
+  found.then(v => { try{ if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); }catch(e){} });
+  return (_mp3Found[name] = mem ? Promise.resolve(mem) : found);
 }
 
 /* ---------- music controls for stage moments: S = stop / play, L = slow (softer), F = full screen ---------- */

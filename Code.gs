@@ -368,7 +368,10 @@ function staffListRead_() {
   });
   return out;
 }
-function nameKey_(v) { return norm_(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(); }
+/* build 307 (break-ui): letters of every script count (Chinese, Tamil, Arabic...); before, a name written only in those
+   scripts became an empty key, so the ticket was not found again and two such names could match each other.
+   Latin names give the same key as before (accents still dropped, punctuation still ignored). */
+function nameKey_(v) { return norm_(v).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{M}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim(); }
 /** "uoc 1234" and "UOC-1234" count as the same staff ID. */
 function idKey_(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 /** "012-345 6789", "+6012 345 6789" and "60123456789" all become "0123456789". */
@@ -920,7 +923,7 @@ function apiRegisterRow_(form) {
     const data = all.filter(x => String(x[C.NAME]).trim() !== '');
     const nk = nameKey_(name);
     const byId = sid ? data.find(x => idKey_(x[C.SID]) === idKey_(sid)) : null;
-    const byName = data.find(x => nameKey_(x[C.NAME]) === nk);
+    const byName = nk ? data.find(x => nameKey_(x[C.NAME]) === nk) : null;   /* build 307: an empty key never matches another row */
 
     // The same person coming back (same staff ID / email with the same name, or on the same phone): show their original number.
     if (byId && (nameKey_(byId[C.NAME]) === nk || (device && String(byId[C.DEV]) === device))) return already_(byId);

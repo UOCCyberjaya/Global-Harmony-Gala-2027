@@ -3928,6 +3928,7 @@ body.votepage .royal-tag,body.postermode .royal-tag{font-size:.75rem}   /* guest
 .pdpa summary::after{flex:none}
 /* vote search: the hint fits a 320 px phone (the box keeps the full "Search name or department" label) */
 .vt-search::placeholder{font-size:.92em}
+/* build 316 (user: both side lines were too big): "Scan to Vote" and the voting line are 2.2vw (were 3.4vw) */
 /* build 310 (user: the vote QR on the LED slide was too small for the back tables): on a landscape screen the QR slide no
    longer keeps the globe clear. The QR is about twice the size (60% of the screen height) and sits in front of the globe top;
    the voting switch goes to its left and "Scan to Vote" to its right, so the QR can use the full height */
@@ -3937,11 +3938,11 @@ body.votepage .royal-tag,body.postermode .royal-tag{font-size:.75rem}   /* guest
   body.bdshow .bd-slide.qr .bd-main > *{grid-column:1/-1}
   body.bdshow .bd-slide.qr .bd-main > .bd-qrrow{grid-column:2;grid-row:2;width:auto}
   body.bdshow .bd-slide.qr .bd-main > .bd-vrow{grid-column:1;grid-row:2;justify-self:end;margin:0;flex-direction:column;align-items:flex-end;gap:1.6vh;width:auto}
-  body.bdshow .bd-slide.qr .bd-main > .bd-scan-under{grid-column:3;grid-row:2;justify-self:start;width:auto;margin:0!important;text-align:left;font-size:clamp(1.6rem,3.4vw,4rem)!important}
+  body.bdshow .bd-slide.qr .bd-main > .bd-scan-under{grid-column:3;grid-row:2;justify-self:start;width:auto;margin:0!important;text-align:left;font-size:clamp(1.1rem,2.2vw,2.6rem)!important}
   body.bdshow .bd-slide.qr .bd-vrow .bd-qopen + .bd-vbtn{position:static;transform:none}
   /* build 311 (user): the guests' status line is as big as "Scan to Vote" (same face and size), green, wrapping onto two lines;
      the staff Open / Close button stays small under it (hidden in full screen and when the mouse is idle, as before) */
-  body.bdshow .bd-slide.qr .bd-vrow .bd-qopen{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.4vw,4rem);line-height:1.1;letter-spacing:.01em;
+  body.bdshow .bd-slide.qr .bd-vrow .bd-qopen{font-family:var(--display);font-weight:800;font-size:clamp(1.1rem,2.2vw,2.6rem);line-height:1.1;letter-spacing:.01em;
     padding:0;border:0;border-radius:0;background:none;color:#4ADE80;text-shadow:0 2px 0 #000,0 0 18px rgba(74,222,128,.45);max-width:26vw;text-align:right;text-wrap:balance;gap:.35em}
   body.bdshow .bd-slide.qr .bd-vrow .bd-qopen i{flex:none;width:.42em;height:.42em}
   body.bdshow .bd-slide.qr .bd-vrow .bd-qopen.soon{color:#FFE08A;text-shadow:0 2px 0 #000,0 0 18px rgba(242,207,115,.55)}
@@ -4103,7 +4104,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "315";
+const APP_BUILD = "316";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -8212,8 +8213,7 @@ function viewBestDress(pin){
         el("div", {class:"bd-vrow"},
           /* build 311 (user): proper English, as big as "Scan to Vote" on the LED. Build 315 (user: keep it on screen, never hidden):
              the line is always there, gold "Voting opens soon" while closed and green "Voting is now open" while open */
-          A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is now open"})) : el("p", {class:"bd-qopen soon"}, el("span", {text:"Voting opens soon"})),
-          el("button", {class:"bd-vbtn" + (A && A.open ? "" : " go"), type:"button", title:"Key V", text: A && A.open ? "Close voting" : "Open voting", onclick:toggleVoting}))]);
+          A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is now open"})) : el("p", {class:"bd-qopen soon"}, el("span", {text:"Voting opens soon"})))]);   /* build 316 (user): no Open / Close voting button on the slide: voting is opened and closed on the dashboard */
     } else if (k === "revealKing" || k === "revealQueen"){
       const cat = k === "revealKing" ? "KING" : "QUEEN", W = winners(cat);
       if (!phase){

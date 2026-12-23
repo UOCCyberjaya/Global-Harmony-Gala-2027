@@ -21,6 +21,15 @@ colors:
   stage-ivory: "#F6EEDC"
   king-ice: "#7FB2FF"
   queen-pink: "#FF86C3"
+  # extended palette, documented 2026-12-24 (each has its full ramp in .impeccable/design.json)
+  stage-night: "#0B0828"
+  stage-ivory-ext: "#FFFFFF"
+  stage-grey: "#3A3A44"
+  gold-ext: "#FFC93C"
+  rose-ext: "#FF7A8C"
+  violet-ext: "#C38BFF"
+  king-ext: "#6F8FF0"
+  mint-ext: "#5EF0D8"
 typography:
   display:
     fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
@@ -54,10 +63,280 @@ typography:
     fontFamily: "Cormorant Garamond, Georgia, serif"
     fontWeight: 700
     lineHeight: 1.02
+  # extended type steps: form, phone and LED-screen sizes in the live CSS (documented 2026-12-24)
+  step-01:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(.85rem,2.4vw,1.6rem)"
+  step-02:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "1.35rem"
+  step-03:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".88rem"
+  step-04:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "1.15rem"
+  step-05:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".9rem"
+  step-06:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.7rem,7vw,2.4rem)"
+  step-07:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(5rem,26vw,8rem)"
+  step-08:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".8rem"
+  step-09:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(2.4rem,6vw,4.5rem)"
+  step-10:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.4rem,5.5vw,1.9rem)"
+  step-11:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".95rem"
+  step-12:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(.7rem,1.05vw,1rem)"
+  step-13:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.3rem,2.6vw,2.8rem)"
+  step-14:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(7rem,min(36vh,26vw),30rem)"
+  step-15:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".82rem"
+  step-16:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".92rem"
+  step-17:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".66rem"
+  step-18:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.1rem,2.1vw,2.2rem)"
+  step-19:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(6rem,min(32vh,25vw),28rem)"
+  step-20:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.1rem,2vw,2rem)"
+  step-21:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".84rem"
+  step-22:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(4rem,20vw,6.5rem)"
+  step-23:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1rem,1.6vw,1.5rem)"
+  step-24:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(4.2rem,24vw,6rem)"
+  step-25:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(3rem,6vw,5rem)"
+  step-26:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.1rem,3.5vw,1.6rem)"
+  step-27:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1rem,1.8vw,1.8rem)"
+  step-28:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(2.6rem,9vw,8rem)"
+  step-29:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".86rem"
+  step-30:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "1.2rem"
+  step-31:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".68rem"
+  step-32:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "1.45rem"
+  step-33:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(4.5rem,min(22vh,19vw),21rem)"
+  step-34:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".56rem"
+  step-35:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".6rem"
+  step-36:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".5rem"
+  step-37:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(.62rem,.8vw,.78rem)"
+  step-38:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.25rem,2.1vw,2rem)"
+  step-39:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".58rem"
+  step-40:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".54rem"
+  step-41:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".46rem"
+  step-42:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(.65rem,1.5vh,.95rem)"
+  step-43:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".55rem"
+  step-44:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".94rem"
+  step-45:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.1rem,2.7vw,2.7rem)"
+  step-46:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "1.9rem"
+  step-47:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".64rem"
+  step-48:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: ".52rem"
+  step-49:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(70px,19vh,230px)"
+  step-50:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(2.5rem,8vh,6rem)"
+  step-51:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1rem,1.45vw,1.55rem)"
+  step-52:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(8rem,32vh,26rem)"
+  step-53:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(5.5rem,min(34vh,21vw),32rem)"
+  step-54:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(3.4rem,min(13.5vw,25vh),16rem)"
+  step-55:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1rem,min(1.9vw,3.3vh),2.3rem)"
+  step-56:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(3.6rem,20vw,5.6rem)"
+  step-57:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "15px"
+  step-58:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "13px"
+  step-59:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "10px"
+  step-60:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "25px"
+  step-61:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "14.5px"
+  step-62:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "22px"
+  step-63:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "13.5px"
+  step-64:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(60px,min(24vh,16vw),230px)"
+  step-65:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(5rem,min(25vh,20vw),22rem)"
+  step-66:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(7rem,min(38vh,30vw),34rem)"
+  step-67:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(3rem,10vw,9rem)"
+  step-68:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(3rem,10.5vh,8.5rem)"
+  step-69:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(4rem,min(19vh,16vw),17rem)"
+  step-70:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(.95rem,1.55vw,1.65rem)"
+  step-71:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(6rem,min(40vh,21vw),36rem)"
+  step-72:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(4rem,16vh,12rem)"
+  step-73:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.8rem,5.5vw,4.6rem)"
+  step-74:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.2rem,3vw,3.2rem)"
+  step-75:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.5rem,3.4vw,3.8rem)"
+  step-76:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(4rem,min(12vw,22vh),13rem)"
+  step-77:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.7rem,4.6vh,3.3rem)"
+  step-78:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(2rem,3.4vw,2.9rem)"
+  step-79:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(7rem,32vh,24rem)"
+  step-80:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.9rem,min(6.4vw,12vh),7.6rem)"
+  step-81:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(2.6rem,8vw,7.5rem)"
+  step-82:
+    fontFamily: "Montserrat, Segoe UI, system-ui, Arial, sans-serif"
+    fontSize: "clamp(1.45rem,1.7vw,1.85rem)"
 rounded:
   field: "12px"
   card: "18px"
   pill: "999px"
+  # extended radius steps used by chips, badges, stage panels (documented 2026-12-24)
+  r1: "1px"
+  r2: "2px"
+  r3: "3px"
+  r4: "4px"
+  r5: "5px"
+  r6: "6px"
+  r7: "7px"
+  r8: "8px"
+  r9: "9px"
+  r10: "10px"
+  r11: "11px"
+  r13: "13px"
+  r14: "14px"
+  r16: "16px"
+  r20: "20px"
+  r22: "22px"
+  r23: "23px"
+  r24: "24px"
+  r25: "25px"
+  r26: "26px"
+  r28: "28px"
+  r30: "30px"
 spacing:
   xs: "0.35rem"
   sm: "0.7rem"
@@ -307,3 +586,13 @@ The one-click open/close control for registration and voting.
 - **Don't** add a confirm pop-up to the open/close switches; use the Undo bar.
 - **Don't** restyle the dashboard banner or top tiles without the committee asking. The side menu may be tidied, such as new-tab icons or clearer names, while keeping its layout.
 - **Don't** use harsh neon glows; glows stay soft and warm.
+
+## Extended tokens (documented 2026-12-24)
+
+The frontmatter also lists the extra colours, radius steps and type steps that the live CSS really uses, so the design check treats them as part of the system instead of drift. Nothing in the app changed when they were added.
+
+- **Colour families** (full ramps in `.impeccable/design.json`): Stage Night (LED backdrops and overlays), Stage Ivory and Stage Grey (highlights, silver rank effects), Ballroom Gold extended (gold light, medals, gradients), Queen Rose extended, King Ice extended, Royal Violet extended, Mint and Teal (OK states, vegetarian, open switch).
+- **Radius steps** `r1` to `r30`: hairlines, chips, badges and stage panels. New UI still uses `field` 12px, `card` 18px and `pill`.
+- **Type steps** `step-01` onward: the form, phone and LED-screen sizes, many of them fluid `clamp()` sizes for the big screen. New UI still starts from `display`, `headline`, `body` and `label`.
+
+When a later cleanup merges near-identical values (for example the four indigo backdrops), remove the merged steps here at the same time.

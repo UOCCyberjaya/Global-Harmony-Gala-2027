@@ -3977,7 +3977,7 @@ var API_URL = "https://script.google.com/macros/s/AKfycbzvrXO5BpMjYfiPg6gIKGFXaq
    King & Queen votes go there (answered at once, no queue during the rush) and the Worker writes them into the same
    Google Sheet within seconds. Everything else still goes to API_URL. Empty = everything to Apps Script, as before. */
 var EDGE_URL = "https://gala-edge-live.gala-edge.workers.dev/";
-const EDGE_FNS = /^(apiRegister|apiMyReg|apiVote|apiSetMyPhoto|apiVoteList)$/;   /* build 276: the voting list too (Demo: 450 phones, list + votes all ok; the Worker asks Apps Script once per 10 s) */
+const EDGE_FNS = /^(apiRegister|apiMyReg|apiVote|apiSetMyPhoto|apiVoteList|apiAwardPhotos|apiAwardPhotoHD|apiStaffPhoto)$/;   /* build 322 (user): the Best Dress and lucky draw photos through the Worker too (kept there 60 s; Apps Script still checks the PIN) */   /* build 276: the voting list too (Demo: 450 phones, list + votes all ok; the Worker asks Apps Script once per 10 s) */
 /* What staff type to register: "email" = work email (and organisation), "staff" = Staff ID. The server must accept it too:
    see PATCH-work-email-Code.gs.md and the Settings row "Staff ID required" (NO = work email), also settable from the dashboard. */
 var REG_ID = "email";
@@ -4108,7 +4108,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "321";
+const APP_BUILD = "322";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;

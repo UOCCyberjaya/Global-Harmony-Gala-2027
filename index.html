@@ -3912,6 +3912,21 @@ body.votepage .royal-tag,body.postermode .royal-tag{font-size:.75rem}   /* guest
 /* poster page buttons reach the 44px touch size */
 .pbar-btn{width:44px;height:44px}
 .pbar-btn.pbar-out{width:auto}
+/* ===== build 308 (audit P3): large phone text (200%) on a 320 px phone ===== */
+/* the side spacing of the page, the card and the option boxes stays at its normal size, so the words get the room
+   (at 200% text it doubled and left 83 px for "I agree to the privacy notice", which broke into single letters) */
+@media (max-width:600px){
+  body{padding-left:min(.8rem,13px);padding-right:min(.8rem,13px)}
+  .card.rg-card{padding-left:min(1.1rem,18px)!important;padding-right:min(1.1rem,18px)!important}   /* beats .rg-card padding !important */
+  .veg-opt{padding-left:min(.85rem,14px);padding-right:min(.85rem,14px);gap:min(.75rem,12px)}
+}
+/* photo buttons never run past the card: each may take the full row and wrap its words */
+.rp-btn{min-width:0;max-width:100%}
+/* "Privacy notice" wraps beside its arrow instead of pushing it out */
+.pdpa summary{flex-wrap:wrap}
+.pdpa summary::after{flex:none}
+/* vote search: the hint fits a 320 px phone (the box keeps the full "Search name or department" label) */
+.vt-search::placeholder{font-size:.92em}
 </style>
 </head>
 <body>
@@ -4068,7 +4083,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "307";
+const APP_BUILD = "308";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -8478,7 +8493,7 @@ function viewVote(){
     /* build 307 (a11y 4.1.2): the award switch is a pair of pressed/not-pressed buttons (it had tab roles with no tab panel) */
     const tabs = el("div", {class:"vt-tabs", role:"group", "aria-label":"Awards"});
     /* build 307 (break-ui): the public list has no staff IDs, so the search only promises name or department */
-    const search = el("input", {type:"text", inputmode:"search", enterkeyhint:"search", class:"vt-search", placeholder:"🔍 Search name or department", autocomplete:"off", "aria-label":"Search name or department"});
+    const search = el("input", {type:"text", inputmode:"search", enterkeyhint:"search", class:"vt-search", placeholder:"🔍 Name or department", autocomplete:"off", "aria-label":"Search name or department"});
     const list = el("div", {class:"vt-list" + (L.nominees ? " noms" : ""), role:"radiogroup"});
     const sum = el("p", {class:"vt-sum", "aria-live":"polite"});
     const msg = el("p", {class:"msg", role:"status"});

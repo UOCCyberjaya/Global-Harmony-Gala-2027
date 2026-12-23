@@ -4108,7 +4108,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "322";
+const APP_BUILD = "323";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -7620,7 +7620,7 @@ const MUSIC = (function(){
     adopt(a){ if (!a || blessed.has(a)) return; if (adopted.indexOf(a) < 0) adopted.push(a); if (adopted.length > 12) adopted.shift(); },
     preload(u){ u = String(u || "").trim(); if (!isFile(u) || window.__PREVIEW_MP3 || u.indexOf("#") >= 0 || ready[u]) return;
       if (!/^https?:/i.test(u) && SONGLIB.has(u)){ SONGLIB.wait(u).then(x => { if (!x || ready[u]) return; try{ const a = new Audio(x); a.preload = "auto"; a._pre = u; a._sl = x; a.load(); ready[u] = a; api.adopt(a); }catch(e){} }); return; }
-      try{ const a = new Audio(u); a.preload = "auto"; a._pre = u; a.load(); ready[u] = a; api.adopt(a); }catch(e){} },
+      try{ const a = new Audio(mp3Src(u)); a.preload = "auto"; a._pre = u; a.load(); ready[u] = a; api.adopt(a); }catch(e){} },
     duck(f){ if (audio) fade(audio, Math.min(1, base * f), 500); YTM.setVol(ytBase * f); },
     /* seconds into the song that is playing now (null when nothing plays): keeps the countdown on screen in time with the voice */
     time(file){ try{ if (!audio || audio.paused || !(audio.currentTime > 0)) return null; if (file && String(audio._name || decodeURIComponent(audio.src)).indexOf(String(file).split("/").pop().replace(/\.mp3$/i, "")) < 0 && !window.__PREVIEW_MP3) return null; return audio.currentTime; }catch(e){ return null; } },
@@ -7639,9 +7639,9 @@ const MUSIC = (function(){
         const hash = u.indexOf("#") >= 0 ? u.slice(u.indexOf("#")) : "";
         let a = (!pm && ready[u] && (ready[u]._sl || "") === (sl || "")) ? ready[u] : null;   /* a pre-loaded copy starts at once, with no download first */
         const blessedEl = (a && (blessed.has(a) || inTap())) ? null : takeEl();   /* build 273: away from a tap, a pre-loaded copy the iPad never blessed would be refused */
-        if (blessedEl){ a = blessedEl; a.src = pm ? pm + hash : sl ? sl + hash : u; a.preload = "auto"; }
+        if (blessedEl){ a = blessedEl; a.src = pm ? pm + hash : sl ? sl + hash : mp3Src(u); a.preload = "auto"; }
         else if (a){ delete ready[u]; try{ a.currentTime = 0; }catch(e){} }
-        else { a = new Audio(pm ? pm + hash : sl ? sl + hash : u); a.preload = "auto"; }
+        else { a = new Audio(pm ? pm + hash : sl ? sl + hash : mp3Src(u)); a.preload = "auto"; }
         a._name = u;
         a.loop = !!loop; a.volume = 0;
         base = Math.min(.5, (vol || 80) / 100 * .6);   /* all MP3s at about 60%: the hall's amplifier does the rest, and the laptop needn't sit at 20% */
@@ -8668,6 +8668,10 @@ function stageKeys(o){
   return { el: box, paint(stopped, soft){ bS.classList.toggle("on", !!stopped); bL.classList.toggle("on", !!soft); bL.disabled = !!stopped; } };
 }
 /* your own MP3s: if a setting is empty, use winner.mp3 / intro.mp3 / runway.mp3 / awards.mp3 when that file is on the website */
+/* build 323 (user: "guna github je untuk lagu"): the copy of the site on Cloudflare (*.workers.dev / *.pages.dev) plays the
+   MP3s from GitHub Pages, which measured a little faster for songs; on GitHub itself the names stay as they are */
+const MP3_HOME = /\.(workers|pages)\.dev$/i.test(location.hostname) ? "https://uoccyberjaya.github.io/Global-Harmony-Gala-2027/" : "";
+function mp3Src(n){ n = String(n || ""); return MP3_HOME && n && !/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(n) ? MP3_HOME + n.replace(/^\.?\//, "") : n; }
 const _mp3Found = {};
 function mp3Default(name){
   if (_mp3Found[name]) return _mp3Found[name];
@@ -8676,7 +8680,7 @@ function mp3Default(name){
   const alias = {"runway.mp3":["Runaway.mp3", "runaway.mp3"], "awards.mp3":["Award.mp3", "award.mp3", "Award3.mp3"], "background.mp3":["Background.mp3"], "reveal.mp3":["Reveal.mp3", "Countdown.mp3"], "spin.mp3":["Spin.mp3", "SPIN.mp3"]};
   const cap = name.charAt(0).toUpperCase() + name.slice(1);
   const tries = [name, cap].concat(alias[name] || []).filter((x, i, a) => a.indexOf(x) === i);
-  const head = n => fetch(n, {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? n : "").catch(() => "");
+  const head = n => fetch(mp3Src(n), {method:"HEAD", cache:"no-store"}).then(r => r.ok && /audio|mpeg|octet/.test(r.headers.get("content-type") || "audio") ? n : "").catch(() => "");
   /* a song uploaded on the dashboard with one of these names comes first; MUSIC.play() then plays the uploaded copy */
   const up = SONGLIB.ready().then(() => tries.find(n => SONGLIB.has(n)) || "");
   if (!/^https?:/.test(location.protocol) || /script\.google/.test(location.host)) return (_mp3Found[name] = up);   /* no website files here: uploaded songs only */
@@ -9729,7 +9733,7 @@ function viewDraw(pin){
   let cheerReady = null;
   function makeClap(f, cheer){
     const pm = (window.__PREVIEW_MP3 && window.__PREVIEW_MP3[f]) || SONGLIB.url(f);   /* uploaded applause song, if any */
-    const a = new Audio(pm || f); a.preload = "auto";
+    const a = new Audio(pm || mp3Src(f)); a.preload = "auto";
     if (cheer){ const park = () => { try{ if (Math.abs(a.currentTime - CHEER_AT) > .2) a.currentTime = CHEER_AT; }catch(e){} };
       park(); a.addEventListener("loadedmetadata", park, {once:true}); }
     try{ a.load(); }catch(e){}

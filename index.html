@@ -3938,7 +3938,11 @@ body.votepage .royal-tag,body.postermode .royal-tag{font-size:.75rem}   /* guest
   body.bdshow .bd-slide.qr .bd-main > .bd-vrow{grid-column:1;grid-row:2;justify-self:end;margin:0;flex-direction:column;align-items:flex-end;gap:1.6vh;width:auto}
   body.bdshow .bd-slide.qr .bd-main > .bd-scan-under{grid-column:3;grid-row:2;justify-self:start;width:auto;margin:0!important;text-align:left;font-size:clamp(1.6rem,3.4vw,4rem)!important}
   body.bdshow .bd-slide.qr .bd-vrow .bd-qopen + .bd-vbtn{position:static;transform:none}
-  body.bdshow .bd-slide.qr .bd-vrow .bd-qopen{font-size:clamp(1rem,1.7vw,1.9rem)}
+  /* build 311 (user): the guests' status line is as big as "Scan to Vote" (same face and size), green, wrapping onto two lines;
+     the staff Open / Close button stays small under it (hidden in full screen and when the mouse is idle, as before) */
+  body.bdshow .bd-slide.qr .bd-vrow .bd-qopen{font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,3.4vw,4rem);line-height:1.1;letter-spacing:.01em;
+    padding:0;border:0;border-radius:0;background:none;color:#4ADE80;text-shadow:0 2px 0 #000,0 0 18px rgba(74,222,128,.45);max-width:26vw;text-align:right;text-wrap:balance;gap:.35em}
+  body.bdshow .bd-slide.qr .bd-vrow .bd-qopen i{flex:none;width:.42em;height:.42em}
   body.bdshow .bd-slide.qr .bd-qrone .bd-qrbox img{width:min(60vh,40vw)}
 }
 </style>
@@ -4097,7 +4101,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "310";
+const APP_BUILD = "311";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -8194,7 +8198,7 @@ function viewBestDress(pin){
         fx("p", "bd-qside scan bd-scan-under", "Scan to Vote", .5),
         /* build 226 (user): the voting switch sits under "Scan to Vote" (not in the corner); green "Voting is open" while open */
         el("div", {class:"bd-vrow"},
-          A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is open"})) : null,
+          A && A.open ? el("p", {class:"bd-qopen"}, el("i", {"aria-hidden":"true"}), el("span", {text:"Voting is now open"})) : null,   /* build 311 (user): proper English, as big as "Scan to Vote" on the LED */
           el("button", {class:"bd-vbtn" + (A && A.open ? "" : " go"), type:"button", title:"Key V", text: A && A.open ? "Close voting" : "Open voting", onclick:toggleVoting}))]);
     } else if (k === "revealKing" || k === "revealQueen"){
       const cat = k === "revealKing" ? "KING" : "QUEEN", W = winners(cat);

@@ -1,46 +1,244 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T21:30:00+08:00",
+  "generatedAt": "2026-12-17T19:00:00+08:00",
   "title": "Design System: Global Harmony Gala 2027",
   "extensions": {
     "colorMeta": {
-      "night-plum": { "role": "neutral", "displayName": "Night Plum", "tonalRamp": ["#0b0719", "#120b29", "#160e33", "#22174a", "#352a63", "#51467f", "#7c73a3", "#b9b3d1"] },
-      "plum-glow": { "role": "neutral", "displayName": "Plum Glow", "tonalRamp": ["#1a0b32", "#2a1252", "#3b1a6e", "#52308a", "#6c4ca6", "#8d72c0", "#b4a0da", "#ddd2f0"] },
-      "ballroom-gold": { "role": "primary", "displayName": "Ballroom Gold", "tonalRamp": ["#5c4310", "#86621a", "#C9962E", "#E8BE5C", "#F2CF73", "#FBE29A", "#FDEFC4", "#FFF8E6"] },
-      "antique-gold": { "role": "primary", "displayName": "Antique Gold", "tonalRamp": ["#3d2b08", "#5e430e", "#8a6418", "#C9962E", "#d9ae55", "#e6c682", "#f1ddb2", "#faf1de"] },
-      "ink-on-gold": { "role": "neutral", "displayName": "Ink on Gold" },
-      "ivory-ink": { "role": "neutral", "displayName": "Ivory Ink" },
-      "lilac-mist": { "role": "neutral", "displayName": "Lilac Mist", "tonalRamp": ["#3a3355", "#544b74", "#706793", "#8f86b1", "#aba2cc", "#C8BDE6", "#ddd5f0", "#f1edf9"] },
-      "festival-rose": { "role": "secondary", "displayName": "Festival Rose", "tonalRamp": ["#4d0a2e", "#7a1049", "#a81866", "#E0228A", "#ec5aa6", "#f48dc2", "#f9bddc", "#fde6f2"] },
-      "lapis": { "role": "secondary", "displayName": "Lapis", "tonalRamp": ["#141f4d", "#1f2f78", "#3044a8", "#4A63E0", "#7286e8", "#9cabef", "#c6d0f6", "#eaeefc"] },
-      "royal-violet": { "role": "tertiary", "displayName": "Royal Violet" },
-      "saffron": { "role": "tertiary", "displayName": "Saffron" },
-      "mint-ok": { "role": "status", "displayName": "Mint OK" },
-      "coral-warn": { "role": "status", "displayName": "Coral Warn" },
-      "live-red": { "role": "status", "displayName": "Live Red" },
-      "open-green": { "role": "status", "displayName": "Open Green" }
+      "indigo-night": {
+        "role": "neutral",
+        "displayName": "Indigo Night",
+        "tonalRamp": [
+          "#0a0820",
+          "#110e33",
+          "#19154A",
+          "#25205f",
+          "#36317A",
+          "#55509a",
+          "#8a86bd",
+          "#c9c6e2"
+        ]
+      },
+      "indigo-glow": {
+        "role": "neutral",
+        "displayName": "Indigo Glow",
+        "tonalRamp": [
+          "#14113a",
+          "#211d55",
+          "#2c2768",
+          "#36317A",
+          "#4d4892",
+          "#6f6aad",
+          "#a29fcc",
+          "#d6d4ea"
+        ]
+      },
+      "stage-gold-light": {
+        "role": "primary",
+        "displayName": "Stage Gold Light"
+      },
+      "stage-ivory": {
+        "role": "neutral",
+        "displayName": "Stage Ivory"
+      },
+      "king-ice": {
+        "role": "tertiary",
+        "displayName": "King Ice",
+        "tonalRamp": [
+          "#102347",
+          "#1c3a73",
+          "#2f58a6",
+          "#4f7fd6",
+          "#7FB2FF",
+          "#a9c8ff",
+          "#d0e0ff",
+          "#eef4ff"
+        ]
+      },
+      "queen-pink": {
+        "role": "tertiary",
+        "displayName": "Queen Pink",
+        "tonalRamp": [
+          "#4a0d2c",
+          "#7a174b",
+          "#b02c70",
+          "#e0559c",
+          "#FF86C3",
+          "#ffb3d9",
+          "#ffd6ec",
+          "#fff0f7"
+        ]
+      },
+      "ballroom-gold": {
+        "role": "primary",
+        "displayName": "Ballroom Gold",
+        "tonalRamp": [
+          "#5c4310",
+          "#86621a",
+          "#C9962E",
+          "#E8BE5C",
+          "#F2CF73",
+          "#FBE29A",
+          "#FDEFC4",
+          "#FFF8E6"
+        ]
+      },
+      "antique-gold": {
+        "role": "primary",
+        "displayName": "Antique Gold",
+        "tonalRamp": [
+          "#3d2b08",
+          "#5e430e",
+          "#8a6418",
+          "#C9962E",
+          "#d9ae55",
+          "#e6c682",
+          "#f1ddb2",
+          "#faf1de"
+        ]
+      },
+      "ink-on-gold": {
+        "role": "neutral",
+        "displayName": "Ink on Gold"
+      },
+      "ivory-ink": {
+        "role": "neutral",
+        "displayName": "Ivory Ink"
+      },
+      "lilac-mist": {
+        "role": "neutral",
+        "displayName": "Lilac Mist",
+        "tonalRamp": [
+          "#38365a",
+          "#524f78",
+          "#6e6b96",
+          "#8d8ab3",
+          "#aaa7cf",
+          "#C7C4EC",
+          "#dcdaf3",
+          "#f0effa"
+        ]
+      },
+      "festival-rose": {
+        "role": "secondary",
+        "displayName": "Festival Rose",
+        "tonalRamp": [
+          "#4d0a2e",
+          "#7a1049",
+          "#a81866",
+          "#E0228A",
+          "#ec5aa6",
+          "#f48dc2",
+          "#f9bddc",
+          "#fde6f2"
+        ]
+      },
+      "lapis": {
+        "role": "secondary",
+        "displayName": "Lapis",
+        "tonalRamp": [
+          "#141f4d",
+          "#1f2f78",
+          "#3044a8",
+          "#4A63E0",
+          "#7286e8",
+          "#9cabef",
+          "#c6d0f6",
+          "#eaeefc"
+        ]
+      },
+      "royal-violet": {
+        "role": "tertiary",
+        "displayName": "Royal Violet"
+      },
+      "saffron": {
+        "role": "tertiary",
+        "displayName": "Saffron"
+      },
+      "mint-ok": {
+        "role": "status",
+        "displayName": "Mint OK"
+      },
+      "coral-warn": {
+        "role": "status",
+        "displayName": "Coral Warn"
+      },
+      "live-red": {
+        "role": "status",
+        "displayName": "Live Red"
+      },
+      "open-green": {
+        "role": "status",
+        "displayName": "Open Green"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Event title and big show titles; uppercase, gold gradient." },
-      "headline": { "displayName": "Headline", "purpose": "Uppercase gold section headings." },
-      "motto": { "displayName": "Motto", "purpose": "Italic serif for the motto and ceremonial lines only." },
-      "body": { "displayName": "Body", "purpose": "Forms, tables, notes." },
-      "label": { "displayName": "Label", "purpose": "Pills, table headers, switch text; 12px floor." },
-      "number": { "displayName": "Number", "purpose": "Lucky draw numbers only." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Event title and big show titles; uppercase, gold gradient."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Uppercase gold section headings."
+      },
+      "motto": {
+        "displayName": "Motto",
+        "purpose": "Italic serif for the motto and ceremonial lines only."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Forms, tables, notes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pills, table headers, switch text; 12px floor."
+      },
+      "number": {
+        "displayName": "Number",
+        "purpose": "Lucky draw numbers only."
+      }
     },
     "shadows": [
-      { "name": "card-float", "value": "0 30px 70px -40px rgba(0,0,0,.8)", "purpose": "Every card and panel." },
-      { "name": "gold-glow", "value": "0 10px 30px -12px rgba(242,207,115,.7)", "purpose": "Primary gold button." },
-      { "name": "badge-lift", "value": "0 6px 18px -6px rgba(0,0,0,.6)", "purpose": "Small floating badges and bars." }
+      {
+        "name": "card-float",
+        "value": "0 30px 70px -40px rgba(0,0,0,.8)",
+        "purpose": "Every card and panel."
+      },
+      {
+        "name": "gold-glow",
+        "value": "0 10px 30px -12px rgba(242,207,115,.7)",
+        "purpose": "Primary gold button."
+      },
+      {
+        "name": "badge-lift",
+        "value": "0 6px 18px -6px rgba(0,0,0,.6)",
+        "purpose": "Small floating badges and bars."
+      }
     ],
     "motion": [
-      { "name": "undo-in", "value": "short rise-in, off under reduced motion", "purpose": "Undo bar entrance." },
-      { "name": "reveal-salvo", "value": "5 rockets timed to burst at the countdown's end", "purpose": "King & Queen reveal on the LED screen." }
+      {
+        "name": "undo-in",
+        "value": "short rise-in, off under reduced motion",
+        "purpose": "Undo bar entrance."
+      },
+      {
+        "name": "reveal-salvo",
+        "value": "5 rockets timed to burst at the countdown's end",
+        "purpose": "King & Queen reveal on the LED screen."
+      }
     ],
     "breakpoints": [
-      { "name": "phone", "value": "640px" },
-      { "name": "tablet", "value": "1100px" },
-      { "name": "narrow-laptop", "value": "1240px" }
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "1100px"
+      },
+      {
+        "name": "narrow-laptop",
+        "value": "1240px"
+      }
     ]
   },
   "components": [
@@ -50,7 +248,7 @@
       "refersTo": "button-primary",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Register</button>",
-      "css": ".ds-btn-primary{font-family:Montserrat,system-ui,sans-serif;font-weight:700;padding:.7rem 1.1rem;border-radius:12px;border:1px solid #E8BE5C;color:#1d1140;background:linear-gradient(180deg,#FBE29A 0%,#E8BE5C 55%,#C9962E 100%);box-shadow:0 10px 30px -12px rgba(242,207,115,.7);cursor:pointer}.ds-btn-primary:hover{filter:brightness(1.08)}.ds-btn-primary:focus-visible{outline:3px solid #F2CF73;outline-offset:3px}"
+      "css": ".ds-btn-primary{font-family:Montserrat,system-ui,sans-serif;font-weight:700;padding:.7rem 1.1rem;border-radius:12px;border:1px solid #E8BE5C;color:#19154A;background:linear-gradient(180deg,#FBE29A 0%,#E8BE5C 55%,#C9962E 100%);box-shadow:0 10px 30px -12px rgba(242,207,115,.7);cursor:pointer}.ds-btn-primary:hover{filter:brightness(1.08)}.ds-btn-primary:focus-visible{outline:3px solid #F2CF73;outline-offset:3px}"
     },
     {
       "name": "Default Button",
@@ -82,7 +280,7 @@
       "refersTo": "card",
       "description": "Translucent plum panel floating over the event art.",
       "html": "<div class=\"ds-card\"><h3>Staff List</h3><p>64 staff registered</p></div>",
-      "css": ".ds-card{background:rgba(34,20,78,.86);border:1px solid rgba(242,207,115,.28);border-radius:18px;padding:1.6rem 1.25rem;box-shadow:0 30px 70px -40px rgba(0,0,0,.8);color:#FBF3DC;font-family:Montserrat,system-ui,sans-serif}.ds-card h3{margin:0 0 .4rem;color:#F2CF73;text-transform:uppercase;letter-spacing:.12em;font-size:1rem}.ds-card p{margin:0;color:#C8BDE6}"
+      "css": ".ds-card{background:rgba(31,27,86,.86);border:1px solid rgba(242,207,115,.28);border-radius:18px;padding:1.6rem 1.25rem;box-shadow:0 30px 70px -40px rgba(0,0,0,.8);color:#FBF3DC;font-family:Montserrat,system-ui,sans-serif}.ds-card h3{margin:0 0 .4rem;color:#F2CF73;text-transform:uppercase;letter-spacing:.12em;font-size:1rem}.ds-card p{margin:0;color:#C7C4EC}"
     },
     {
       "name": "Input",
@@ -98,39 +296,75 @@
       "refersTo": "count-pill",
       "description": "Quiet counts beside headings.",
       "html": "<span class=\"ds-count\">64 staff</span>",
-      "css": ".ds-count{display:inline-block;font:.75rem Montserrat,system-ui,sans-serif;color:#C8BDE6;border:1px solid rgba(242,207,115,.28);border-radius:999px;padding:.1rem .6rem}"
+      "css": ".ds-count{display:inline-block;font:.75rem Montserrat,system-ui,sans-serif;color:#C7C4EC;border:1px solid rgba(242,207,115,.28);border-radius:999px;padding:.1rem .6rem}"
     }
   ],
   "narrative": {
-    "northStar": "The Gold-Lit Ballroom",
-    "overview": "Every screen is a hall at night. The room is deep plum, the event art and a glowing globe sit softly behind everything, and gold light falls on whatever matters: the title, the main action, the number you are looking for. The look is polished and celebratory. Gradients, glows and round pills are welcome, but they serve readability first, because the same world has to work on a guest's phone in a dim hall, on a committee laptop at the registration desk, and on the LED screen in front of the whole room. The system has two volumes. Guest and committee screens keep the ballroom at a murmur; the LED screen is the ballroom at full volume. The palette, the type and the shapes are the same at both volumes.",
+    "northStar": "The Gold-Lit Stage",
+    "overview": "Every screen is a stage at night. The room is deep indigo, taken from the event banner, the event art and a glowing globe sit softly behind everything, and gold light falls on whatever matters: the title, the main action, the number you are looking for. The look is polished and celebratory. Gradients, glows and round pills are welcome, but they serve readability first, because the same world has to work on a guest's phone in a dim hall, on a committee laptop at the registration desk, and on the LED screen in front of the whole room.\n\nThe stage is the centre of the night: the lucky draw and the Best Dress show on the LED screen are what the whole hall watches, and every other screen (registration, the committee dashboard, the QR posters) prepares for those moments. The system has two volumes. Guest and committee screens (registration, dashboard, settings) keep the ballroom at a murmur: dark translucent cards, gold edges, clear type, motion only where it carries meaning. The LED screen (lucky draw, Best Dress show) is the ballroom at full volume: big gold display type, crowns, fireworks, petals and countdowns timed to the music. The palette, the type and the shapes are the same at both volumes.",
     "keyCharacteristics": [
-      "A plum night background with the event art behind a dark gradient wash; never a flat white surface.",
+      "An indigo night background (from the event banner) with the event art behind a dark gradient wash; never a flat white surface.",
       "Gold carries meaning: the primary action, headings, focus and key numbers.",
       "Round shapes throughout: pills for switches, chips and big buttons; 12–18px corners for fields and cards.",
       "Montserrat for everything you read; italic Cormorant Garamond only for the motto and ceremonial lines; Bungee only for draw numbers.",
-      "Celebration effects (fireworks, petals, confetti) belong to reveal moments and are skipped when reduced motion is requested."
+      "Celebration effects (fireworks, petals, confetti) belong to reveal moments and are skipped when reduced motion is requested.",
+      "King is ice-blue and Queen is pink, always as a flow over gold and white, never as flat colour blocks.",
+      "Printed or scanned surfaces (the QR posters) stand completely still."
     ],
     "rules": [
-      { "name": "The Gold Means Go Rule", "body": "Gold marks the one thing to act on or read first. If everything is gold, nothing is.", "section": "colors" },
-      { "name": "The One Red Rule", "body": "On a tile, red means \"Live\" and nothing else. A closed state is greyed Lilac, not red. The committee chose the red Live marker; keep it.", "section": "colors" },
-      { "name": "The 12px Floor Rule", "body": "Nothing anyone needs to read on the dashboard goes below 12px. Switch text is 12px, table text about 14px, and table headers 12px.", "section": "typography" },
-      { "name": "The Serif Is Ceremonial Rule", "body": "Cormorant appears only for the motto and ceremonial phrases. Never use it for data, buttons or labels.", "section": "typography" },
-      { "name": "The Soft Glow Rule", "body": "Glows stay soft and warm, never harsh neon. A glow marks something alive, such as a primary action, an open switch or a live dot.", "section": "elevation" }
+      {
+        "name": "The Gold Means Go Rule",
+        "body": "Gold marks the one thing to act on or read first. If everything is gold, nothing is.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Crowns Rule",
+        "body": "King and Queen are told apart by colour flow only: King's flow passes through ice-blue, Queen's through pink, both starting and ending in gold. The flow drifts slowly (about 6 seconds) and the glow behind it stays still, so the name is always readable.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Red Rule",
+        "body": "On a tile, red means \"Live\" and nothing else. A closed state is greyed Lilac, not red. The committee chose the red Live marker; keep it.",
+        "section": "colors"
+      },
+      {
+        "name": "The 12px Floor Rule",
+        "body": "Nothing anyone needs to read on the dashboard goes below 12px. Switch text is 12px, table text about 14px, and table headers 12px.",
+        "section": "typography"
+      },
+      {
+        "name": "The Serif Is Ceremonial Rule",
+        "body": "Cormorant appears only for the motto, ceremonial phrases and the Best Dress stage (award titles, nominee names, the big vote totals). Never use it for buttons, form labels or tables.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lining Numbers Rule",
+        "body": "A big number set in Cormorant uses lining figures (`font-variant-numeric: lining-nums tabular-nums`); its default old-style figures drop below the line and collide with the label underneath.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Glow Rule",
+        "body": "Glows stay soft and warm, never harsh neon. A glow marks something alive, such as a primary action, an open switch or a live dot.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do use Ballroom Gold for the single primary action and for headings; keep secondary buttons on the faint white wash.",
-      "Do keep dashboard text at 12px or more and touch targets at 44px or more.",
-      "Do show CLOSED or inactive states in grey Lilac, and keep red only for the \"Live\" marker.",
-      "Do keep the event art and plum wash behind every page, and float content on translucent cards with a thin gold border.",
-      "Do time celebration effects to their moment (fireworks burst as the winner appears) and skip them under reduced motion."
+      "**Do** use Ballroom Gold for the single primary action and for headings; keep secondary buttons on the faint white wash.",
+      "**Do** keep dashboard text at 12px or more and touch targets at 44px or more.",
+      "**Do** show CLOSED or inactive states in grey Lilac, and keep red only for the \"Live\" marker.",
+      "**Do** keep the event art and indigo wash behind every page, and float content on translucent cards with a thin gold border.",
+      "**Do** time celebration effects to their moment (fireworks burst as the winner appears) and skip them under reduced motion.",
+      "**Do** keep the QR posters completely still.",
+      "**Do** give each award its own section on committee screens, so nobody has to pick King or Queen from a list."
     ],
     "donts": [
-      "Don't put a staff ID or email on the LED screen; show name and department only.",
-      "Don't use Cormorant Garamond for data, buttons or labels.",
-      "Don't add a confirm pop-up to the open/close switches; use the Undo bar.",
-      "Don't restyle the dashboard banner or top tiles without the committee asking. The side menu may be tidied, such as new-tab icons or clearer names, while keeping its layout.",
-      "Don't use harsh neon glows; glows stay soft and warm."
+      "**Don't** put a staff ID or email on the LED screen; show name and department only.",
+      "**Don't** use Cormorant Garamond for buttons, form labels or tables.",
+      "**Don't** show names, bars or ranks of the King and Queen votes before the countdown reveals the winner.",
+      "**Don't** show vote counts under a winner on the LED screen.",
+      "**Don't** add a confirm pop-up to the open/close switches; use the Undo bar.",
+      "**Don't** restyle the dashboard banner or top tiles without the committee asking. The side menu may be tidied, such as new-tab icons or clearer names, while keeping its layout.",
+      "**Don't** use harsh neon glows; glows stay soft and warm."
     ]
   }
 }

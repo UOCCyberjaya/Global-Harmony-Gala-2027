@@ -3871,6 +3871,13 @@ body:not(.dashmode) :is(.rg-card,.res-card,.vote-card,.card.nm-card)::after{max-
   body.bdshow .bd-slide.rev.wait .bd-wait{flex:1 1 auto;min-height:0}
   body.bdshow .bd-slide.rev.wait .bd-cd{margin:auto 0!important;height:auto!important;font-size:clamp(60px,min(24vh,16vw),230px)!important;line-height:1}
 }
+/* build 305 (user: in a window the intro and title slides still ran into the top band): every Best Dress slide centres its
+   content "safely": when it fits it stays centred, when the window is too short it starts under the band and any extra
+   runs down over the globe, never up into the band. */
+body.bdshow .bd-slide > .bd-main{align-self:safe center!important}   /* the slide is a grid: the main row overflows downward only */
+body.bdshow .bd-slide:is(.title,.qr,.back) > .bd-main{justify-content:safe center!important}
+/* the crowns drop in from above: leave room under the band so even their first frames stay clear of it */
+@media (orientation:landscape){ body.bdshow .bd-slide.title > .bd-main{padding-top:clamp(28px,9vh,72px)!important} }
 </style>
 </head>
 <body>
@@ -4026,7 +4033,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "304";
+const APP_BUILD = "305";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;

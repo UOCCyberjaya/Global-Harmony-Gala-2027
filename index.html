@@ -4108,7 +4108,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "323";
+const APP_BUILD = "324";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
@@ -7579,7 +7579,9 @@ const MUSIC = (function(){
      and stop on the next tap, keeping the spot they were parked at */
   let adopted = [];
   function blessOne(a){ if (blessed.has(a) || a._blessing || !a.paused) return; a._blessing = true; const at = a.currentTime || 0, m = a.muted; a.muted = true;
-    try{ const p = a.play(); (p && p.then ? p : Promise.resolve()).then(() => { blessed.add(a); a.pause(); try{ a.currentTime = at; }catch(e){} }, () => {})
+    /* build 324: a song started on this element during the tap (the nominee slide starts Runaway.mp3 on the same key press) is
+       left playing; pausing it here was what silenced the nominee and winner songs */
+    try{ const p = a.play(); (p && p.then ? p : Promise.resolve()).then(() => { blessed.add(a); if (playing.has(a)) return; a.pause(); try{ a.currentTime = at; }catch(e){} }, () => {})
       .then(() => { a.muted = m; a._blessing = false; }); }catch(e){ a.muted = m; a._blessing = false; } }
   const onTap = e => { if (!e.isTrusted) return; bless(); adopted = adopted.filter(a => !blessed.has(a)); adopted.forEach(blessOne);
     if (refused && refused.seq === seq){ const r = refused; refused = null; api.play.apply(api, r.args); } else refused = null; };

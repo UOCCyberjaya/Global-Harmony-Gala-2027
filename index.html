@@ -3855,6 +3855,9 @@ body:not(.dashmode) :is(.rg-card,.res-card)::after{content:"";position:absolute;
 body:not(.dashmode) .rg-card > h2{display:flex;align-items:center;justify-content:center;gap:.7rem}
 body:not(.dashmode) .rg-card > h2::before,body:not(.dashmode) .rg-card > h2::after{content:"";flex:1;max-width:3.2rem;height:1px;background:linear-gradient(90deg,transparent,#F2CF73)}
 body:not(.dashmode) .rg-card > h2::after{background:linear-gradient(270deg,transparent,#F2CF73)}
+/* build 301 (audit): small text that sits over the key visual at the bottom of the themed cards keeps a dark halo,
+   so it reads over the gold globe dots and ribbons */
+body:not(.dashmode) :is(.rg-card,.res-card) > p:last-child,body:not(.dashmode) .rg-card .pdpa-desk{text-shadow:0 0 6px rgba(10,7,36,.95),0 1px 2px rgba(10,7,36,.95)}
 </style>
 </head>
 <body>
@@ -4010,7 +4013,7 @@ if (BOOT.demo){ const dm = document.createElement("div"); dm.className = "demo-b
 const B = BOOT, app = document.getElementById("app"), KEY = "ghg-simple-reg-v1";
 /* link to another page: ?page=… on the real site, #… in the Claude preview */
 /* links between pages carry this build number, so a browser never opens an old copy from its cache */
-const APP_BUILD = "300";
+const APP_BUILD = "301";
 /* build 294 (performance check): the full-screen effect canvases (sparks, smoke, coins, fireworks) draw at 1x the screen pixels.
    At 1.25x (a laptop at 125 % Windows scaling feeding the LED) the GPU was saturated for ~2 s when a lucky winner appears. */
 const FX_DPR = 1;
